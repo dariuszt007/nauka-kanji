@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="only light">
 <title>Nauka kanji</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261221">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261221">
@@ -174,8 +174,10 @@ details.topic summary{cursor:pointer;font-size:1rem;font-weight:600;min-height:2
 .nk-chip-user{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.5rem 1rem;
   background:var(--indigo-soft);color:var(--indigo);font-size:.875rem;font-weight:600;min-height:2.5rem}
 /* ── ekran startowy (gość i konto oczekujące na akceptację) ── */
-body.nk-starting{background:#f8f2e2;overflow:hidden}
+html:has(>body.nk-starting){color-scheme:only light;background:#f8f2e2}
+body.nk-starting{color-scheme:only light;background:#f8f2e2;color:#211d18;overflow:hidden}
 .nk-start{--nk-ink:#211d18;--nk-ink-dim:#6f6455;--nk-gold2:#b8860b;--nk-vermilion:#bc3f16;
+  color-scheme:only light;forced-color-adjust:none;
   position:relative;height:100vh;height:100dvh;overflow:hidden;color:var(--nk-ink);
   background:
     radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),
@@ -189,9 +191,9 @@ body.nk-starting{background:#f8f2e2;overflow:hidden}
 .nk-start-col{position:relative;z-index:1;height:100%;max-width:30rem;margin:0 auto;
   display:flex;flex-direction:column;align-items:center;text-align:center}
 .nk-start-enso{flex:none;width:min(34vw,14vh,8.75rem);line-height:0}
-.nk-start-enso img{width:100%;height:auto;display:block;
-  -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 62%,transparent 98%);
-  mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 62%,transparent 98%)}
+.nk-start-enso{background:#fbf4e8;border-radius:50%}
+.nk-start-enso img{width:100%;height:auto;display:block;background:#fbf4e8;
+  filter:none;opacity:1;mix-blend-mode:normal;forced-color-adjust:none}
 .nk-start-title{flex:none;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
   font-size:min(11.8vw,5.8vh,3.9rem);font-weight:700;line-height:1.08;letter-spacing:0;margin-top:.05rem}
 .nk-start-sub{flex:none;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
@@ -202,15 +204,11 @@ body.nk-starting{background:#f8f2e2;overflow:hidden}
 .nk-start-art{flex:1 1 auto;min-height:0;width:calc(100% + 2.5rem);margin-top:.1rem;
   display:flex;align-items:center;justify-content:center}
 .nk-start-art img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%),
-    linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%),
-    linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
-  mask-composite:intersect}
+  background:#fbf4e8;filter:none;opacity:1;mix-blend-mode:normal;forced-color-adjust:none}
 .nk-start-areas{flex:none;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
-  font-size:min(4.05vw,1.06rem);font-weight:500;color:#3d362c;white-space:nowrap;
-  width:100%;padding:.45rem 0;border-top:1px solid rgba(184,134,11,.35);
+  font-size:min(3.85vw,1rem);font-weight:500;color:#3d362c;white-space:normal;
+  overflow-wrap:break-word;line-height:1.35;text-align:center;
+  width:100%;max-width:100%;padding:.45rem .25rem;border-top:1px solid rgba(184,134,11,.35);
   border-bottom:1px solid rgba(184,134,11,.35)}
 .nk-start-areas b{color:var(--nk-gold2);font-weight:600}
 .nk-google-btn{flex:none;display:flex;align-items:center;justify-content:center;gap:.8rem;
@@ -222,6 +220,18 @@ body.nk-starting{background:#f8f2e2;overflow:hidden}
 .nk-google-btn svg{flex:none}
 .nk-start-note{flex:none;font-size:.92rem;color:var(--nk-ink-dim);margin-top:.6rem}
 .nk-start-rule-foot{margin-top:.5rem;width:min(38%,9rem)}
+/* Ekran startowy zawsze jasny jak zaakceptowany obraz — także w trybie ciemnym urządzenia. */
+@media (prefers-color-scheme:dark){
+  html:has(>body.nk-starting){color-scheme:only light;background:#f8f2e2}
+  body.nk-starting{color-scheme:only light;background:#f8f2e2;color:#211d18}
+  .nk-start{color-scheme:only light;color:#211d18;
+    background:linear-gradient(180deg,#faf5e7 0%,#f8f2e2 55%,#f6edd8 100%)}
+  .nk-start-title{color:#211d18}
+  .nk-start-sub,.nk-start-areas{color:#3d362c}
+  .nk-start-note{color:#6f6455}
+  .nk-start-enso,.nk-start-enso img,.nk-start-art img{background:#fbf4e8;filter:none;opacity:1}
+  .nk-google-btn{background:#fffdf8;color:#1f1f1f}
+}
 .nk-start-msg{flex:none;width:min(100%,26.5rem);margin-top:.8rem;padding:.65rem .9rem;border-radius:.85rem;
   background:rgba(188,63,22,.1);border:1px solid rgba(188,63,22,.35);color:#8f2c0d;
   font-size:.9rem;line-height:1.45;text-align:left}
@@ -2330,13 +2340,20 @@ function headerHTML() {
     tog("", "ふりがな", store.furigana, "toggle-furi") + "</div>" + navHTML;
 }
 
+function nkSetColorScheme(starting) {
+  /* Ekran startowy zawsze jasny (only light blokuje wymuszane zaciemnianie
+     przeglądarki); po akceptacji wraca tryb jasny/ciemny aplikacji. */
+  var meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute("content", starting ? "only light" : "light dark");
+  document.documentElement.style.colorScheme = starting ? "only light" : "";
+}
 function render() {
   stopWritingAnim(); stopExamTimer();
   const app = document.getElementById("app");
   if (!window.NK) {
     /* Moduł dostępu wczytuje się zaraz po tym skrypcie; do tego czasu
        nie pokazujemy żadnej nauki. */
-    document.body.classList.add("nk-starting");
+    document.body.classList.add("nk-starting"); nkSetColorScheme(true);
     app.innerHTML = '<main class="nk-start" aria-busy="true"></main>';
     return;
   }
@@ -2344,13 +2361,13 @@ function render() {
   if (!NK.isApproved()) {
     /* Gość i konto oczekujące na akceptację: wyłącznie ekran startowy —
        bez nagłówka, zakładek, przełączników i szczegółów kanji. */
-    document.body.classList.add("nk-starting");
+    document.body.classList.add("nk-starting"); nkSetColorScheme(true);
     document.body.classList.remove("nk-writing");
     app.innerHTML = NK.startHTML();
     NK.afterRender();
     return;
   }
-  document.body.classList.remove("nk-starting");
+  document.body.classList.remove("nk-starting"); nkSetColorScheme(false);
   let view = "";
   if (tab === "sciezka") view = NK.pathHTML();
   else if (tab === "kanji") view = NK.kanjiHTML();
