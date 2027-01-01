@@ -183,20 +183,17 @@ body.nk-starting{color-scheme:only light!important;background-color:#f8f2e2!impo
 body.nk-starting #app{min-height:100vh;min-height:100dvh;background-color:#f8f2e2!important;
   background-image:linear-gradient(180deg,#faf5e7 0%,#f8f2e2 55%,#f6edd8 100%)}
 .nk-start{--nk-ink:#211d18;--nk-ink-dim:#6f6455;--nk-gold2:#b8860b;--nk-vermilion:#bc3f16;
-  color-scheme:only light;forced-color-adjust:none;
-  position:relative;width:100%;max-width:none;margin:0;
-  height:100vh;height:100dvh;overflow:hidden;color:#211d18!important;
-  background-color:#f8f2e2!important;
-  background-image:
-    radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),
-    radial-gradient(80% 40% at 88% 106%,rgba(216,178,106,.2),rgba(216,178,106,0) 65%),
-    linear-gradient(180deg,#faf5e7 0%,#f8f2e2 55%,#f6edd8 100%);
+  color-scheme:only light!important;forced-color-adjust:none!important;
+  position:fixed!important;inset:0!important;z-index:9999!important;
+  width:auto;max-width:none;margin:0;
+  overflow-y:auto!important;color:#211d18!important;
+  background-color:#f8f2e2!important;background-image:none!important;
   padding:max(.75rem,env(safe-area-inset-top,0px)) 1.25rem
     max(1rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .nk-start-branch{position:absolute;top:0;right:0;width:min(54vw,19rem);pointer-events:none;opacity:.85}
 .nk-start-col{position:relative;height:100%;max-width:30rem;margin:0 auto;
   display:flex;flex-direction:column;align-items:center;text-align:center;background:transparent}
-.nk-start-enso{flex:none;width:min(34vw,14vh,8.75rem);line-height:0;background:transparent;border-radius:0}
+.nk-start-enso{flex:none;width:min(34vw,14vh,8.75rem);line-height:0;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important}
 .nk-start-enso img{width:100%;height:auto;display:block;background:transparent;
   filter:none;opacity:1;mix-blend-mode:normal;forced-color-adjust:none}
 .nk-start-title{flex:none;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
@@ -237,8 +234,8 @@ body.nk-starting #app{min-height:100vh;min-height:100dvh;background-color:#f8f2e
   body.nk-starting{color-scheme:only light!important;background-color:#f8f2e2!important;color:#211d18!important}
   body.nk-starting #app{background-color:#f8f2e2!important;
     background-image:linear-gradient(180deg,#faf5e7 0%,#f8f2e2 55%,#f6edd8 100%)}
-  .nk-start{color-scheme:only light;color:#211d18!important;background-color:#f8f2e2!important;
-    background-image:linear-gradient(180deg,#faf5e7 0%,#f8f2e2 55%,#f6edd8 100%)}
+  .nk-start{color-scheme:only light!important;color:#211d18!important;background-color:#f8f2e2!important;
+    background-image:none!important}
   .nk-start-title{color:#211d18!important}
   .nk-start-sub,.nk-start-areas{color:#3d362c!important}
   .nk-start-note{color:#6f6455!important}
@@ -2381,7 +2378,7 @@ function render() {
     /* Moduł dostępu wczytuje się zaraz po tym skrypcie; do tego czasu
        nie pokazujemy żadnej nauki. */
     document.body.classList.add("nk-starting"); nkSetColorScheme(true);
-    app.innerHTML = '<main class="nk-start" aria-busy="true"></main>';
+    app.innerHTML = '<main class="nk-start" aria-busy="true" style="position:fixed!important;inset:0!important;z-index:9999!important;overflow-y:auto!important;background-color:#f8f2e2!important;background-image:none!important;color:#211d18!important;color-scheme:only light!important;forced-color-adjust:none!important"></main>';
     return;
   }
   tab = NK.allowedTab(tab); NK.enforceGuest();
@@ -5057,49 +5054,49 @@ NK.startHTML = function () {
     " <b>•</b> " + nkL("słuchanie", "listening", "聴解");
   let action = "";
   if (NK.isDenied()) {
-    action = '<section class="nk-start-wait" aria-label="' +
+    action = '<section class="nk-start-wait" style="background-color:#fffdf8!important;color:#211d18!important" aria-label="' +
       nkL("Konto czeka na akceptację", "Account awaiting approval", "アカウントの承認待ち") + '">' +
-      "<h2>" + nkL("Konto czeka na akceptację", "Your account is awaiting approval", "アカウントは承認待ちです") + "</h2>" +
-      '<p class="mail">' + esc((NK.user && NK.user.email) || "") + "</p>" +
-      '<p class="txt" role="status">' + esc(NK.ui.authMsg || nkL(
+      '<h2 style="color:#211d18!important">' + nkL("Konto czeka na akceptację", "Your account is awaiting approval", "アカウントは承認待ちです") + "</h2>" +
+      '<p class="mail" style="color:#211d18!important">' + esc((NK.user && NK.user.email) || "") + "</p>" +
+      '<p class="txt" role="status" style="color:#6f6455!important">' + esc(NK.ui.authMsg || nkL(
         "Administrator musi zaakceptować to konto, zanim zobaczysz naukę. Wyślij prośbę o dostęp.",
         "The administrator must approve this account before you can see the learning content. Send an access request.",
         "学習を見るには、管理者がこのアカウントを承認する必要があります。アクセスをリクエストしてください。")) + "</p>" +
-      '<div class="row"><button class="req" data-act="nk-request"' + (NK.requestSent ? " disabled" : "") + ">" +
+      '<div class="row"><button class="req" style="background-color:#bc3f16!important;color:#ffffff!important" data-act="nk-request"' + (NK.requestSent ? " disabled" : "") + ">" +
       (NK.requestSent ? nkL("Prośba wysłana", "Request sent", "リクエストを送りました")
         : nkL("Wyślij prośbę o dostęp", "Send an access request", "アクセスをリクエストする")) + "</button>" +
-      '<button class="out" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button></div></section>";
+      '<button class="out" style="background:transparent!important;color:#211d18!important" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button></div></section>";
   } else if (NK.status === "loading" && NK.user) {
-    action = '<section class="nk-start-wait" aria-label="' +
+    action = '<section class="nk-start-wait" style="background-color:#fffdf8!important;color:#211d18!important" aria-label="' +
       nkL("Sprawdzam logowanie", "Checking sign-in", "ログインを確認しています") + '">' +
-      "<h2>" + nkL("Sprawdzam logowanie…", "Checking your sign-in…", "ログインを確認しています…") + "</h2>" +
-      '<p class="mail">' + esc(NK.user.email || "") + "</p>" +
-      '<p class="txt" role="status">' + nkL("Sprawdzam, czy konto jest zatwierdzone.",
+      '<h2 style="color:#211d18!important">' + nkL("Sprawdzam logowanie…", "Checking your sign-in…", "ログインを確認しています…") + "</h2>" +
+      '<p class="mail" style="color:#211d18!important">' + esc(NK.user.email || "") + "</p>" +
+      '<p class="txt" role="status" style="color:#6f6455!important">' + nkL("Sprawdzam, czy konto jest zatwierdzone.",
         "Checking whether this account is approved.", "このアカウントが承認されているか確認しています。") + "</p>" +
-      '<div class="row"><button class="out" style="flex:1" data-act="nk-signout">' +
+      '<div class="row"><button class="out" style="flex:1;background:transparent!important;color:#211d18!important" data-act="nk-signout">' +
       nkL("Wyloguj się", "Sign out", "ログアウト") + "</button></div></section>";
   } else {
     action = (NK.ui.authMsg
-      ? '<p class="nk-start-msg" role="alert">' + esc(NK.ui.authMsg) + "</p>" : "") +
-      '<button class="nk-google-btn" data-act="nk-google"' + (NK.ui.signingIn ? " disabled" : "") + ">" +
+      ? '<p class="nk-start-msg" role="alert" style="background-color:#f9e8dd!important;color:#8f2c0d!important">' + esc(NK.ui.authMsg) + "</p>" : "") +
+      '<button class="nk-google-btn" style="background-color:#fffdf8!important;color:#1f1f1f!important" data-act="nk-google"' + (NK.ui.signingIn ? " disabled" : "") + ">" +
       nkGoogleGSVG() + "<span>" + (NK.ui.signingIn
         ? nkL("Logowanie…", "Signing in…", "ログイン中…")
         : nkL("Zaloguj się za pomocą Google", "Sign in with Google", "Googleでログイン")) + "</span></button>" +
-      '<p class="nk-start-note">' + nkL("Dostęp tylko dla zatwierdzonych uczniów",
+      '<p class="nk-start-note" style="color:#6f6455!important;background:transparent!important">' + nkL("Dostęp tylko dla zatwierdzonych uczniów",
         "Access for approved students only", "承認された生徒のみアクセスできます") + "</p>" +
       '<div class="nk-start-rule nk-start-rule-foot" aria-hidden="true"><span>◆</span></div>';
   }
-  return '<main class="nk-start">' + nkStartBranchSVG("nk-start-branch") +
-    '<div class="nk-start-col">' +
-    '<div class="nk-start-enso"><img src="' + NK_ENSO_IMG + '" alt="" width="350" height="325"></div>' +
-    '<h1 class="nk-start-title">' + esc(title) + "</h1>" +
-    '<p class="nk-start-sub">' + esc(sub) + "</p>" +
+  return '<main class="nk-start" style="position:fixed!important;inset:0!important;z-index:9999!important;overflow-y:auto!important;background-color:#f8f2e2!important;background-image:none!important;color:#211d18!important;color-scheme:only light!important;forced-color-adjust:none!important">' + nkStartBranchSVG("nk-start-branch") +
+    '<div class="nk-start-col" style="background:transparent!important;color:#211d18!important">' +
+    '<div class="nk-start-enso" style="background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important"><img src="' + NK_ENSO_IMG + '" alt="" width="350" height="325" style="background:transparent!important;filter:none!important;opacity:1!important"></div>' +
+    '<h1 class="nk-start-title" style="color:#211d18!important;background:transparent!important">' + esc(title) + "</h1>" +
+    '<p class="nk-start-sub" style="color:#3d362c!important;background:transparent!important">' + esc(sub) + "</p>" +
     '<div class="nk-start-rule" aria-hidden="true"><span>◆</span></div>' +
-    '<div class="nk-start-art"><img src="' + NK_START_ART_IMG + '" width="792" height="900" alt="' +
+    '<div class="nk-start-art" style="background:transparent!important"><img src="' + NK_START_ART_IMG + '" width="792" height="900" style="background:transparent!important;mix-blend-mode:multiply!important;filter:none!important;opacity:1!important" alt="' +
     nkL("Akwarelowa ilustracja: wiśnia, góra Fuji, brama torii i ścieżka ze znacznikami N5, N4, N3, N2, N1",
         "Watercolour illustration: a cherry tree, Mt Fuji, a torii gate and a path with N5, N4, N3, N2, N1 markers",
         "水彩イラスト：桜、富士山、鳥居、N5・N4・N3・N2・N1の印のある道") + '"></div>' +
-    '<p class="nk-start-areas">' + areas + "</p>" + action + "</div></main>";
+    '<p class="nk-start-areas" style="color:#3d362c!important;background:transparent!important">' + areas + "</p>" + action + "</div></main>";
 };
 
 
