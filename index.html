@@ -4859,7 +4859,7 @@ const NK = {
   user: null, // {uid, email, name}
   role: null, // admin | teacher | learner
   fb: null, // {auth, db}
-  ui: { authOpen: false, authMsg: "", pinInfo: false, panel: null, panelMsg: "", scrollCurrent: false },
+  ui: { authOpen: false, authMsg: "", pinInfo: false, panel: null, panelMsg: "", scrollCurrent: false, signingIn: false },
   session: null, // aktywna sesja węzła ścieżki
   path: null,
   syncTimer: null,
@@ -4917,7 +4917,8 @@ NK.authBarHTML = function () {
     bar += '<span class="nk-chip-user">' + esc((NK.user && NK.user.email) || "") + "</span>" +
       '<span class="spacer"></span><button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button>";
   } else {
-    bar += '<button class="btn btn-sm" data-act="nk-login-open">' + nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン") + "</button>" +
+    bar += '<button class="btn btn-sm" data-act="nk-login-open"' + (NK.ui.signingIn ? " disabled" : "") + ">" +
+      (NK.ui.signingIn ? nkL("Logowanie…", "Signing in…", "ログイン中…") : nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン")) + "</button>" +
       '<button class="btn btn-ghost btn-sm" data-act="nk-pin-open">' + nkL("Uczeń — PIN", "Student — PIN", "生徒 — PIN") + "</button>" +
       (NK.status === "loading" ? '<span class="small dim" role="status">' + nkL("Sprawdzam logowanie…", "Checking sign-in…", "ログインを確認しています…") + "</span>" : "");
   }
@@ -4936,10 +4937,15 @@ NK.authBarHTML = function () {
           "Pełna nauka: tylko konta zatwierdzone.",
           "Full learning: approved accounts only.",
           "すべての学習：承認されたアカウントのみ。") + "</p>" +
-        '<div class="row"><button class="btn btn-sm" data-act="nk-google">' + nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン") + "</button></div>";
+        '<div class="row"><button class="btn btn-sm" data-act="nk-google"' + (NK.ui.signingIn ? " disabled" : "") + ">" +
+        (NK.ui.signingIn ? nkL("Logowanie…", "Signing in…", "ログイン中…") : nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン")) + "</button></div>";
     }
-    if (NK.ui.authMsg) bar += '<p class="small" role="status" style="margin-top:.75rem">' + esc(NK.ui.authMsg) + "</p>";
+    if (NK.ui.authMsg) bar += '<p class="small" role="alert" style="margin-top:.75rem">' + esc(NK.ui.authMsg) + "</p>";
     bar += '<div class="row"><button class="pill" data-act="nk-auth-close">' + nkL("Zamknij", "Close", "閉じる") + "</button></div></div>";
+  } else if (!NK.isApproved() && !NK.isDenied() && NK.ui.authMsg) {
+    /* Komunikat błędu musi być widoczny także przy zamkniętym panelu —
+       inaczej powrót z logowania wygląda jak cichy powrót na ekran główny. */
+    bar += '<p class="small" role="alert" style="margin-top:.75rem">' + esc(NK.ui.authMsg) + "</p>";
   }
   return bar;
 };
@@ -4994,27 +5000,57 @@ function nkLoadScript(src) {
     document.head.appendChild(s);
   });
 }
-async function nkInitFirebase() {
-  if (!nkConfigFilled()) return;
+function nkInitFirebase() {
+  if (!nkConfigFilled()) return Promise.resolve();
+  if (NK.fb) return Promise.resolve();
+  if (NK.fbInitPromise) return NK.fbInitPromise;
   NK.status = "loading";
-  try {
-    const base = "https://www.gstatic.com/firebasejs/" + NK_FIREBASE_SDK + "/";
-    await nkLoadScript(base + "firebase-app-compat.js");
-    await nkLoadScript(base + "firebase-auth-compat.js");
-    await nkLoadScript(base + "firebase-firestore-compat.js");
-    if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
-    NK.fb = { auth: window.firebase.auth(), db: window.firebase.firestore() };
-    try { await NK.fb.auth.getRedirectResult(); } catch (e) { /* brak redirectu */ }
-    NK.fb.auth.onAuthStateChanged((user) => { nkOnAuthUser(user); });
-  } catch (e) {
-    NK.status = "guest";
-    NK.ui.authMsg = nkL("Nie udało się wczytać logowania Firebase. Sprawdź połączenie i odśwież stronę.", "Could not load Firebase sign-in. Check your connection and refresh the page.", "Firebaseログインを読み込めませんでした。接続を確認してページを更新してください。");
-    render();
-  }
+  NK.fbInitPromise = (async () => {
+    try {
+      const base = "https://www.gstatic.com/firebasejs/" + NK_FIREBASE_SDK + "/";
+      await nkLoadScript(base + "firebase-app-compat.js");
+      await nkLoadScript(base + "firebase-auth-compat.js");
+      await nkLoadScript(base + "firebase-firestore-compat.js");
+      if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
+      NK.fb = { auth: window.firebase.auth(), db: window.firebase.firestore() };
+      /* Listener najpierw: żaden wynik logowania nie może umknąć. */
+      NK.fb.auth.onAuthStateChanged((user) => { nkOnAuthUser(user); });
+      /* Wynik dawnego logowania redirect (poprzednia wersja strony).
+         Błąd NIE jest połykany: użytkownik widzi komunikat z kodem. */
+      try {
+        const result = await NK.fb.auth.getRedirectResult();
+        if (result && result.user) nkOnAuthUser(result.user);
+      } catch (e) {
+        NK.ui.signingIn = false;
+        NK.ui.authOpen = true; NK.ui.pinInfo = false;
+        NK.ui.authMsg = nkL("Logowanie nie powiodło się", "Sign-in failed", "ログインできませんでした") +
+          " (" + (e && e.code ? e.code : "auth/redirect-error") + ")" +
+          nkL(". Spróbuj ponownie — otworzy się okno logowania Google.",
+              ". Please try again — a Google sign-in window will open.",
+              "。もう一度試してください。Googleのログイン画面が開きます。");
+        render();
+      }
+    } catch (e) {
+      NK.fbInitPromise = null;
+      NK.status = "guest";
+      NK.ui.signingIn = false;
+      NK.ui.authMsg = nkL("Nie udało się wczytać logowania Firebase", "Could not load Firebase sign-in", "Firebaseログインを読み込めませんでした") +
+        (e && e.code ? " (" + e.code + ")" : "") +
+        nkL(". Sprawdź połączenie i odśwież stronę.", ". Check your connection and refresh the page.", "。接続を確認してページを更新してください。");
+      render();
+    }
+  })();
+  return NK.fbInitPromise;
 }
 async function nkOnAuthUser(user) {
+  /* Popup i onAuthStateChanged zgłaszają tego samego użytkownika —
+     nie sprawdzaj dostępu dwa razy równolegle. */
+  if (user && NK.authCheckUid === user.uid &&
+      (NK.status === "loading" || NK.status === "approved")) return;
+  NK.authCheckUid = user ? user.uid : null;
+  const checkId = (NK.authSeq = (NK.authSeq || 0) + 1);
   if (!user) {
-    NK.user = null; NK.role = null; NK.status = "guest"; NK.requestSent = false;
+    NK.user = null; NK.role = null; NK.status = "guest"; NK.requestSent = false; NK.ui.signingIn = false;
     if (NK_GUEST_TABS.indexOf(tab) < 0) tab = "start";
     render();
     return;
@@ -5023,41 +5059,93 @@ async function nkOnAuthUser(user) {
   NK.status = "loading"; render();
   try {
     const doc = await NK.fb.db.collection("access").doc(NK.user.email).get();
+    if (checkId !== NK.authSeq) return; /* nowsze sprawdzenie już trwa */
     const data = doc.exists ? doc.data() : null;
     if (data && data.active === true && ["admin", "teacher", "learner"].indexOf(data.role) >= 0) {
-      NK.role = data.role; NK.status = "approved"; NK.ui.authOpen = false; NK.ui.authMsg = "";
+      NK.role = data.role; NK.status = "approved"; NK.ui.authOpen = false; NK.ui.authMsg = ""; NK.ui.signingIn = false;
       await nkSyncProgressFromCloud();
       if (NK.role === "admin") nkLoadIct();
       if (tab === "start") tab = "sciezka";
     } else {
-      NK.role = null; NK.status = "denied";
+      NK.role = null; NK.status = "denied"; NK.ui.authMsg = "";
     }
   } catch (e) {
+    if (checkId !== NK.authSeq) return;
     NK.role = null; NK.status = "denied";
     NK.ui.authMsg = nkL("Nie udało się sprawdzić dostępu (", "Could not check access (", "アクセスを確認できませんでした（") + (e && e.code ? e.code : nkL("błąd", "error", "エラー")) + ").";
   }
   render();
 }
-async function nkGoogleSignIn() {
+/* Logowanie Google: POPUP na każdym urządzeniu, także iPhone/iPad.
+   Dlaczego nie redirect: strona działa na dariuszt007.github.io, a
+   authDomain to nauka-kanji-853e7.firebaseapp.com. Przy różnych domenach
+   Safari (ITP) i Chrome blokują pamięć cross-origin iframe'a Firebase,
+   więc signInWithRedirect wraca bez użytkownika i bez błędu
+   (getRedirectResult = null) — dokładnie objaw „wraca na ekran główny
+   i dalej widać przycisk logowania". Firebase zaleca wtedy popup
+   (redirect-best-practices, opcja 2); proxy/self-host handlera na
+   GitHub Pages jest niemożliwe. Popup musi otworzyć się synchronicznie
+   z kliknięcia, inaczej iOS Safari go zablokuje — dlatego żadnego
+   await przed signInWithPopup, a render dopiero po jego wywołaniu. */
+function nkGoogleSignIn() {
+  if (NK.ui.signingIn) return;
   if (!NK.fb) {
+    /* SDK jeszcze się wczytuje: po wczytaniu trzeba dotknąć jeszcze raz,
+       bo popup po await straciłby gest użytkownika i iOS by go zablokował. */
+    NK.ui.signingIn = true;
     NK.ui.authMsg = nkL("Wczytuję logowanie…", "Loading sign-in…", "ログインを読み込んでいます…");
-    render(); nkInitFirebase(); return;
+    render();
+    nkInitFirebase().then(() => {
+      NK.ui.signingIn = false;
+      if (NK.fb && !NK.isApproved() && !NK.isDenied()) {
+        NK.ui.authMsg = nkL("Gotowe — dotknij „Zaloguj się przez Google” jeszcze raz.",
+          "Ready — tap “Sign in with Google” once more.",
+          "準備できました。「Googleでログイン」をもう一度タップしてください。");
+      }
+      render();
+    });
+    return;
   }
   const provider = new window.firebase.auth.GoogleAuthProvider();
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  provider.setCustomParameters({ prompt: "select_account" });
+  NK.ui.signingIn = true;
+  NK.ui.authMsg = "";
+  let popupPromise;
   try {
-    if (isIOS) { await NK.fb.auth.signInWithRedirect(provider); return; }
-    await NK.fb.auth.signInWithPopup(provider);
+    popupPromise = NK.fb.auth.signInWithPopup(provider);
   } catch (e) {
-    const code = e && e.code ? e.code : "";
-    if (code === "auth/popup-blocked" || code === "auth/popup-closed-by-user" ||
-        code === "auth/cancelled-popup-request" || code === "auth/operation-not-supported-in-this-environment") {
-      try { await NK.fb.auth.signInWithRedirect(provider); return; } catch (e2) { /* komunikat niżej */ }
-    }
-    NK.ui.authMsg = nkL("Logowanie nie powiodło się", "Sign-in failed", "ログインできませんでした") + (code ? " (" + code + ")" : "") + nkL(". Spróbuj ponownie.", ". Please try again.", "。もう一度試してください。");
-    render();
+    popupPromise = Promise.reject(e);
   }
+  render(); /* stan „Logowanie…” — dopiero po otwarciu okna Google */
+  popupPromise.then((result) => {
+    NK.ui.signingIn = false;
+    if (result && result.user) nkOnAuthUser(result.user);
+    else render();
+  }).catch((e) => {
+    const code = e && e.code ? e.code : "auth/unknown";
+    NK.ui.signingIn = false;
+    NK.ui.authOpen = true; NK.ui.pinInfo = false;
+    if (code === "auth/popup-blocked") {
+      NK.ui.authMsg = nkL("Przeglądarka zablokowała okno logowania Google",
+        "The browser blocked the Google sign-in window",
+        "ブラウザがGoogleのログイン画面をブロックしました") + " (" + code + ")" +
+        nkL(". Zezwól na wyskakujące okna dla tej strony i spróbuj ponownie.",
+            ". Allow pop-ups for this site and try again.",
+            "。このサイトのポップアップを許可して、もう一度試してください。");
+    } else if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+      NK.ui.authMsg = nkL("Okno logowania Google zostało zamknięte przed zakończeniem",
+        "The Google sign-in window was closed before finishing",
+        "Googleのログイン画面が終わる前に閉じられました") + " (" + code + ")" +
+        nkL(". Spróbuj ponownie i wybierz konto Google.",
+            ". Try again and choose your Google account.",
+            "。もう一度試して、Googleアカウントを選んでください。");
+    } else {
+      NK.ui.authMsg = nkL("Logowanie nie powiodło się", "Sign-in failed", "ログインできませんでした") +
+        " (" + code + ")" +
+        nkL(". Spróbuj ponownie.", ". Please try again.", "。もう一度試してください。");
+    }
+    render();
+  });
 }
 async function nkSendAccessRequest() {
   if (!NK.fb || !NK.user) return;
@@ -6398,7 +6486,7 @@ document.addEventListener("click", (ev) => {
     case "nk-signout":
       NK.session = null; NK.ict = null; NK.ictData = null; nkStopTimers();
       if (NK.fb) NK.fb.auth.signOut();
-      NK.user = null; NK.role = null; NK.status = "guest"; tab = "start"; render(); return;
+      NK.user = null; NK.role = null; NK.status = "guest"; NK.ui.signingIn = false; NK.ui.authMsg = ""; NK.ui.authOpen = false; tab = "start"; render(); return;
     case "nk-request":
       nkSendAccessRequest(); return;
     case "nk-guest-grade":
