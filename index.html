@@ -171,15 +171,74 @@ details.topic summary{cursor:pointer;font-size:1rem;font-weight:600;min-height:2
 @media (prefers-color-scheme: dark){:root{--nk-gold:#d9a92c;--nk-gold-bg:#6b5518;--nk-red:#e06a3b;--nk-lock:#57534e;--nk-washi:#262016}}
 .nk-authbar{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .nk-authbar .spacer{flex:1}
-.nk-authpanel{margin-top:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem}
-.nk-authpanel .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
 .nk-chip-user{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.5rem 1rem;
   background:var(--indigo-soft);color:var(--indigo);font-size:.875rem;font-weight:600;min-height:2.5rem}
-.nk-guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
-@media (max-width:420px){.nk-guest-grid{grid-template-columns:1fr}}
-.nk-guest-card{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:1rem;
-  padding:1rem;min-height:5.5rem;width:100%}
-.nk-guest-card .jp{font-size:1.75rem;line-height:1.2}
+/* ── ekran startowy (gość i konto oczekujące na akceptację) ── */
+body.nk-starting{background:#f6efdd;overflow:hidden}
+.nk-start{--nk-ink:#211d18;--nk-ink-dim:#6f6455;--nk-gold2:#b8860b;--nk-vermilion:#bc3f16;
+  position:relative;height:100vh;height:100dvh;overflow:hidden;color:var(--nk-ink);
+  background:
+    radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%),
+    radial-gradient(90% 55% at 85% 108%,rgba(216,178,106,.28),rgba(216,178,106,0) 65%),
+    radial-gradient(70% 45% at 8% 96%,rgba(244,183,196,.22),rgba(244,183,196,0) 70%),
+    repeating-linear-gradient(0deg,rgba(120,90,40,.035) 0,rgba(120,90,40,.035) 1px,transparent 1px,transparent 5px),
+    repeating-linear-gradient(90deg,rgba(120,90,40,.028) 0,rgba(120,90,40,.028) 1px,transparent 1px,transparent 6px),
+    linear-gradient(180deg,#faf4e4 0%,#f6efdd 55%,#f3e8cf 100%);
+  padding:max(.75rem,env(safe-area-inset-top,0px)) 1.25rem
+    max(1rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.nk-start-branch{position:absolute;top:0;right:0;width:min(46vw,17rem);pointer-events:none}
+.nk-start-branch-left{position:absolute;top:0;left:0;width:min(30vw,10rem);pointer-events:none;opacity:.75;
+  transform:scaleX(-1)}
+.nk-start-col{position:relative;z-index:1;height:100%;max-width:36rem;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;text-align:center}
+.nk-start-enso{flex:none;width:min(34vw,19vh,10.5rem);line-height:0}
+.nk-start-enso svg{width:100%;height:auto;display:block}
+.nk-start-title{flex:none;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:min(11.5vw,6.8vh,4.8rem);font-weight:800;line-height:1.12;letter-spacing:.01em;margin-top:.15rem}
+.nk-start-sub{flex:none;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:min(4.7vw,2.55vh,1.3rem);font-weight:500;color:#3d362c;margin-top:.3rem}
+.nk-start-rule{flex:none;display:flex;align-items:center;gap:.6rem;width:min(46%,12rem);margin-top:.65rem;color:var(--nk-gold2)}
+.nk-start-rule::before,.nk-start-rule::after{content:"";flex:1;border-top:1px solid rgba(184,134,11,.55)}
+.nk-start-rule span{font-size:.55rem;line-height:1}
+.nk-start-art{flex:1 1 auto;min-height:0;width:100%;margin-top:.35rem}
+.nk-start-art svg{width:100%;height:100%;display:block}
+.nk-start-areas{flex:none;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:min(3.6vw,1.02rem);font-weight:600;color:#3d362c;white-space:nowrap;margin-top:.45rem}
+.nk-start-areas b{color:var(--nk-gold2);font-weight:600}
+.nk-google-btn{flex:none;display:flex;align-items:center;justify-content:center;gap:.8rem;
+  width:min(100%,26.5rem);min-height:3.8rem;margin-top:.9rem;padding:.8rem 1.25rem;
+  background:#fff;color:#1f1f1f;border:1px solid #e3dccb;border-radius:1.05rem;
+  font-size:1.06rem;font-weight:600;box-shadow:0 10px 26px rgba(84,64,32,.16)}
+.nk-google-btn:active{transform:translateY(1px)}
+.nk-google-btn:disabled{opacity:.65}
+.nk-google-btn svg{flex:none}
+.nk-start-note{flex:none;font-size:.9rem;color:var(--nk-ink-dim);margin-top:.75rem}
+.nk-start-msg{flex:none;width:min(100%,26.5rem);margin-top:.8rem;padding:.65rem .9rem;border-radius:.85rem;
+  background:rgba(188,63,22,.1);border:1px solid rgba(188,63,22,.35);color:#8f2c0d;
+  font-size:.9rem;line-height:1.45;text-align:left}
+.nk-start-wait{flex:none;width:min(100%,26.5rem);margin-top:.9rem;padding:.85rem 1rem;border-radius:1.05rem;
+  background:rgba(255,253,248,.82);border:1px solid rgba(184,134,11,.45);
+  box-shadow:0 10px 26px rgba(84,64,32,.13);text-align:center}
+.nk-start-wait h2{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:1.18rem;font-weight:800;line-height:1.3}
+.nk-start-wait .mail{font-weight:700;word-break:break-all;margin-top:.3rem}
+.nk-start-wait .txt{font-size:.9rem;color:var(--nk-ink-dim);line-height:1.45;margin-top:.3rem}
+.nk-start-wait .row{display:flex;gap:.6rem;margin-top:.8rem}
+.nk-start-wait .req{flex:1;min-height:3.1rem;padding:.65rem 1rem;border-radius:.85rem;
+  background:var(--nk-vermilion);color:#fff;font-weight:700}
+.nk-start-wait .req:disabled{opacity:.55}
+.nk-start-wait .out{flex:none;min-height:3.1rem;padding:.65rem 1.1rem;border-radius:.85rem;
+  background:transparent;border:1px solid #cfc3a8;color:var(--nk-ink);font-weight:600}
+@media (max-height:640px){
+  .nk-start-enso{width:min(28vw,13vh,7rem)}
+  .nk-start-rule{margin-top:.4rem}
+  .nk-google-btn{min-height:3.35rem;margin-top:.65rem}
+  .nk-start-note{margin-top:.5rem}
+  .nk-start-wait{margin-top:.6rem;padding:.65rem .85rem}
+}
+@media (min-width:700px){
+  .nk-start-col{max-width:min(46rem,94vw)}
+}
 .nk-path{background:var(--nk-washi);border:1px solid var(--border);border-radius:1.5rem;padding:1.25rem 1rem 2rem;
   background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(120,90,40,.05) 28px),
   repeating-linear-gradient(90deg,transparent,transparent 27px,rgba(120,90,40,.04) 28px)}
@@ -2225,13 +2284,7 @@ function headerHTML() {
     '<button class="pill" data-act="' + act + '" aria-pressed="' + value + '">' + esc(label) +
     (jp ? '<span class="font-kanji">' + (label ? " " : "") + jp + "</span>" : "") +
     '<span class="st">: ' + (value ? t.toggleOn : t.toggleOff) + "</span></button>";
-  const approved = !window.NK || NK.isApproved();
-  const denied = window.NK && NK.isDenied();
   const isAdmin = window.NK && NK.isAdmin();
-  const guestTabs = [
-    ["fiszki", t.tabFlashcards, "単語カード"], ["quiz", t.tabQuiz, "クイズ"],
-    ["pisanie", t.tabWriting, "書く"], ["lista", t.tabList, "一覧"], ["postepy", t.tabProgress, "進捗"],
-  ];
   const pathGroup = ["sciezka", "slownictwo", "zdania", "test"];
   const kanjiGroup = ["kanji", "fiszki", "quiz", "pisanie", "lista", "postepy"];
   const mainTabs = [
@@ -2245,9 +2298,7 @@ function headerHTML() {
       ? [["kanji", "KANJI"], ["fiszki", t.tabFlashcards], ["quiz", t.tabQuiz],
          ["pisanie", t.tabWriting], ["lista", t.tabList], ["postepy", t.tabProgress]]
       : [];
-  const navHTML = denied ? ""
-    : approved
-      ? '<nav class="tabs main" aria-label="' + esc(t.navAria) + '">' +
+  const navHTML = '<nav class="tabs main" aria-label="' + esc(t.navAria) + '">' +
         mainTabs.map(([id, label, jp]) => {
           const active = id === "sciezka" ? group === "path" : id === "kanji" ? group === "kanji" : tab === id;
           return '<button data-act="tab" data-v="' + id + '" aria-pressed="' + active + '">' +
@@ -2258,17 +2309,12 @@ function headerHTML() {
             subTabs.map(([id, label]) =>
               '<button data-act="tab" data-v="' + id + '" aria-pressed="' +
               (tab === id || (id === "sciezka" && tab === "start")) + '">' + esc(label) + "</button>").join("") + "</nav>"
-          : "")
-      : '<nav class="tabs" aria-label="' + esc(t.navAria) + '">' +
-        guestTabs.map(([id, label, jp]) =>
-          '<button data-act="tab" data-v="' + id + '" aria-pressed="' + (tab === id) + '">' +
-          '<span class="tl">' + esc(label) + '</span><span class="tj font-kanji">' + jp + "</span></button>").join("") + "</nav>";
+          : "");
   return '<header class="top"><div>' +
     '<button data-act="home" aria-label="' + esc(t.backHomeAria) + '" style="text-align:left;min-height:2.75rem">' +
     '<h1 class="title font-kanji">漢字の勉強</h1></button>' +
-    '<p class="small dim" style="margin-top:.25rem">' + esc(approved
-      ? t.headerSub(KANJI.length, knownKanjiCount())
-      : "学校 • 小学校1–6年・中学校") + "</p></div>" +
+    '<p class="small dim" style="margin-top:.25rem">' +
+    esc(t.headerSub(KANJI.length, knownKanjiCount())) + "</p></div>" +
     '<span class="hanko font-kanji" aria-hidden="true">漢</span></header>' +
     (window.NK ? NK.authBarHTML() : "") +
     '<div class="toggles" role="group" aria-label="' + esc(t.displayOptionsAria) + '">' +
@@ -2277,15 +2323,31 @@ function headerHTML() {
 
 function render() {
   stopWritingAnim(); stopExamTimer();
-  if (window.NK) { tab = NK.allowedTab(tab); NK.enforceGuest(); }
+  const app = document.getElementById("app");
+  if (!window.NK) {
+    /* Moduł dostępu wczytuje się zaraz po tym skrypcie; do tego czasu
+       nie pokazujemy żadnej nauki. */
+    document.body.classList.add("nk-starting");
+    app.innerHTML = '<main class="nk-start" aria-busy="true"></main>';
+    return;
+  }
+  tab = NK.allowedTab(tab); NK.enforceGuest();
+  if (!NK.isApproved()) {
+    /* Gość i konto oczekujące na akceptację: wyłącznie ekran startowy —
+       bez nagłówka, zakładek, przełączników i szczegółów kanji. */
+    document.body.classList.add("nk-starting");
+    document.body.classList.remove("nk-writing");
+    app.innerHTML = NK.startHTML();
+    NK.afterRender();
+    return;
+  }
+  document.body.classList.remove("nk-starting");
   let view = "";
-  if (window.NK && NK.isDenied()) view = NK.deniedHTML();
-  else if (tab === "sciezka" && window.NK) view = NK.pathHTML();
-  else if (tab === "kanji" && window.NK) view = NK.kanjiHTML();
-  else if (tab === "ict" && window.NK) view = NK.ictHTML();
-  else if (tab === "panel" && window.NK) view = NK.panelHTML();
-  else if (tab === "start" && window.NK && !NK.isApproved()) view = NK.guestHomeHTML();
-  else if (tab === "start") view = window.NK ? NK.pathHTML() : todayHTML();
+  if (tab === "sciezka") view = NK.pathHTML();
+  else if (tab === "kanji") view = NK.kanjiHTML();
+  else if (tab === "ict") view = NK.ictHTML();
+  else if (tab === "panel") view = NK.panelHTML();
+  else if (tab === "start") view = NK.pathHTML();
   else if (tab === "fiszki") view = flashcardsHTML();
   else if (tab === "slownictwo") view = vocabHTML();
   else if (tab === "zdania") view = sentencesHTML();
@@ -2294,7 +2356,7 @@ function render() {
   else if (tab === "pisanie") view = writingHTML();
   else if (tab === "lista") view = listHTML();
   else if (tab === "postepy") view = progressHTML();
-  document.getElementById("app").innerHTML =
+  app.innerHTML =
     "<main>" + headerHTML() + '<div style="margin-top:1.5rem">' + view + "</div></main>" + detailHTML();
   afterRender();
 }
@@ -4327,7 +4389,6 @@ function downloadSelf() {
 /* ══ zdarzenia ══ */
 function setTab(id) {
   tab = window.NK ? NK.allowedTab(id) : id;
-  if (window.NK) NK.ui.authOpen = false;
   if (tab === "sciezka" && window.NK) NK.ui.scrollCurrent = true;
   window.scrollTo(0, 0); render();
   if (tab === "panel" && window.NK && NK.isAdmin()) nkLoadPanel();
@@ -4339,7 +4400,9 @@ document.addEventListener("click", (ev) => {
   const act = el.getAttribute("data-act");
   const v = el.getAttribute("data-v");
   const chipsScope = el.closest("[data-chips]") ? el.closest("[data-chips]").getAttribute("data-chips") : null;
-  if (window.NK && !NK.isApproved() && NK.isJlptAct(act)) return;
+  /* Przed akceptacją konta żadna akcja nauki nie działa; logowanie,
+     prośbę o dostęp i wylogowanie obsługuje moduł dostępu (nk-*). */
+  if (window.NK && !NK.isApproved()) return;
   switch (act) {
     case "home": detailChar = null; setTab("start"); return;
     case "tab": setTab(v); return;
@@ -4834,9 +4897,10 @@ render();
 <script id="auth-path-script">
 "use strict";
 /* ════════════════════════════════════════════════════════════════════
-   ETAP 1 — DOSTĘP (Firebase Auth + Firestore) i ETAP 2 — ŚCIEŻKA N5
-   Gość widzi tylko naukę 学校. Zalogowany i zatwierdzony (lista
-   access/{email} w Firestore) widzi wszystko, w tym ścieżkę JLPT.
+   DOSTĘP (Firebase Auth + Firestore) i ŚCIEŻKA JLPT N5→N1
+   Wszyscy, także uczniowie, logują się kontem Google. Przed akceptacją
+   konta (lista access/{email} w Firestore) widać wyłącznie ekran
+   startowy; zatwierdzony uczeń/nauczyciel widzi naukę, admin — wszystko.
    ════════════════════════════════════════════════════════════════════ */
 
 /* Konfiguracja Firebase projektu nauka-kanji (logowanie Google + Firestore). */
@@ -4850,7 +4914,6 @@ const FIREBASE_CONFIG = {
 };
 const NK_FIREBASE_SDK = "10.14.1";
 const NK_PATH_LS_KEY = "nauka-kanji-path-v1";
-const NK_GUEST_TABS = ["start", "fiszki", "quiz", "pisanie", "lista", "postepy"];
 /* Tekst interfejsu modułu w języku przeglądarki: nkL(pl, en, ja). */
 function nkL(pl, en, ja) { return APP_LANG === "ja" ? ja : APP_LANG === "en" ? en : pl; }
 
@@ -4859,7 +4922,7 @@ const NK = {
   user: null, // {uid, email, name}
   role: null, // admin | teacher | learner
   fb: null, // {auth, db}
-  ui: { authOpen: false, authMsg: "", pinInfo: false, panel: null, panelMsg: "", scrollCurrent: false, signingIn: false },
+  ui: { authMsg: "", panel: null, panelMsg: "", scrollCurrent: false, signingIn: false },
   session: null, // aktywna sesja węzła ścieżki
   path: null,
   syncTimer: null,
@@ -4879,116 +4942,212 @@ NK.roleLabel = function () {
     NK.role === "teacher" ? nkL("nauczyciel", "teacher", "先生") : nkL("uczeń", "learner", "生徒");
 };
 NK.allowedTab = function (id) {
-  if (NK.isDenied()) return "start";
-  if (NK.isApproved()) {
-    if ((id === "panel" || id === "ict") && !NK.isAdmin()) return "sciezka";
-    return id;
-  }
-  return NK_GUEST_TABS.indexOf(id) >= 0 ? id : "start";
+  if (!NK.isApproved()) return "start";
+  if ((id === "panel" || id === "ict") && !NK.isAdmin()) return "sciezka";
+  return id;
 };
-NK.isJlptAct = function (act) {
-  return /^(vocab-|gram-|exam-|idiom-|srs-words|quiz-start|quiz-dir|quiz-count|quiz-pick|quiz-next|quiz-reset|quiz-end|quiz-mistakes|quiz-practice|daily-)/.test(act);
-};
-const NK_SCHOOL_CATS = ["g1", "g2", "g3", "g4", "g5", "g6", "chu"];
 NK.enforceGuest = function () {
   if (NK.isApproved()) return;
-  if (NK_SCHOOL_CATS.indexOf(S.flash.filter) < 0 && S.flash.filter !== "review") S.flash.filter = "g1";
-  if (S.flash.started && S.flash.deck.some((e) => e.grade === undefined)) { S.flash.started = false; S.flash.deck = []; }
-  if (NK_SCHOOL_CATS.indexOf(S.list.filter) < 0 && S.list.filter !== "review") S.list.filter = "g1";
-  const w = writingState();
-  if (NK_SCHOOL_CATS.indexOf(w.cat) < 0) w.cat = "g1";
-  if (w.current && w.current.grade === undefined) w.current = null;
-  S.quiz.questions = null; S.quiz.practice = null; S.quiz.screen = "main";
-  S.progress.groupBy = "school";
-  if (detailChar && KANJI_BY_CHAR[detailChar] && KANJI_BY_CHAR[detailChar].grade === undefined) detailChar = null;
-  if (NK_GUEST_TABS.indexOf(tab) < 0) tab = "start";
+  detailChar = null;
+  tab = "start";
 };
 
-/* ── pasek logowania ── */
+/* ── pasek konta (tylko zatwierdzony użytkownik) ── */
 NK.authBarHTML = function () {
-  let bar = '<div class="nk-authbar">';
-  if (NK.isApproved()) {
-    bar += '<span class="nk-chip-user"><span class="font-kanji">学</span> ' +
-      esc((NK.user && (NK.user.name || NK.user.email)) || "") +
-      ' <span style="opacity:.75">(' + esc(NK.roleLabel()) + ")</span></span>" +
-      '<span class="spacer"></span>' +
-      '<button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button>";
-  } else if (NK.isDenied()) {
-    bar += '<span class="nk-chip-user">' + esc((NK.user && NK.user.email) || "") + "</span>" +
-      '<span class="spacer"></span><button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button>";
-  } else {
-    bar += '<button class="btn btn-sm" data-act="nk-login-open"' + (NK.ui.signingIn ? " disabled" : "") + ">" +
-      (NK.ui.signingIn ? nkL("Logowanie…", "Signing in…", "ログイン中…") : nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン")) + "</button>" +
-      '<button class="btn btn-ghost btn-sm" data-act="nk-pin-open">' + nkL("Uczeń — PIN", "Student — PIN", "生徒 — PIN") + "</button>" +
-      (NK.status === "loading" ? '<span class="small dim" role="status">' + nkL("Sprawdzam logowanie…", "Checking sign-in…", "ログインを確認しています…") + "</span>" : "");
-  }
-  bar += "</div>";
-  if (!NK.isApproved() && !NK.isDenied() && NK.ui.authOpen) {
-    bar += '<div class="nk-authpanel" role="region" aria-label="' + nkL("Logowanie", "Sign in", "ログイン") + '">';
-    if (NK.ui.pinInfo) {
-      bar += "<p><strong>" + nkL("Uczeń — PIN", "Student — PIN", "生徒 — PIN") + "</strong></p>" +
-        '<p class="small dim" style="margin-top:.375rem">' + nkL(
-          "Kod klasy i PIN — wkrótce. Gość: nauka 学校.",
-          "Class code and PIN — coming soon. Guest: 学校 learning.",
-          "クラスコードとPIN — 近日公開。ゲスト：学校の学習。") + "</p>";
-    } else {
-      bar += "<p><strong>" + nkL("Logowanie przez Google", "Sign in with Google", "Googleでログイン") + "</strong></p>" +
-        '<p class="small dim" style="margin-top:.375rem">' + nkL(
-          "Pełna nauka: tylko konta zatwierdzone.",
-          "Full learning: approved accounts only.",
-          "すべての学習：承認されたアカウントのみ。") + "</p>" +
-        '<div class="row"><button class="btn btn-sm" data-act="nk-google"' + (NK.ui.signingIn ? " disabled" : "") + ">" +
-        (NK.ui.signingIn ? nkL("Logowanie…", "Signing in…", "ログイン中…") : nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン")) + "</button></div>";
-    }
-    if (NK.ui.authMsg) bar += '<p class="small" role="alert" style="margin-top:.75rem">' + esc(NK.ui.authMsg) + "</p>";
-    bar += '<div class="row"><button class="pill" data-act="nk-auth-close">' + nkL("Zamknij", "Close", "閉じる") + "</button></div></div>";
-  } else if (!NK.isApproved() && !NK.isDenied() && NK.ui.authMsg) {
-    /* Komunikat błędu musi być widoczny także przy zamkniętym panelu —
-       inaczej powrót z logowania wygląda jak cichy powrót na ekran główny. */
-    bar += '<p class="small" role="alert" style="margin-top:.75rem">' + esc(NK.ui.authMsg) + "</p>";
-  }
-  return bar;
+  if (!NK.isApproved()) return "";
+  return '<div class="nk-authbar"><span class="nk-chip-user"><span class="font-kanji">学</span> ' +
+    esc((NK.user && (NK.user.name || NK.user.email)) || "") +
+    ' <span style="opacity:.75">(' + esc(NK.roleLabel()) + ")</span></span>" +
+    '<span class="spacer"></span>' +
+    '<button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button></div>";
 };
 
-NK.deniedHTML = function () {
-  return '<section class="card-lg" style="max-width:30rem;margin:2rem auto 0" aria-label="' + nkL("Brak dostępu", "No access", "アクセスできません") + '">' +
-    '<p class="font-kanji" style="font-size:3.5rem;line-height:1.2">鍵</p>' +
-    '<h2 style="font-size:1.375rem;font-weight:800;margin-top:.75rem">' + nkL("Brak dostępu — konto nie zostało zatwierdzone", "No access — this account has not been approved", "アクセスできません — このアカウントは承認されていません") + '</h2>' +
-    '<p class="dim" style="margin-top:.75rem">' + nkL("Konto", "The account", "アカウント") + ' <strong>' + esc((NK.user && NK.user.email) || "") + "</strong> " +
-    nkL("nie jest na liście zatwierdzonych kont, więc pełna nauka jest niedostępna. Możesz wysłać prośbę o dostęp do właściciela strony.",
-      "is not on the approved accounts list, so full learning is unavailable. You can send an access request to the site owner.",
-      "は承認されたアカウントのリストにないので、すべての学習は使えません。サイトの所有者にアクセスのリクエストを送ることができます。") + "</p>" +
-    (NK.ui.authMsg ? '<p class="small" role="status" style="margin-top:1rem">' + esc(NK.ui.authMsg) + "</p>" : "") +
-    '<button class="btn btn-block" data-act="nk-request" style="margin-top:1.5rem;min-height:3.25rem" ' +
-    (NK.requestSent ? "disabled" : "") + ">" +
-    (NK.requestSent ? nkL("Prośba wysłana", "Request sent", "リクエストを送りました") : nkL("Wyślij prośbę o dostęp", "Send an access request", "アクセスをリクエストする")) + "</button>" +
-    '<button class="btn btn-ghost btn-block" data-act="nk-signout" style="margin-top:.75rem;min-height:3.25rem">' + nkL("Wyloguj się", "Sign out", "ログアウト") + '</button>' +
-    "</section>";
-};
-NK.guestHomeHTML = function () {
-  const grades = [1, 2, 3, 4, 5, 6, 7].map((g) => {
-    const n = KANJI.filter((e) => e.grade === g).length;
-    const label = g === 7 ? "中学校" : "小学校" + g + "年";
-    return '<button class="chip font-kanji" data-act="nk-guest-grade" data-v="' + (g === 7 ? "chu" : "g" + g) +
-      '" style="min-height:3rem;font-size:1rem">' + label + ' <span class="small dim">(' + n + ")</span></button>";
-  }).join("");
-  const card = (act, jp, title, sub) =>
-    '<button class="nk-guest-card" data-act="' + act + '"><span class="jp font-kanji">' + jp + "</span>" +
-    '<span style="display:block;font-weight:700;margin-top:.375rem">' + esc(title) + "</span>" +
-    '<span class="small dim" style="display:block;margin-top:.25rem">' + esc(sub) + "</span></button>";
-  return '<section aria-label="' + nkL("Nauka szkolna", "School learning", "学校の学習") + '">' +
-    '<h2 style="font-size:1.375rem;font-weight:800">' + nkL('Nauka <span class="font-kanji">学校</span>', 'School <span class="font-kanji">学校</span>', '<span class="font-kanji">学校</span>の学習') + '</h2>' +
-    '<p class="dim" style="margin-top:.375rem">' + nkL(
-      "Fiszki • pisanie palcem • quizy",
-      "Flashcards • finger writing • quizzes",
-      "カード・指で書く・クイズ") + "</p>" +
-    '<div class="chips" style="margin-top:1rem" role="group" aria-label="' + nkL("Klasa", "Grade", "学年") + '">' + grades + "</div>" +
-    '<div class="nk-guest-grid">' +
-    card("nk-guest-tab", "単語カード", nkL("Fiszki", "Flashcards", "カード"), nkL("Znaki wybranej klasy, znasz / nie znasz", "Kanji of the chosen grade, know / don't know", "選んだ学年の漢字、知っている / 知らない")) +
-    card("nk-guest-quiz", "漢字テスト", nkL("Quiz szkolny", "School quiz", "学校クイズ"), nkL("Czytanie i zapis wyrazów z klasy", "Reading and writing words from the grade", "学年の言葉の読み方と書き方")) +
-    card("nk-guest-write", "書く", nkL("Pisanie", "Writing", "書く練習"), nkL("Pisanie palcem z kolejnością kresek", "Finger writing with stroke order", "書き順つきで指で書く練習")) +
-    card("nk-guest-list", "一覧", nkL("Lista kanji", "Kanji list", "漢字一覧"), nkL("Wszystkie znaki klas 学校", "All kanji of the 学校 grades", "学校の学年の全部の漢字")) +
-    "</div></section>";
+/* ── ekran startowy: jedyny widok przed akceptacją konta ── */
+function nkStartDots(seed, cx, cy, rx, ry, n, rMin, rMax, colors, opMin, opMax) {
+  let x = seed;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  let out = "";
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd());
+    const px = cx + Math.cos(a) * rx * d, py = cy + Math.sin(a) * ry * d;
+    const r = rMin + rnd() * (rMax - rMin);
+    out += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + r.toFixed(1) +
+      '" fill="' + colors[i % colors.length] + '" opacity="' + (opMin + rnd() * (opMax - opMin)).toFixed(2) + '"/>';
+  }
+  return out;
+}
+function nkStartBranchSVG(cls) {
+  return '<svg class="' + cls + '" viewBox="0 0 320 190" aria-hidden="true">' +
+    '<path d="M322 -6 C262 26 214 44 158 52 C214 30 258 8 292 -14" fill="none" stroke="#4a3428" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M286 8 C252 40 224 58 186 70 M238 30 C218 54 198 70 172 80 M300 2 C282 30 264 50 240 64" fill="none" stroke="#5a4030" stroke-width="3" stroke-linecap="round"/>' +
+    nkStartDots(7101, 262, 34, 66, 34, 90, 3, 9, ["#f6c3d0", "#f2a9bf", "#f9d7de", "#eda0b5"], .55, .95) +
+    nkStartDots(7202, 196, 62, 52, 28, 64, 2.5, 8, ["#f6c3d0", "#f9d7de", "#f2a9bf"], .5, .9) +
+    nkStartDots(7303, 306, 66, 34, 42, 44, 2.5, 8, ["#f2a9bf", "#f6c3d0", "#f9d7de"], .45, .85) +
+    '<g fill="#f0a8bc" opacity=".75"><ellipse cx="150" cy="118" rx="7" ry="4" transform="rotate(28 150 118)"/>' +
+    '<ellipse cx="218" cy="142" rx="6" ry="3.5" transform="rotate(-18 218 142)"/>' +
+    '<ellipse cx="96" cy="92" rx="6" ry="3.5" transform="rotate(42 96 92)"/></g></svg>';
+}
+function nkStartEnsoSVG() {
+  return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+    '<path d="M161 49 A80 80 0 1 0 177 121" fill="none" stroke="#211d18" stroke-width="16" stroke-linecap="round"/>' +
+    '<path d="M162 60 A72 72 0 1 0 171 114" fill="none" stroke="#211d18" stroke-width="7" stroke-linecap="round" opacity=".55"/>' +
+    '<path d="M138 26 A86 86 0 0 0 60 38" fill="none" stroke="#211d18" stroke-width="5" stroke-linecap="round" opacity=".35"/>' +
+    '<g stroke="#b8860b" stroke-linecap="round"><path d="M158 40 l16 -12 M164 52 l20 -4 M152 30 l8 -16" stroke-width="3"/>' +
+    '<circle cx="182" cy="34" r="3" fill="#b8860b" stroke="none"/><circle cx="172" cy="18" r="2.2" fill="#b8860b" stroke="none"/></g>' +
+    '<text x="100" y="136" text-anchor="middle" font-size="102" font-weight="800" fill="#211d18" ' +
+    'style="font-family:\'Shippori Mincho\',\'Hiragino Mincho ProN\',serif">学</text></svg>';
+}
+function nkGoogleGSVG() {
+  return '<svg width="25" height="25" viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>' +
+    '<path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>' +
+    '<path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>' +
+    '<path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>';
+}
+function nkStartArtSVG() {
+  const blossom = ["#f6c3d0", "#f2a9bf", "#f9d7de", "#eda0b5", "#f8ccd6"];
+  const greens = ["#5d7263", "#71836b", "#43584c", "#82936f", "#677d5e"];
+  const pine = (x, y, s) =>
+    '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' +
+    '<path d="M0 0 C2 -18 -2 -34 0 -52" stroke="#4a3a2c" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<ellipse cx="-16" cy="-52" rx="30" ry="13" fill="#43584c" opacity=".92"/>' +
+    '<ellipse cx="16" cy="-62" rx="32" ry="14" fill="#526a55" opacity=".92"/>' +
+    '<ellipse cx="0" cy="-78" rx="27" ry="13" fill="#5d7263" opacity=".95"/></g>';
+  const marker = (x, y, label) =>
+    '<g><circle cx="' + x + '" cy="' + y + '" r="35" fill="#fffaf0" opacity=".94"/>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="35" fill="none" stroke="#b8860b" stroke-width="2.4"/>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="29.5" fill="none" stroke="#d9b45c" stroke-width="1.2"/>' +
+    '<text x="' + x + '" y="' + (y + 11) + '" text-anchor="middle" font-size="31" font-weight="700" fill="#2c2519" ' +
+    'style="font-family:\'Shippori Mincho\',serif">' + label + "</text></g>";
+  return '<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
+    nkL("Ilustracja: ścieżka przez japoński krajobraz z Fuji i torii, znaczniki N5, N4, N3, N2, N1",
+        "Illustration: a path through a Japanese landscape with Mt Fuji and a torii gate, markers N5, N4, N3, N2, N1",
+        "イラスト：富士山と鳥居のある日本の風景を通る道、N5・N4・N3・N2・N1の印") + '">' +
+    '<defs>' +
+    '<linearGradient id="nk-fuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d93a8"/><stop offset=".55" stop-color="#5d7488"/><stop offset="1" stop-color="#8ba0a4"/></linearGradient>' +
+    '<linearGradient id="nk-hill-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77876f"/><stop offset="1" stop-color="#43584c"/></linearGradient>' +
+    '<linearGradient id="nk-hill-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9a7d"/><stop offset="1" stop-color="#526a55"/></linearGradient>' +
+    '<linearGradient id="nk-river" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9cfd4"/><stop offset="1" stop-color="#7fa3ad"/></linearGradient>' +
+    '<linearGradient id="nk-path" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#efe3c8"/><stop offset="1" stop-color="#e2d2ae"/></linearGradient>' +
+    '<filter id="nk-mist" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="13"/></filter>' +
+    '<linearGradient id="nk-fade-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e8cf" stop-opacity="0"/><stop offset="1" stop-color="#f3e8cf" stop-opacity=".96"/></linearGradient>' +
+    '<linearGradient id="nk-fade-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6efdd" stop-opacity=".95"/><stop offset="1" stop-color="#f6efdd" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="nk-fade-r" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f6efdd" stop-opacity=".95"/><stop offset="1" stop-color="#f6efdd" stop-opacity="0"/></linearGradient>' +
+    "</defs>" +
+    /* dalekie góry i Fuji */
+    '<path d="M-20 300 L120 150 L235 245 L330 300 Z" fill="#aeb8b2" opacity=".55"/>' +
+    '<path d="M610 300 L715 175 L820 300 Z" fill="#9fb0a8" opacity=".6"/>' +
+    '<path d="M255 312 C330 228 430 140 505 76 C575 138 665 228 752 312 C650 284 565 294 505 302 C442 294 348 288 255 312 Z" fill="url(#nk-fuji)"/>' +
+    '<path d="M505 76 C545 118 600 178 655 244 C600 224 548 226 505 238 C545 190 528 128 505 76 Z" fill="#46617a" opacity=".38"/>' +
+    '<path d="M505 76 C470 122 420 182 368 240 C420 222 468 226 505 238 C468 188 486 126 505 76 Z" fill="#93a9b8" opacity=".45"/>' +
+    '<path d="M330 272 C420 240 590 240 682 272" fill="none" stroke="#3e5a72" stroke-width="6" opacity=".28" stroke-linecap="round"/>' +
+    '<path d="M505 76 C528 98 552 122 576 150 L552 142 L538 158 L522 140 L505 156 L488 138 L472 154 L458 138 L436 148 C458 122 482 98 505 76 Z" fill="#fdfbf4"/>' +
+    '<path d="M430 190 C470 215 540 215 585 188 M395 235 C455 262 560 262 622 232" fill="none" stroke="#46617a" stroke-width="5" opacity=".35" stroke-linecap="round"/>' +
+    '<g fill="none" stroke="#3d3830" stroke-width="2.6" stroke-linecap="round" opacity=".65">' +
+    '<path d="M150 108 q9 -8 18 0 q9 -8 18 0"/><path d="M205 82 q7 -6 14 0 q7 -6 14 0"/></g>' +
+    /* mgła i środkowe wzgórza */
+    '<g filter="url(#nk-mist)" fill="#fffdf6"><ellipse cx="250" cy="305" rx="230" ry="30" opacity=".75"/>' +
+    '<ellipse cx="590" cy="335" rx="250" ry="34" opacity=".8"/><ellipse cx="420" cy="420" rx="300" ry="30" opacity=".5"/></g>' +
+    '<path d="M-20 600 L-20 372 C55 330 120 352 175 338 C240 322 285 372 300 428 C315 492 285 552 245 600 Z" fill="url(#nk-hill-l)"/>' +
+    '<path d="M820 600 L820 358 C750 322 690 348 640 336 C580 322 540 376 528 434 C518 496 565 554 635 600 Z" fill="url(#nk-hill-r)"/>' +
+    '<path d="M150 600 C215 512 320 462 445 466 C565 470 645 528 688 600 Z" fill="#6d8163" opacity=".92"/>' +
+    '<path d="M205 600 C275 532 380 500 490 508 C580 515 640 552 672 600 Z" fill="#7d9070" opacity=".75"/>' +
+    /* rzeka i mosty */
+    '<path d="M820 366 C718 388 638 424 654 464 C668 500 750 514 820 530 L820 600 L556 600 C598 546 584 506 620 458 C654 412 744 392 820 380 Z" fill="url(#nk-river)" opacity=".88"/>' +
+    '<path d="M820 400 C750 418 700 440 706 468 M800 548 C742 532 690 522 660 540" fill="none" stroke="#e8f2f2" stroke-width="5" opacity=".65" stroke-linecap="round"/>' +
+    '<g fill="none" stroke="#6b5540" stroke-linecap="round"><path d="M622 468 Q682 432 742 468" stroke-width="7"/>' +
+    '<path d="M630 458 Q682 428 734 458" stroke-width="3.4"/><path d="M650 452 v14 M682 444 v16 M714 452 v14" stroke-width="3.4"/>' +
+    '<path d="M648 548 Q706 518 764 548" stroke-width="6"/><path d="M656 540 Q706 515 756 540" stroke-width="3"/></g>' +
+    /* pagoda */
+    '<g transform="translate(712 292)"><rect x="-7" y="18" width="14" height="62" fill="#5a4636"/>' +
+    '<path d="M-34 24 L0 4 L34 24 L24 30 L-24 30 Z" fill="#3d3830"/><path d="M-28 50 L0 32 L28 50 L19 55 L-19 55 Z" fill="#4a4238"/>' +
+    '<path d="M-22 75 L0 59 L22 75 L14 80 L-14 80 Z" fill="#3d3830"/><path d="M0 -16 v20" stroke="#3d3830" stroke-width="3"/></g>' +
+    /* kamienna ścieżka do torii */
+    '<path d="M8 600 C105 548 205 522 282 480 C355 440 402 408 390 348 L426 348 C442 414 392 456 328 500 C252 552 172 582 142 600 Z" fill="url(#nk-path)"/>' +
+    '<g fill="none" stroke="#b7a37c" stroke-width="3" opacity=".8" stroke-linecap="round">' +
+    '<path d="M70 568 q42 -14 84 -30 M150 528 q44 -18 82 -38 M232 482 q42 -24 72 -48 M312 430 q34 -28 52 -58"/>' +
+    '<path d="M112 584 q30 -22 66 -38 M205 536 q36 -24 66 -46 M292 478 q34 -28 54 -56"/></g>' +
+    /* torii */
+    '<g transform="translate(408 282)"><path d="M-58 8 Q0 -6 58 8 L52 22 Q0 10 -52 22 Z" fill="#b23a17"/>' +
+    '<rect x="-44" y="36" width="88" height="8" fill="#a83414"/><rect x="-5" y="16" width="10" height="22" fill="#a83414"/>' +
+    '<path d="M-40 26 L-30 26 L-33 82 L-44 82 Z" fill="#b23a17"/><path d="M30 26 L40 26 L44 82 L33 82 Z" fill="#b23a17"/></g>' +
+    /* wiśnia po lewej */
+    '<path d="M118 470 C112 405 104 355 78 305 M112 420 C140 375 175 345 222 328 M104 380 C82 340 52 315 14 300 M120 445 C155 415 195 400 238 398" fill="none" stroke="#4a3428" stroke-width="11" stroke-linecap="round"/>' +
+    '<path d="M96 350 C120 310 155 285 198 272 M84 322 C60 288 34 268 -2 258" fill="none" stroke="#5a4030" stroke-width="6" stroke-linecap="round"/>' +
+    nkStartDots(1101, 105, 272, 128, 92, 260, 4, 13, blossom, .5, .95) +
+    nkStartDots(1202, 205, 322, 82, 58, 140, 3.5, 11, blossom, .45, .9) +
+    nkStartDots(1303, 28, 330, 62, 66, 110, 3.5, 11, blossom, .45, .9) +
+    /* roślinność i sosny */
+    nkStartDots(2101, 150, 500, 150, 78, 150, 5, 16, greens, .35, .8) +
+    nkStartDots(2202, 520, 535, 170, 62, 140, 5, 16, greens, .3, .75) +
+    nkStartDots(2303, 690, 430, 105, 80, 100, 4.5, 14, greens, .3, .7) +
+    pine(292, 468, .82) + pine(560, 452, .95) + pine(632, 398, .72) + pine(238, 540, .68) +
+    nkStartDots(3101, 330, 560, 250, 36, 46, 2.5, 5.5, ["#f2a9bf", "#fff6e8", "#e8c96a", "#d97b8f"], .55, .95) +
+    '<rect x="0" y="505" width="800" height="95" fill="url(#nk-fade-b)"/>' +
+    '<rect x="0" y="0" width="70" height="600" fill="url(#nk-fade-l)"/>' +
+    '<rect x="730" y="0" width="70" height="600" fill="url(#nk-fade-r)"/>' +
+    /* złota trasa i znaczniki poziomów */
+    '<path d="M150 530 C212 502 250 486 290 460 C344 428 380 410 415 385 C460 353 490 330 520 300 C554 267 580 240 600 205" fill="none" stroke="#b8860b" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11" opacity=".9"/>' +
+    marker(150, 530, "N5") + marker(290, 460, "N4") + marker(415, 385, "N3") +
+    marker(520, 300, "N2") + marker(600, 205, "N1") +
+    /* płatki, złoty pociągnięcie pędzla i hanko */
+    '<g fill="#f0a8bc" opacity=".8"><ellipse cx="300" cy="300" rx="8" ry="4.5" transform="rotate(24 300 300)"/>' +
+    '<ellipse cx="470" cy="478" rx="8" ry="4.5" transform="rotate(-20 470 478)"/>' +
+    '<ellipse cx="640" cy="330" rx="7" ry="4" transform="rotate(36 640 330)"/>' +
+    '<ellipse cx="205" cy="420" rx="7" ry="4" transform="rotate(-32 205 420)"/></g>' +
+    '<path d="M40 592 C220 560 470 566 700 540" fill="none" stroke="#c99a2e" stroke-width="5" stroke-linecap="round" opacity=".55"/>' +
+    '<g transform="translate(692 498)"><rect width="44" height="54" rx="5" fill="#bc3f16"/>' +
+    '<text x="22" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="#fff7ea" style="font-family:\'Shippori Mincho\',serif">漢</text>' +
+    '<text x="22" y="46" text-anchor="middle" font-size="19" font-weight="700" fill="#fff7ea" style="font-family:\'Shippori Mincho\',serif">字</text></g>' +
+    "</svg>";
+}
+NK.startHTML = function () {
+  const title = nkL("Nauka kanji", "Kanji Study", "漢字の勉強");
+  const sub = nkL("Strona do nauki na egzaminy JLPT", "A site for studying for the JLPT exams", "JLPT試験のための学習サイト");
+  const areas = nkL("Kanji", "Kanji", "漢字") + " <b>•</b> " + nkL("słownictwo", "vocabulary", "語彙") +
+    " <b>•</b> " + nkL("gramatyka", "grammar", "文法") + " <b>•</b> " + nkL("czytanie", "reading", "読解") +
+    " <b>•</b> " + nkL("słuchanie", "listening", "聴解");
+  let action = "";
+  if (NK.isDenied()) {
+    action = '<section class="nk-start-wait" aria-label="' +
+      nkL("Konto czeka na akceptację", "Account awaiting approval", "アカウントの承認待ち") + '">' +
+      "<h2>" + nkL("Konto czeka na akceptację", "Your account is awaiting approval", "アカウントは承認待ちです") + "</h2>" +
+      '<p class="mail">' + esc((NK.user && NK.user.email) || "") + "</p>" +
+      '<p class="txt" role="status">' + esc(NK.ui.authMsg || nkL(
+        "Administrator musi zaakceptować to konto, zanim zobaczysz naukę. Wyślij prośbę o dostęp.",
+        "The administrator must approve this account before you can see the learning content. Send an access request.",
+        "学習を見るには、管理者がこのアカウントを承認する必要があります。アクセスをリクエストしてください。")) + "</p>" +
+      '<div class="row"><button class="req" data-act="nk-request"' + (NK.requestSent ? " disabled" : "") + ">" +
+      (NK.requestSent ? nkL("Prośba wysłana", "Request sent", "リクエストを送りました")
+        : nkL("Wyślij prośbę o dostęp", "Send an access request", "アクセスをリクエストする")) + "</button>" +
+      '<button class="out" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button></div></section>";
+  } else if (NK.status === "loading" && NK.user) {
+    action = '<section class="nk-start-wait" aria-label="' +
+      nkL("Sprawdzam logowanie", "Checking sign-in", "ログインを確認しています") + '">' +
+      "<h2>" + nkL("Sprawdzam logowanie…", "Checking your sign-in…", "ログインを確認しています…") + "</h2>" +
+      '<p class="mail">' + esc(NK.user.email || "") + "</p>" +
+      '<p class="txt" role="status">' + nkL("Sprawdzam, czy konto jest zatwierdzone.",
+        "Checking whether this account is approved.", "このアカウントが承認されているか確認しています。") + "</p>" +
+      '<div class="row"><button class="out" style="flex:1" data-act="nk-signout">' +
+      nkL("Wyloguj się", "Sign out", "ログアウト") + "</button></div></section>";
+  } else {
+    action = (NK.ui.authMsg
+      ? '<p class="nk-start-msg" role="alert">' + esc(NK.ui.authMsg) + "</p>" : "") +
+      '<button class="nk-google-btn" data-act="nk-google"' + (NK.ui.signingIn ? " disabled" : "") + ">" +
+      nkGoogleGSVG() + "<span>" + (NK.ui.signingIn
+        ? nkL("Logowanie…", "Signing in…", "ログイン中…")
+        : nkL("Zaloguj się za pomocą Google", "Sign in with Google", "Googleでログイン")) + "</span></button>" +
+      '<p class="nk-start-note">' + nkL("Dostęp tylko dla zatwierdzonych uczniów",
+        "Access for approved students only", "承認された生徒のみアクセスできます") + "</p>";
+  }
+  return '<main class="nk-start">' + nkStartBranchSVG("nk-start-branch") +
+    nkStartBranchSVG("nk-start-branch-left") +
+    '<div class="nk-start-col"><div class="nk-start-enso">' + nkStartEnsoSVG() + "</div>" +
+    '<h1 class="nk-start-title">' + esc(title) + "</h1>" +
+    '<p class="nk-start-sub">' + esc(sub) + "</p>" +
+    '<div class="nk-start-rule" aria-hidden="true"><span>◆</span></div>' +
+    '<div class="nk-start-art">' + nkStartArtSVG() + "</div>" +
+    '<p class="nk-start-areas">' + areas + "</p>" + action + "</div></main>";
 };
 
 
@@ -5022,7 +5181,6 @@ function nkInitFirebase() {
         if (result && result.user) nkOnAuthUser(result.user);
       } catch (e) {
         NK.ui.signingIn = false;
-        NK.ui.authOpen = true; NK.ui.pinInfo = false;
         NK.ui.authMsg = nkL("Logowanie nie powiodło się", "Sign-in failed", "ログインできませんでした") +
           " (" + (e && e.code ? e.code : "auth/redirect-error") + ")" +
           nkL(". Spróbuj ponownie — otworzy się okno logowania Google.",
@@ -5051,7 +5209,7 @@ async function nkOnAuthUser(user) {
   const checkId = (NK.authSeq = (NK.authSeq || 0) + 1);
   if (!user) {
     NK.user = null; NK.role = null; NK.status = "guest"; NK.requestSent = false; NK.ui.signingIn = false;
-    if (NK_GUEST_TABS.indexOf(tab) < 0) tab = "start";
+    tab = "start";
     render();
     return;
   }
@@ -5062,7 +5220,7 @@ async function nkOnAuthUser(user) {
     if (checkId !== NK.authSeq) return; /* nowsze sprawdzenie już trwa */
     const data = doc.exists ? doc.data() : null;
     if (data && data.active === true && ["admin", "teacher", "learner"].indexOf(data.role) >= 0) {
-      NK.role = data.role; NK.status = "approved"; NK.ui.authOpen = false; NK.ui.authMsg = ""; NK.ui.signingIn = false;
+      NK.role = data.role; NK.status = "approved"; NK.ui.authMsg = ""; NK.ui.signingIn = false;
       await nkSyncProgressFromCloud();
       if (NK.role === "admin") nkLoadIct();
       if (tab === "start") tab = "sciezka";
@@ -5098,7 +5256,7 @@ function nkGoogleSignIn() {
     nkInitFirebase().then(() => {
       NK.ui.signingIn = false;
       if (NK.fb && !NK.isApproved() && !NK.isDenied()) {
-        NK.ui.authMsg = nkL("Gotowe — dotknij „Zaloguj się przez Google” jeszcze raz.",
+        NK.ui.authMsg = nkL("Gotowe — dotknij „Zaloguj się za pomocą Google” jeszcze raz.",
           "Ready — tap “Sign in with Google” once more.",
           "準備できました。「Googleでログイン」をもう一度タップしてください。");
       }
@@ -5124,7 +5282,6 @@ function nkGoogleSignIn() {
   }).catch((e) => {
     const code = e && e.code ? e.code : "auth/unknown";
     NK.ui.signingIn = false;
-    NK.ui.authOpen = true; NK.ui.pinInfo = false;
     if (code === "auth/popup-blocked") {
       NK.ui.authMsg = nkL("Przeglądarka zablokowała okno logowania Google",
         "The browser blocked the Google sign-in window",
@@ -5293,10 +5450,6 @@ const NK_FIRESTORE_RULES = [
   nkL("    // Własne postępy: users/{uid}/progress — tylko właściciel.", "    // Own progress: users/{uid}/progress — owner only.", "    // 本人の進み具合：users/{uid}/progress — 本人だけ。"),
   "    match /users/{uid}/{document=**} {",
   "      allow read, write: if approved() && request.auth.uid == uid;",
-  "    }",
-  nkL("    // Klasy i uczniowie PIN (etap 3) — tylko nauczyciel i admin.", "    // Classes and PIN students (stage 3) — teacher and admin only.", "    // クラスとPIN生徒（第3段階）— 先生と管理者だけ。"),
-  "    match /classes/{classId}/{document=**} {",
-  "      allow read, write: if roleIs('teacher') || roleIs('admin');",
   "    }",
   "  }",
   "}",
@@ -6469,32 +6622,19 @@ document.addEventListener("click", (ev) => {
   const act = el.getAttribute("data-act");
   if (!act || act.indexOf("nk-") !== 0) return;
   const v = el.getAttribute("data-v");
-  const guestActs = ["nk-login-open", "nk-pin-open", "nk-auth-close", "nk-google", "nk-signout",
-    "nk-request", "nk-guest-grade", "nk-guest-tab", "nk-guest-quiz", "nk-guest-write", "nk-guest-list"];
-  if (!NK.isApproved() && guestActs.indexOf(act) < 0) return;
-  if ((act.indexOf("nk-ict") === 0 || act.indexOf("nk-acc") === 0 || act.indexOf("nk-req") === 0) && !NK.isAdmin()) return;
+  const startActs = ["nk-google", "nk-signout", "nk-request"];
+  if (!NK.isApproved() && startActs.indexOf(act) < 0) return;
+  if ((act.indexOf("nk-ict") === 0 || act.indexOf("nk-acc") === 0 || act.indexOf("nk-req-") === 0) && !NK.isAdmin()) return;
   const s = NK.session;
   switch (act) {
-    case "nk-login-open":
-      NK.ui.authOpen = true; NK.ui.pinInfo = false; render(); return;
-    case "nk-pin-open":
-      NK.ui.authOpen = true; NK.ui.pinInfo = true; render(); return;
-    case "nk-auth-close":
-      NK.ui.authOpen = false; render(); return;
     case "nk-google":
       nkGoogleSignIn(); return;
     case "nk-signout":
       NK.session = null; NK.ict = null; NK.ictData = null; nkStopTimers();
       if (NK.fb) NK.fb.auth.signOut();
-      NK.user = null; NK.role = null; NK.status = "guest"; NK.ui.signingIn = false; NK.ui.authMsg = ""; NK.ui.authOpen = false; tab = "start"; render(); return;
+      NK.user = null; NK.role = null; NK.status = "guest"; NK.ui.signingIn = false; NK.ui.authMsg = ""; tab = "start"; render(); return;
     case "nk-request":
       nkSendAccessRequest(); return;
-    case "nk-guest-grade":
-      S.flash.filter = v; S.flash.started = false; setTab("fiszki"); return;
-    case "nk-guest-tab": setTab("fiszki"); return;
-    case "nk-guest-quiz": setTab("quiz"); return;
-    case "nk-guest-write": setTab("pisanie"); return;
-    case "nk-guest-list": setTab("lista"); return;
     case "nk-goto-path":
       tab = "sciezka"; NK.ui.scrollCurrent = true; window.scrollTo(0, 0); render(); return;
     case "nk-level": {
