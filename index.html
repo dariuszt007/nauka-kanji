@@ -331,6 +331,11 @@ nav.subtabs button{border-radius:999px;padding:.5rem .875rem;font-size:.875rem;f
 nav.subtabs button[aria-pressed="true"]{background:var(--indigo);color:#fff}
 nav.tabs.main{display:flex;flex-wrap:wrap}
 nav.tabs.main button{flex:1 1 30%}
+.nk-ict-modes{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.375rem}
+.nk-ict-mode{flex:1 1 30%;border-radius:999px;padding:.625rem .5rem;font-size:.9375rem;font-weight:700;
+  background:var(--surface);border:1px solid var(--border);min-height:3rem;color:var(--text)}
+@media (min-width:640px){.nk-ict-mode{flex:1 1 0}}
+.nk-ict-mode[aria-pressed="true"]{background:var(--indigo);color:#fff}
 @media (min-width:640px){nav.tabs.main button{flex:1 1 0}}
 
 </style>
@@ -5151,7 +5156,7 @@ function nkMergePath(local, remote) {
     placements: Object.assign({}, remote.placements || {}),
     dailyGoal: local.dailyGoal || remote.dailyGoal || 30,
     dailyXp: Object.assign({}, remote.dailyXp || {}),
-    ictResults: [], level: local.level || remote.level || 5 };
+    ictResults: [], ictErrors: [], level: local.level || remote.level || 5 };
   for (const k in (local.placements || {})) {
     const a = local.placements[k], b = out.placements[k];
     if (!b || (a.passed && !b.passed) || (a.score || 0) > (b.score || 0)) out.placements[k] = a;
@@ -5163,6 +5168,13 @@ function nkMergePath(local, remote) {
   out.ictResults = [].concat(local.ictResults || [], remote.ictResults || [])
     .filter((r) => { if (seenIct.has(r.at)) return false; seenIct.add(r.at); return true; })
     .sort((a, b) => b.at - a.at).slice(0, 20);
+  const errByQ = {};
+  [].concat(remote.ictErrors || [], local.ictErrors || []).forEach((e) => {
+    if (!e || typeof e.q !== "number") return;
+    const key = (e.set || "set-1") + "|" + e.q;
+    if (!errByQ[key] || (e.lastAt || 0) >= (errByQ[key].lastAt || 0)) errByQ[key] = e;
+  });
+  out.ictErrors = Object.keys(errByQ).map((k) => errByQ[k]);
   for (const k in (local.nodes || {})) {
     const a = local.nodes[k], b = out.nodes[k];
     if (!b || (a.done && !b.done) || (a.stars || 0) > (b.stars || 0)) out.nodes[k] = a;
@@ -5378,21 +5390,101 @@ const NK_UNITS = [
 ];
 /* ICT: pytania i zadania B NIE są w publicznym HTML. Leżą w Firestore
    users/{uid admina}/ict/content (reguły: tylko właściciel) i wczytują
-   się dopiero po zalogowaniu admina. Pierwszy raz: import JSON w ICT. */
+   się dopiero po zalogowaniu admina. Pierwszy raz: import JSON w ICT.
+   Format importu (wstecznie zgodny):
+   {questions:[[obszar, pytanieJP, [4 opcje], poprawna, wyjaśnienie], …35],
+    tasks:[{title, task}, …4],
+    lessons?: [6 lekcji obszarów], questionExplanationsPL?: [35 wyjaśnień PL
+    z powodami błędnych opcji], taskGuides?: [przewodniki zadań B]} */
 const NK_ICT_AREAS = ["用語","アプリ・ファイル","状況判断","機器・設定","学校の特性","情報モラル"];
 const NK_ICT_B_CRITERIA = ["正確さ：原因・手順が正しい","分かりやすさ：先生が次に何をすればよいか分かる","話し方：ゆっくり、丁寧に","条件分岐：「もし〜なら〜」と場合分けして説明","確認と代替案：問題確認とその場の対処の両方に触れる"];
-function nkIctQuestions() { return NK.ictData && NK.ictData.questions ? NK.ictData.questions : []; }
-function nkIctTasks() { return NK.ictData && NK.ictData.tasks ? NK.ictData.tasks : []; }
+/* Zestawy testów ICT: doc.tests[] (cotygodniowe) albo jeden zestaw
+   z pól questions/tasks (obecny import = zestaw 1). Lekcje wspólne. */
+function nkIctSets() {
+  if (!NK.ictData) return [];
+  if (Array.isArray(NK.ictData.tests) && NK.ictData.tests.length) return NK.ictData.tests;
+  return [{ id: "set-1", title: null, questions: NK.ictData.questions || [],
+    tasks: NK.ictData.tasks || [],
+    questionExplanationsPL: NK.ictData.questionExplanationsPL || null,
+    taskGuides: NK.ictData.taskGuides || null }];
+}
+function nkIctTestIdx() {
+  const sets = nkIctSets();
+  if (!sets.length) return 0;
+  const idx = NK.ui.ictTestIdx;
+  if (idx === null || idx === undefined || idx < 0 || idx >= sets.length) return sets.length - 1;
+  return idx;
+}
+function nkIctSet() { return nkIctSets()[nkIctTestIdx()] || null; }
+function nkIctSetKey(idx) {
+  const sets = nkIctSets();
+  const i = idx === undefined ? nkIctTestIdx() : idx;
+  const set = sets[i];
+  return set && set.id ? String(set.id) : "set-" + (i + 1);
+}
+function nkIctSetTitle(idx) {
+  const set = nkIctSets()[idx];
+  if (set && set.title) return set.title;
+  return nkL("Test autorski ", "Authored test ", "自作テスト") + (idx + 1);
+}
+function nkIctQuestions() { const set = nkIctSet(); return set && set.questions ? set.questions : []; }
+function nkIctHasTests() {
+  return !!(NK.ictData && Array.isArray(NK.ictData.tests) && NK.ictData.tests.length);
+}
+function nkIctTasks() {
+  const set = nkIctSet();
+  if (set && Array.isArray(set.tasks) && set.tasks.length) return set.tasks;
+  /* Przy tests[] nie sięgamy po globalne zadania innego zestawu. */
+  if (nkIctHasTests()) return set && Array.isArray(set.tasks) ? set.tasks : [];
+  return NK.ictData && NK.ictData.tasks ? NK.ictData.tasks : [];
+}
+function nkIctLessons() { return NK.ictData && NK.ictData.lessons ? NK.ictData.lessons : null; }
+function nkIctTaskGuides() {
+  const set = nkIctSet();
+  if (set && set.taskGuides) return set.taskGuides;
+  if (nkIctHasTests()) return null;
+  return NK.ictData && NK.ictData.taskGuides ? NK.ictData.taskGuides : null;
+}
+/* Tasowanie kolejności opcji przy każdej prezentacji pytania
+   (w seedzie poprawna odpowiedź jest zawsze na pozycji 0).
+   Zwraca permutację indeksów oryginalnych opcji; odpowiedzi
+   zapisujemy zawsze jako indeks oryginalny. */
+function nkIctShuffleOrder(n) {
+  const order = [];
+  for (let i = 0; i < n; i++) order.push(i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+  }
+  return order;
+}
+function nkIctParseField(raw, fallback) {
+  if (raw === null || raw === undefined || raw === "") return fallback;
+  try { const v = JSON.parse(raw); return v === null || v === undefined ? fallback : v; }
+  catch (e) { return fallback; }
+}
 async function nkLoadIct() {
   if (!NK.isAdmin() || !NK.fb || !NK.user || NK.ictData) return;
   try {
     const doc = await NK.fb.db.collection("users").doc(NK.user.uid).collection("ict").doc("content").get();
     if (doc.exists) {
       const d = doc.data() || {};
-      const questions = JSON.parse(d.questionsJson || "[]");
+      let questions = JSON.parse(d.questionsJson || "[]");
       const tasks = JSON.parse(d.tasksJson || "[]");
+      const tests = nkIctParseField(d.testsJson, null);
+      if ((!Array.isArray(questions) || questions.length !== 35) &&
+          Array.isArray(tests) && tests.length && tests[tests.length - 1].questions) {
+        questions = tests[tests.length - 1].questions;
+      }
       if (Array.isArray(questions) && questions.length === 35) {
-        NK.ictData = { questions: questions, tasks: Array.isArray(tasks) ? tasks : [] };
+        NK.ictData = {
+          questions: questions,
+          tests: Array.isArray(tests) && tests.length ? tests : null,
+          tasks: Array.isArray(tasks) ? tasks : [],
+          lessons: nkIctParseField(d.lessonsJson, null),
+          questionExplanationsPL: nkIctParseField(d.questionExplanationsPLJson, null),
+          taskGuides: nkIctParseField(d.taskGuidesJson, null),
+        };
       }
     }
   } catch (e) { /* brak dokumentu — pokaże się import */ }
@@ -5403,16 +5495,36 @@ async function nkIctImport() {
   const ta = document.getElementById("nk-ict-import");
   try {
     const data = JSON.parse(ta ? ta.value : "");
-    if (!data || !Array.isArray(data.questions) || data.questions.length !== 35) throw new Error("format");
+    const hasTests = data && Array.isArray(data.tests) && data.tests.length > 0 &&
+      data.tests.every((t) => t && Array.isArray(t.questions) && t.questions.length === 35);
+    const hasSingle = data && Array.isArray(data.questions) && data.questions.length === 35;
+    if (!hasTests && !hasSingle) throw new Error("format");
+    const prev = NK.ictData || {};
+    const tests = data.tests !== undefined ? (hasTests ? data.tests : null) : (prev.tests || null);
+    const questions = hasSingle ? data.questions : data.tests[data.tests.length - 1].questions;
+    /* Pola opcjonalne: brak w nowym JSON nie kasuje wcześniej wgranych. */
+    const lessons = data.lessons !== undefined ? data.lessons : (prev.lessons || null);
+    const explanations = data.questionExplanationsPL !== undefined ? data.questionExplanationsPL
+      : data.questionExplanations !== undefined ? data.questionExplanations
+      : data.explanationsPL !== undefined ? data.explanationsPL
+      : (prev.questionExplanationsPL || null);
+    const taskGuides = data.taskGuides !== undefined ? data.taskGuides : (prev.taskGuides || null);
     await NK.fb.db.collection("users").doc(NK.user.uid).collection("ict").doc("content").set({
-      questionsJson: JSON.stringify(data.questions),
+      questionsJson: JSON.stringify(questions),
+      testsJson: JSON.stringify(tests),
       tasksJson: JSON.stringify(data.tasks || []),
+      lessonsJson: JSON.stringify(lessons),
+      questionExplanationsPLJson: JSON.stringify(explanations),
+      taskGuidesJson: JSON.stringify(taskGuides),
       updatedAt: Date.now(),
     });
-    NK.ictData = { questions: data.questions, tasks: data.tasks || [] };
-    NK.ui.ictMsg = nkL("Test ICT zapisany w Firestore.", "ICT test saved to Firestore.", "ICTテストを保存しました。");
+    NK.ictData = { questions: questions, tests: tests, tasks: data.tasks || [],
+      lessons: lessons, questionExplanationsPL: explanations, taskGuides: taskGuides };
+    NK.ui.ictTestIdx = null;
+    NK.ict = null; NK.ictTrain = null;
+    NK.ui.ictMsg = nkL("Nauka ICT zapisana w Firestore.", "ICT study saved to Firestore.", "ICT学習をFirestoreに保存しました。");
   } catch (e) {
-    NK.ui.ictMsg = nkL("Błąd importu — wklej cały JSON testu (35 pytań).", "Import error — paste the whole test JSON (35 questions).", "インポートエラー — JSON全体を貼ってください。");
+    NK.ui.ictMsg = nkL("Błąd importu — wklej cały JSON (35 pytań).", "Import error — paste the whole JSON (35 questions).", "インポートエラー — JSON全体を貼ってください。");
   }
   render();
 }
@@ -5481,7 +5593,7 @@ function nkFlatNodes(level) {
 }
 function nkLoadPath() {
   if (NK.path) return NK.path;
-  let p = { nodes: {}, xp: 0, days: [], placement: null, placements: {}, dailyGoal: 30, dailyXp: {}, ictResults: [], level: 5 };
+  let p = { nodes: {}, xp: 0, days: [], placement: null, placements: {}, dailyGoal: 30, dailyXp: {}, ictResults: [], ictErrors: [], level: 5 };
   try {
     const raw = window.localStorage.getItem(NK_PATH_LS_KEY);
     if (raw) p = Object.assign(p, JSON.parse(raw));
@@ -5492,6 +5604,7 @@ function nkLoadPath() {
   }
   if (!p.dailyXp) p.dailyXp = {};
   if (!p.ictResults) p.ictResults = [];
+  if (!Array.isArray(p.ictErrors)) p.ictErrors = [];
   NK.path = p;
   return p;
 }
@@ -6245,114 +6358,549 @@ NK.kanjiHTML = function () {
   return out;
 };
 
-/* ── zakładka ICT (tylko admin) ── */
-NK.ictHTML = function () {
-  if (!NK.isAdmin()) return "";
-  const s = NK.ict;
-  if (s && s.phase === "run") {
-    const q = nkIctQuestions()[s.idx];
-    const answered = s.answers.filter((a) => a !== null && a !== undefined).length;
-    return '<section aria-label="ICT"><div style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:center">' +
-      '<button class="pill" data-act="nk-ict-exit">← ICT</button>' +
-      '<span id="nk-timer" style="font-weight:700" role="timer">⏱ --:--</span>' +
-      '<span class="small dim">' + (s.idx + 1) + "/35 • " + esc(NK_ICT_AREAS[q[0] - 1]) + "</span></div>" +
-      '<div class="progress" style="margin-top:.75rem"><div style="width:' + Math.round(answered / 35 * 100) + '%"></div></div>' +
-      '<div class="card-lg" style="margin-top:1rem;text-align:left"><p class="font-kanji" style="font-size:1.375rem;line-height:1.8">' + esc(q[1]) + "</p></div>" +
-      '<div class="opts">' + q[2].map((option, i) =>
-        '<button class="opt' + (s.answers[s.idx] === i ? " sel" : "") + '" data-act="nk-ict-pick" data-v="' + i +
-        '" aria-pressed="' + (s.answers[s.idx] === i) + '"><span class="font-kanji">' + esc(option) + "</span></button>").join("") + "</div>" +
-      '<div class="grid2" style="margin-top:1.25rem">' +
-      '<button class="btn btn-ghost" data-act="nk-ict-prev" ' + (s.idx === 0 ? "disabled" : "") + ' style="min-height:3.25rem">← ' + nkL("Wstecz", "Back", "戻る") + "</button>" +
-      (s.idx + 1 < 35
-        ? '<button class="btn" data-act="nk-ict-next" style="min-height:3.25rem">' + nkL("Dalej", "Next", "次へ") + " →</button>"
-        : '<button class="btn" data-act="nk-ict-finish" style="min-height:3.25rem">' + nkL("Zakończ test", "Finish test", "終了") + "</button>") +
-      "</div>" +
-      (s.idx + 1 < 35
-        ? '<button class="btn btn-ghost btn-block" data-act="nk-ict-finish" style="margin-top:.75rem;min-height:3rem">' +
-          nkL("Zakończ teraz", "Finish now", "今終了") + " (" + answered + "/35)</button>" : "") +
-      "</section>";
+/* ── zakładka ICT (tylko admin): Nauka / Trening / Egzamin A / Zadania B / Błędy ──
+   Treść (pytania, lekcje, wyjaśnienia, zadania) pochodzi wyłącznie
+   z importu w Firestore — w publicznym HTML są tylko etykiety interfejsu. */
+function nkIctMode() { return NK.ui.ictMode || "nauka"; }
+function nkIctPoints(correct) { return Math.round(correct / 35 * 100); }
+function nkIctPassed(correct) { return nkIctPoints(correct) >= 65; }
+function nkIctAreaCount(ai) {
+  return nkIctQuestions().filter((q) => q[0] === ai + 1).length;
+}
+function nkIctLesson(ai) {
+  const lessons = nkIctLessons();
+  if (!lessons) return null;
+  if (Array.isArray(lessons)) return lessons[ai] || null;
+  return lessons[ai + 1] || lessons[String(ai + 1)] || lessons[NK_ICT_AREAS[ai]] || null;
+}
+/* Wyjaśnienie PL pytania: z questionExplanationsPL, z q[5], albo q[4].
+   Zwraca {pl, wrong:[powód dla każdej opcji lub ""]}. */
+function nkIctExpl(q, qi) {
+  let raw = null;
+  const set = nkIctSet();
+  const all = (set && (set.questionExplanationsPL || set.explanationsPL)) ||
+    (nkIctHasTests() ? null : (NK.ictData && NK.ictData.questionExplanationsPL));
+  if (Array.isArray(all)) raw = all[qi];
+  else if (all && typeof all === "object") raw = all[qi] || all[String(qi)];
+  if (raw === null || raw === undefined) raw = q[5];
+  let pl = "", wrong = ["", "", "", ""];
+  if (typeof raw === "string") pl = raw;
+  else if (raw && typeof raw === "object") {
+    pl = raw.pl || raw.explanation || raw.whyCorrect || raw.correct || raw.text || "";
+    const w = raw.wrong || raw.whyWrong || raw.wrongOptions || raw.options || null;
+    if (Array.isArray(w)) w.forEach((x, i) => { if (i < 4) wrong[i] = typeof x === "string" ? x : (x && (x.pl || x.text)) || ""; });
+    else if (w && typeof w === "object") Object.keys(w).forEach((k) => {
+      const i = Number(k); if (i >= 0 && i < 4) wrong[i] = typeof w[k] === "string" ? w[k] : "";
+    });
   }
-  if (s && s.phase === "result") {
-    const areaRows = NK_ICT_AREAS.map((name, ai) => {
-      const qs = nkIctQuestions().map((q, i) => ({ q: q, i: i })).filter((x) => x.q[0] === ai + 1);
-      const correct = qs.filter((x) => s.answers[x.i] === x.q[3]).length;
-      return '<li style="display:flex;justify-content:space-between;gap:.75rem"><span class="font-kanji">' + esc(name) +
-        '</span><span style="font-weight:600">' + correct + "/" + qs.length + "</span></li>";
-    }).join("");
-    return '<section aria-label="ICT"><div class="card-lg">' +
-      '<p class="font-kanji" style="font-size:3rem">' + (s.passed ? "合格!" : "頑張って!") + "</p>" +
-      '<p style="font-size:1.875rem;font-weight:800;margin-top:.5rem">' + s.points + " / 100</p>" +
-      '<p class="dim" style="margin-top:.375rem">' + s.correct + "/35 • " + nkL("próg 65/100", "pass 65/100", "合格65/100") + "</p>" +
-      '<ul style="list-style:none;margin:1.25rem 0 0;padding:0;text-align:left;display:flex;flex-direction:column;gap:.375rem" class="small">' + areaRows + "</ul>" +
-      '<button class="btn btn-block" data-act="nk-ict-exit" style="margin-top:1.5rem;min-height:3.25rem">ICT</button>' +
-      '<button class="btn btn-ghost btn-block" data-act="nk-ict-start" style="margin-top:.75rem;min-height:3.25rem">' +
-      nkL("Jeszcze raz", "Again", "もう一度") + "</button></div>" +
-      '<h3 style="font-size:1rem;font-weight:800;margin-top:1.75rem">' + nkL("Wyjaśnienia", "Explanations", "解説") + "</h3>" +
-      '<ul style="list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.75rem">' +
-      nkIctQuestions().map((q, i) => {
-        const ok = s.answers[i] === q[3];
-        return '<li class="card"><p class="small dim">' + (i + 1) + ". " + esc(NK_ICT_AREAS[q[0] - 1]) + " " + (ok ? "✓" : "✗") + "</p>" +
-          '<p class="font-kanji" style="margin-top:.25rem;line-height:1.8">' + esc(q[1]) + "</p>" +
-          '<p class="small" style="margin-top:.5rem">' + nkL("Twoja: ", "Yours: ", "あなたの答え：") +
-          '<strong style="color:' + (ok ? "var(--indigo)" : "var(--accent)") + '">' +
-          esc(s.answers[i] === null || s.answers[i] === undefined ? "—" : q[2][s.answers[i]]) + "</strong> • " +
-          nkL("Poprawna: ", "Correct: ", "正解：") + "<strong>" + esc(q[2][q[3]]) + "</strong></p>" +
-          '<p class="small dim" style="margin-top:.25rem">' + esc(q[4]) + "</p></li>";
-      }).join("") + "</ul></section>";
+  if (!pl) pl = q[4] || "";
+  return { pl: pl, wrong: wrong };
+}
+function nkIctExplHTML(q, qi, order) {
+  const ex = nkIctExpl(q, qi);
+  let out = "";
+  if (ex.pl) out += '<p class="small" style="margin-top:.5rem;line-height:1.7">' + esc(ex.pl) + "</p>";
+  const displayOrder = Array.isArray(order) && order.length === q[2].length
+    ? order : q[2].map((option, i) => i);
+  const wrongRows = displayOrder.map((i) => ({ option: q[2][i], i: i }))
+    .filter((x) => x.i !== q[3] && ex.wrong[x.i]);
+  if (wrongRows.length) {
+    out += '<p class="small" style="margin-top:.625rem;font-weight:700">' +
+      nkL("Dlaczego pozostałe są błędne:", "Why the others are wrong:", "他の選択肢が違う理由：") + "</p>" +
+      '<ul class="small" style="margin:.375rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;line-height:1.7">' +
+      wrongRows.map((x) => '<li><span class="font-kanji">' + esc(x.option) + "</span> — " + esc(ex.wrong[x.i]) + "</li>").join("") +
+      "</ul>";
   }
-  const results = nkLoadPath().ictResults || [];
-  if (!NK.ictData) {
-    return '<section aria-label="ICT"><h2 style="font-size:1.5rem;font-weight:800">ICT <span class="font-kanji">支援員</span></h2>' +
-      '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.125rem;font-weight:800">' +
-      nkL("Import testu ICT (raz)", "Import the ICT test (once)", "ICTテストのインポート（一度だけ）") + "</h3>" +
-      '<p class="small dim" style="margin-top:.375rem">' +
-      nkL("Pytania zapiszą się w Twoim Firestore — nie ma ich w publicznym HTML.",
-        "Questions will be stored in your Firestore — they are not in the public HTML.",
-        "問題はFirestoreに保存されます — 公開HTMLにはありません。") + "</p>" +
-      (NK.ui.ictMsg ? '<p class="small" role="status" style="margin-top:.75rem">' + esc(NK.ui.ictMsg) + "</p>" : "") +
-      '<label class="flabel" for="nk-ict-import" style="margin-top:.75rem">JSON</label>' +
-      '<textarea class="nk-rules" id="nk-ict-import" style="margin-top:.375rem" placeholder="{&quot;questions&quot;:[…35…],&quot;tasks&quot;:[…]}"></textarea>' +
-      '<button class="btn btn-block" data-act="nk-ict-import" style="margin-top:1rem;min-height:3.25rem">' +
-      nkL("Zapisz w Firestore", "Save to Firestore", "Firestoreに保存") + "</button></div></section>";
-  }
-  return '<section aria-label="ICT"><h2 style="font-size:1.5rem;font-weight:800">ICT <span class="font-kanji">支援員</span></h2>' +
+  return out;
+}
+/* Błędy ICT w postępie użytkownika (Firestore users/{uid}/progress przez
+   nkSavePath). Wpis znika po 2 poprawnych odpowiedziach z rzędu;
+   czyszczenie zostawia znacznik cleared, żeby sync nie wskrzeszał wpisu. */
+function nkIctErrorEntries() {
+  const p = nkLoadPath();
+  if (!Array.isArray(p.ictErrors)) p.ictErrors = [];
+  return p.ictErrors;
+}
+function nkIctActiveErrors() {
+  const key = nkIctSetKey();
+  const firstKey = nkIctSetKey(0);
+  return nkIctErrorEntries()
+    .filter((e) => e && !e.cleared && e.q >= 0 && e.q < nkIctQuestions().length &&
+      (e.set || firstKey) === key)
+    .slice().sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
+}
+function nkIctRecordWrong(qi, source, setKey) {
+  const key = setKey || nkIctSetKey();
+  const firstKey = nkIctSetKey(0);
+  const entries = nkIctErrorEntries();
+  let e = entries.find((x) => x.q === qi && (x.set || firstKey) === key);
+  if (!e) { e = { q: qi, set: key, wrongCount: 0, streak: 0, cleared: false, lastAt: 0, source: source }; entries.push(e); }
+  e.set = key;
+  e.wrongCount = (e.wrongCount || 0) + 1;
+  e.streak = 0; e.cleared = false; e.lastAt = Date.now(); e.source = source;
+  nkSavePath();
+}
+function nkIctRecordCorrect(qi, setKey) {
+  const key = setKey || nkIctSetKey();
+  const firstKey = nkIctSetKey(0);
+  const e = nkIctErrorEntries().find((x) => x.q === qi && !x.cleared && (x.set || firstKey) === key);
+  if (!e) return false;
+  e.streak = (e.streak || 0) + 1;
+  e.lastAt = Date.now();
+  if (e.streak >= 2) { e.cleared = true; e.streak = 0; nkSavePath(); return true; }
+  nkSavePath();
+  return false;
+}
+function nkIctTaskTitle(t, i) {
+  if (typeof t === "string") return nkL("Zadanie B", "Task B", "課題B") + " " + (i + 1);
+  return (t && (t.title || t.name)) || (nkL("Zadanie B", "Task B", "課題B") + " " + (i + 1));
+}
+function nkIctTaskText(t) {
+  if (typeof t === "string") return t;
+  return (t && (t.task || t.prompt || t.text || t.body)) || "";
+}
+function nkIctTaskGuide(i) {
+  const guides = nkIctTaskGuides();
+  if (!guides) return null;
+  if (Array.isArray(guides)) return guides[i] || null;
+  return guides[i] || guides[String(i)] || null;
+}
+function nkIctModesHTML() {
+  const mode = nkIctMode();
+  const errCount = NK.ictData ? nkIctActiveErrors().length : 0;
+  const modes = [
+    ["nauka", nkL("Nauka", "Learn", "学習")],
+    ["trening", nkL("Trening", "Training", "練習")],
+    ["egzamin", nkL("Egzamin A", "Exam A", "試験A")],
+    ["zadania", nkL("Zadania B", "Tasks B", "課題B")],
+    ["bledy", nkL("Błędy", "Mistakes", "間違い") + (errCount ? " (" + errCount + ")" : "")],
+  ];
+  return '<nav class="nk-ict-modes" aria-label="ICT">' + modes.map((m) =>
+    '<button class="nk-ict-mode" data-act="nk-ict-mode" data-v="' + m[0] +
+    '" aria-pressed="' + (mode === m[0]) + '">' + esc(m[1]) + "</button>").join("") + "</nav>";
+}
+function nkIctHeaderHTML() {
+  return '<h2 style="font-size:1.5rem;font-weight:800">ICT <span class="font-kanji">支援員</span></h2>' +
+    '<p class="small dim" style="margin-top:.375rem">' +
+    nkL("Test autorski (próbny) — nie jest to test z przeszłych lat.",
+      "Authored mock test — this is not a past real exam.",
+      "自作の模擬試験です — 過去の本試験ではありません。") + "</p>" +
     (NK.ui.ictMsg ? '<p class="small" role="status" style="margin-top:.5rem">' + esc(NK.ui.ictMsg) + "</p>" : "") +
-    '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.125rem;font-weight:800">' +
-    nkL("Test próbny A", "Mock test A", "模擬試験A") + '</h3><p class="small dim" style="margin-top:.375rem">35 ' +
-    nkL("pytań • 90 minut • próg 65/100", "questions • 90 minutes • pass 65/100", "問・90分・合格65/100") + "</p>" +
+    nkIctModesHTML();
+}
+function nkIctImportHTML(open) {
+  return '<details class="card" style="margin-top:1.5rem"' + (open ? " open" : "") + ">" +
+    '<summary style="cursor:pointer;font-weight:700;min-height:2rem">' +
+    nkL("Import / aktualizacja ICT (JSON)", "Import / update ICT (JSON)", "ICTのインポート／更新（JSON）") + "</summary>" +
+    '<p class="small dim" style="margin-top:.5rem">' +
+    nkL("Pytania, lekcje i wyjaśnienia zapiszą się w Twoim Firestore — nie ma ich w publicznym HTML. Nowy JSON może dodać pola lessons, questionExplanationsPL, taskGuides i tests (kolejne zestawy); stary format też działa.",
+      "Questions, lessons and explanations are stored in your Firestore — they are not in the public HTML. A new JSON may add lessons, questionExplanationsPL and taskGuides; the old format still works.",
+      "問題・レッスン・解説はFirestoreに保存されます — 公開HTMLにはありません。新しいJSONには lessons、questionExplanationsPL、taskGuides を追加できます。旧形式も使えます。") + "</p>" +
+    '<label class="flabel" for="nk-ict-import" style="margin-top:.75rem">JSON</label>' +
+    '<textarea class="nk-rules" id="nk-ict-import" style="margin-top:.375rem" placeholder="{&quot;questions&quot;:[…35…],&quot;tasks&quot;:[…]}"></textarea>' +
+    '<button class="btn btn-block" data-act="nk-ict-import" style="margin-top:1rem;min-height:3.25rem">' +
+    nkL("Zapisz w Firestore", "Save to Firestore", "Firestoreに保存") + "</button></details>";
+}
+function nkIctSetPickerHTML() {
+  const sets = nkIctSets();
+  if (sets.length <= 1) {
+    return '<p class="small dim" style="margin-top:.5rem">' + esc(nkIctSetTitle(0)) + "</p>";
+  }
+  const current = nkIctTestIdx();
+  return '<p class="small" style="margin-top:.75rem;font-weight:700">' +
+    nkL("Zestaw testu:", "Test set:", "テストセット：") + "</p>" +
+    '<div class="chips" style="margin-top:.5rem">' + sets.map((set, i) =>
+      '<button class="chip" data-act="nk-ict-test" data-v="' + i + '" aria-pressed="' +
+      (i === current) + '">' + esc(nkIctSetTitle(i)) + "</button>").join("") + "</div>";
+}
+function nkIctNaukaHTML() {
+  const open = NK.ui.ictLesson;
+  if (open !== null && open !== undefined && NK_ICT_AREAS[open]) {
+    const ai = open;
+    const lesson = nkIctLesson(ai);
+    let out = '<button class="pill" data-act="nk-ict-lesson" data-v="-1">← ' +
+      nkL("Nauka", "Learn", "学習") + "</button>" +
+      '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.25rem;font-weight:800">' +
+      (ai + 1) + '. <span class="font-kanji">' + esc(NK_ICT_AREAS[ai]) + "</span></h3>" +
+      '<p class="small dim" style="margin-top:.375rem">' + nkIctAreaCount(ai) + " " +
+      nkL("pytań w teście autorskim", "questions in the authored test", "問（自作テスト）") + "</p>";
+    if (lesson) {
+      const title = lesson.titlePL || lesson.title || "";
+      const body = lesson.body || lesson.lesson || lesson.text || lesson.pl || lesson.content || "";
+      if (title) out += '<p style="margin-top:.75rem;font-weight:700">' + esc(title) + "</p>";
+      if (body) out += '<p class="small" style="margin-top:.5rem;line-height:1.75;white-space:pre-line">' + esc(body) + "</p>";
+      const terms = lesson.terms || lesson.vocabulary || lesson.keyTerms || [];
+      if (Array.isArray(terms) && terms.length) {
+        out += '<h4 style="font-size:.9375rem;font-weight:800;margin-top:1rem">' +
+          nkL("Ważne terminy", "Key terms", "重要な用語") + "</h4>" +
+          '<ul class="divide" style="margin-top:.5rem">' + terms.map((term) => {
+            if (Array.isArray(term)) {
+              return '<li style="padding:.5rem 0"><span class="font-kanji" style="font-weight:700">' + esc(term[0] || "") + "</span>" +
+                (term[1] ? ' <span class="small dim">' + esc(term[1]) + "</span>" : "") +
+                (term[2] ? '<br><span class="small">' + esc(term[2]) + "</span>" : "") + "</li>";
+            }
+            const jp = term.jp || term.term || term.word || "";
+            const reading = term.reading || term.yomi || "";
+            const meaning = term.meaning || term.pl || term.translation || "";
+            return '<li style="padding:.5rem 0"><span class="font-kanji" style="font-weight:700">' + esc(jp) + "</span>" +
+              (reading ? ' <span class="small dim">' + esc(reading) + "</span>" : "") +
+              (meaning ? '<br><span class="small">' + esc(meaning) + "</span>" : "") + "</li>";
+          }).join("") + "</ul>";
+      }
+      const traps = lesson.traps || lesson.pitfalls || lesson.warnings || [];
+      if (Array.isArray(traps) && traps.length) {
+        out += '<h4 style="font-size:.9375rem;font-weight:800;margin-top:1rem">' +
+          nkL("Typowe pułapki", "Typical traps", "よくある落とし穴") + "</h4>" +
+          '<ul class="small" style="margin:.5rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;line-height:1.7">' +
+          traps.map((trap) => "<li>" + esc(typeof trap === "string" ? trap : (trap.pl || trap.text || "")) + "</li>").join("") + "</ul>";
+      }
+    } else {
+      out += '<p class="small dim" style="margin-top:.75rem;line-height:1.7">' +
+        nkL("Lekcja tego obszaru pojawi się po wgraniu JSON z polem lessons. Już teraz możesz trenować pytania z tego obszaru — po każdej odpowiedzi zobaczysz wyjaśnienie.",
+          "The lesson for this area will appear after importing JSON with a lessons field. You can already train this area's questions — each answer shows an explanation.",
+          "この分野のレッスンは lessons を含むJSONのインポート後に表示されます。今すぐこの分野の問題を練習できます。") + "</p>";
+    }
+    out += '<button class="btn btn-block" data-act="nk-ict-train-area" data-v="' + (ai + 1) +
+      '" style="margin-top:1.25rem;min-height:3.25rem">' +
+      nkL("Trenuj ten obszar", "Train this area", "この分野を練習") + "</button></div>";
+    return out;
+  }
+  return '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem">' +
+    NK_ICT_AREAS.map((name, ai) => {
+      const lesson = nkIctLesson(ai);
+      const title = lesson && (lesson.titlePL || lesson.title) ? (lesson.titlePL || lesson.title) : "";
+      return '<button class="card" data-act="nk-ict-lesson" data-v="' + ai +
+        '" style="text-align:left;width:100%;min-height:3.5rem">' +
+        '<span style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:center">' +
+        '<span style="font-weight:800">' + (ai + 1) + '. <span class="font-kanji">' + esc(name) + "</span>" +
+        (title ? ' <span class="small dim" style="font-weight:500">' + esc(title) + "</span>" : "") + "</span>" +
+        '<span class="small dim">' + nkIctAreaCount(ai) + " " +
+        nkL("pytań", "questions", "問") + " →</span></span></button>";
+    }).join("") + "</div>";
+}
+function nkIctStartTraining(queue, area, source) {
+  const orders = {};
+  queue.forEach((qi) => {
+    const q = nkIctQuestions()[qi];
+    orders[qi] = nkIctShuffleOrder(q ? q[2].length : 4);
+  });
+  NK.ictTrain = { queue: queue.slice(), pos: 0, picked: null, correct: 0,
+    area: area || 0, source: source || "trening", done: queue.length === 0,
+    orders: orders, setKey: nkIctSetKey(), setIdx: nkIctTestIdx() };
+  NK.ui.ictMode = source === "bledy" ? "bledy" : "trening";
+  window.scrollTo(0, 0);
+  render();
+}
+function nkIctTrainingHTML() {
+  const t = NK.ictTrain;
+  if (!t) {
+    const chips = [[0, nkL("Wszystkie obszary", "All areas", "全分野")]].concat(
+      NK_ICT_AREAS.map((name, ai) => [ai + 1, name]));
+    return '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.125rem;font-weight:800">' +
+      nkL("Trening", "Training", "練習") + "</h3>" +
+      '<p class="small dim" style="margin-top:.375rem;line-height:1.7">' +
+      nkL("Po każdej odpowiedzi od razu zobaczysz wyjaśnienie po polsku. Wybierz obszar albo trenuj wszystkie pytania.",
+        "After each answer you immediately see an explanation in Polish. Choose an area or train all questions.",
+        "答えるたびにポーランド語の解説がすぐ表示されます。分野を選ぶか、全問題を練習してください。") + "</p>" +
+      nkIctSetPickerHTML() +
+      '<div class="chips" style="margin-top:1rem">' + chips.map((c) =>
+        '<button class="chip" data-act="nk-ict-train-area" data-v="' + c[0] + '">' +
+        '<span class="font-kanji">' + esc(c[1]) + "</span>" +
+        (c[0] ? " (" + nkIctAreaCount(c[0] - 1) + ")" : " (" + nkIctQuestions().length + ")") +
+        "</button>").join("") + "</div></div>";
+  }
+  if (t.done || t.pos >= t.queue.length) {
+    return '<div class="card-lg" style="margin-top:1rem"><p style="font-size:1.875rem;font-weight:800">' +
+      t.correct + "/" + t.queue.length + "</p>" +
+      '<p class="dim" style="margin-top:.375rem">' +
+      nkL("Trening zakończony. Błędne pytania znajdziesz w zakładce Błędy.",
+        "Training finished. Wrong questions are in the Mistakes tab.",
+        "練習が終わりました。間違えた問題は「間違い」にあります。") + "</p>" +
+      '<button class="btn btn-block" data-act="nk-ict-train-again" style="margin-top:1.25rem;min-height:3.25rem">' +
+      nkL("Jeszcze raz", "Again", "もう一度") + "</button>" +
+      '<button class="btn btn-ghost btn-block" data-act="nk-ict-mode" data-v="bledy" style="margin-top:.75rem;min-height:3.25rem">' +
+      nkL("Błędy", "Mistakes", "間違い") + " (" + nkIctActiveErrors().length + ")</button>" +
+      '<button class="btn btn-ghost btn-block" data-act="nk-ict-train-exit" style="margin-top:.75rem;min-height:3.25rem">' +
+      nkL("Wyjście", "Exit", "終了") + "</button></div>";
+  }
+  const qi = t.queue[t.pos];
+  const q = nkIctQuestions()[qi];
+  if (!q) return '<p class="dim" style="margin-top:1rem">—</p>';
+  const picked = t.picked;
+  const ok = picked !== null && picked === q[3];
+  let out = '<div style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:center;margin-top:1rem">' +
+    '<button class="pill" data-act="nk-ict-train-exit">← ' + nkL("Wyjście", "Exit", "終了") + "</button>" +
+    '<span class="small dim">' + (t.pos + 1) + "/" + t.queue.length + " • " +
+    esc(NK_ICT_AREAS[q[0] - 1]) + " • ✓ " + t.correct + "</span></div>" +
+    '<div class="progress" style="margin-top:.75rem"><div style="width:' +
+    Math.round(t.pos / t.queue.length * 100) + '%"></div></div>' +
+    '<div class="card-lg" style="margin-top:1rem;text-align:left"><p class="font-kanji" style="font-size:1.375rem;line-height:1.8">' +
+    esc(q[1]) + "</p></div>" +
+    '<div class="opts">' + (t.orders[qi] || q[2].map((o, i) => i)).map((i) => {
+      let cls = "opt";
+      if (picked !== null && i === q[3]) cls += " ok";
+      else if (picked !== null && i === picked) cls += " bad";
+      return '<button class="' + cls + '" data-act="nk-ict-train-pick" data-v="' + i + '"' +
+        (picked !== null ? " disabled" : "") + ' aria-pressed="' + (picked === i) +
+        '"><span class="font-kanji">' + esc(q[2][i]) + "</span></button>";
+    }).join("") + "</div>";
+  if (picked !== null) {
+    out += '<div class="feedback ' + (ok ? "ok" : "bad") + '" role="status">' +
+      '<strong>' + (ok ? nkL("Dobrze!", "Correct!", "正解！") : nkL("Błąd.", "Wrong.", "不正解。")) + "</strong> " +
+      nkL("Poprawna odpowiedź:", "Correct answer:", "正解：") +
+      ' <span class="font-kanji" style="font-weight:700">' + esc(q[2][q[3]]) + "</span>" +
+      nkIctExplHTML(q, qi, t.orders[qi]) + "</div>" +
+      '<button class="btn btn-block" data-act="nk-ict-train-next" style="margin-top:1rem;min-height:3.25rem">' +
+      (t.pos + 1 < t.queue.length
+        ? nkL("Następne pytanie", "Next question", "次の問題") + " →"
+        : nkL("Zobacz wynik", "See the result", "結果を見る")) + "</button>";
+  }
+  return out;
+}
+function nkIctExamIntroHTML() {
+  const results = nkLoadPath().ictResults || [];
+  return '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.125rem;font-weight:800">' +
+    nkL("Egzamin A — test autorski", "Exam A — authored mock", "試験A — 自作模擬試験") + "</h3>" +
+    '<p class="small dim" style="margin-top:.375rem">35 ' +
+    nkL("pytań • 90 minut • próg 65/100 • bez wyjaśnień w trakcie",
+      "questions • 90 minutes • pass 65/100 • no explanations during the exam",
+      "問・90分・合格65/100・試験中は解説なし") + "</p>" +
     '<p class="small dim font-kanji" style="margin-top:.375rem">' + NK_ICT_AREAS.join(" • ") + "</p>" +
+    nkIctSetPickerHTML() +
     '<button class="btn btn-block" data-act="nk-ict-start" style="margin-top:1rem;min-height:3.25rem">' +
-    nkL("Start testu A", "Start test A", "試験Aを始める") + "</button></div>" +
+    nkL("Start egzaminu A", "Start exam A", "試験Aを始める") + "</button></div>" +
     (results.length
-      ? '<div class="card" style="margin-top:1rem"><h3 style="font-size:1rem;font-weight:800">' + nkL("Wyniki", "Results", "結果") + "</h3>" +
+      ? '<div class="card" style="margin-top:1rem"><h3 style="font-size:1rem;font-weight:800">' +
+        nkL("Wyniki", "Results", "結果") + "</h3>" +
         '<ul class="divide" style="margin-top:.5rem">' + results.slice(0, 10).map((r) =>
           '<li style="display:flex;justify-content:space-between;gap:.75rem;padding:.5rem 0"><span class="small dim">' +
           esc(new Date(r.at).toLocaleDateString("pl-PL")) + '</span><span style="font-weight:700">' + r.points + "/100 " +
           (r.passed ? "✓" : "✗") + "</span></li>").join("") + "</ul></div>"
-      : "") +
-    '<h3 style="font-size:1.125rem;font-weight:800;margin-top:1.75rem">' +
-    nkL("Zadania B — film (5 dni)", "Tasks B — video (5 days)", "課題B — 動画（5日）") + "</h3>" +
-    '<div class="card" style="margin-top:.75rem"><h4 style="font-size:.9375rem;font-weight:800">' +
-    nkL("Kryteria oceny", "Assessment criteria", "評価基準") + "</h4>" +
-    '<ul style="margin:.625rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem" class="small">' +
-    NK_ICT_B_CRITERIA.map((c) => "<li>" + esc(c) + "</li>").join("") + "</ul></div>" +
-    nkIctTasks().map((t) =>
-      '<div class="card" style="margin-top:.75rem"><h4 style="font-size:.9375rem;font-weight:800">' + esc(t.title) + "</h4>" +
-      '<p class="small" style="margin-top:.375rem;line-height:1.7">' + esc(t.task) + "</p></div>").join("") +
-    "</section>";
-};
-function nkIctFinish() {
+      : "");
+}
+function nkIctExamRunHTML() {
   const s = NK.ict;
-  if (!s) return;
+  const q = nkIctQuestions()[s.idx];
+  const answered = s.answers.filter((a) => a !== null && a !== undefined).length;
+  const unanswered = 35 - answered;
+  let out = '<div style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:center">' +
+    '<button class="pill" data-act="nk-ict-exit">← ' + nkL("Egzamin A", "Exam A", "試験A") + "</button>" +
+    '<span id="nk-timer" style="font-weight:700" role="timer">⏱ --:--</span>' +
+    '<span class="small dim">' + (s.idx + 1) + "/35 • " + esc(NK_ICT_AREAS[q[0] - 1]) + "</span></div>" +
+    '<div class="progress" style="margin-top:.75rem"><div style="width:' + Math.round(answered / 35 * 100) + '%"></div></div>' +
+    '<div class="card-lg" style="margin-top:1rem;text-align:left"><p class="font-kanji" style="font-size:1.375rem;line-height:1.8">' + esc(q[1]) + "</p></div>" +
+    '<div class="opts">' + (s.orders[s.idx] || q[2].map((o, i) => i)).map((i) =>
+      '<button class="opt' + (s.answers[s.idx] === i ? " sel" : "") + '" data-act="nk-ict-pick" data-v="' + i +
+      '" aria-pressed="' + (s.answers[s.idx] === i) + '"><span class="font-kanji">' + esc(q[2][i]) + "</span></button>").join("") + "</div>" +
+    '<div class="grid2" style="margin-top:1.25rem">' +
+    '<button class="btn btn-ghost" data-act="nk-ict-prev" ' + (s.idx === 0 ? "disabled" : "") + ' style="min-height:3.25rem">← ' + nkL("Wstecz", "Back", "戻る") + "</button>" +
+    (s.idx + 1 < 35
+      ? '<button class="btn" data-act="nk-ict-next" style="min-height:3.25rem">' + nkL("Dalej", "Next", "次へ") + " →</button>"
+      : '<button class="btn" data-act="nk-ict-finish" style="min-height:3.25rem">' + nkL("Zakończ egzamin", "Finish exam", "終了") + "</button>") +
+    "</div>" +
+    (s.idx + 1 < 35
+      ? '<button class="btn btn-ghost btn-block" data-act="nk-ict-finish" style="margin-top:.75rem;min-height:3rem">' +
+        nkL("Zakończ teraz", "Finish now", "今終了") + " (" + answered + "/35)</button>" : "");
+  if (s.confirmFinish && unanswered > 0) {
+    out += '<div class="card" role="alertdialog" aria-label="' +
+      nkL("Potwierdzenie zakończenia", "Confirm finishing", "終了の確認") + '" style="margin-top:1rem">' +
+      '<p style="font-weight:700">' +
+      nkL("Zostało bez odpowiedzi: " + unanswered + ". Zakończyć egzamin mimo to?",
+        unanswered + " questions are still unanswered. Finish the exam anyway?",
+        "未回答が" + unanswered + "問あります。それでも終了しますか？") + "</p>" +
+      '<div class="grid2" style="margin-top:.75rem">' +
+      '<button class="btn btn-ghost" data-act="nk-ict-finish-cancel" style="min-height:3.25rem">' +
+      nkL("Wróć do pytań", "Back to questions", "問題に戻る") + "</button>" +
+      '<button class="btn" data-act="nk-ict-finish-force" style="min-height:3.25rem">' +
+      nkL("Zakończ mimo to", "Finish anyway", "それでも終了") + "</button></div></div>";
+  }
+  return out;
+}
+function nkIctExamResultHTML() {
+  const s = NK.ict;
+  const areaRows = NK_ICT_AREAS.map((name, ai) => {
+    const qs = nkIctQuestions().map((q, i) => ({ q: q, i: i })).filter((x) => x.q[0] === ai + 1);
+    const correct = qs.filter((x) => s.answers[x.i] === x.q[3]).length;
+    return '<li style="display:flex;justify-content:space-between;gap:.75rem"><span class="font-kanji">' + esc(name) +
+      '</span><span style="font-weight:600">' + correct + "/" + qs.length + "</span></li>";
+  }).join("");
+  return '<div class="card-lg" style="margin-top:1rem">' +
+    '<p class="font-kanji" style="font-size:3rem">' + (s.passed ? "合格!" : "頑張って!") + "</p>" +
+    '<p style="font-size:1.875rem;font-weight:800;margin-top:.5rem">' + s.points + " / 100</p>" +
+    '<p class="dim" style="margin-top:.375rem">' + s.correct + "/35 • " +
+    (s.passed ? nkL("zdane", "passed", "合格") : nkL("niezdane", "not passed", "不合格")) +
+    " • " + nkL("próg 65/100", "pass 65/100", "合格65/100") + "</p>" +
+    '<ul style="list-style:none;margin:1.25rem 0 0;padding:0;text-align:left;display:flex;flex-direction:column;gap:.375rem" class="small">' + areaRows + "</ul>" +
+    '<button class="btn btn-block" data-act="nk-ict-mode" data-v="bledy" style="margin-top:1.5rem;min-height:3.25rem">' +
+    nkL("Powtórz błędy", "Review mistakes", "間違いを復習") + " (" + nkIctActiveErrors().length + ")</button>" +
+    '<button class="btn btn-ghost btn-block" data-act="nk-ict-start" style="margin-top:.75rem;min-height:3.25rem">' +
+    nkL("Jeszcze raz", "Again", "もう一度") + "</button></div>" +
+    '<h3 style="font-size:1rem;font-weight:800;margin-top:1.75rem">' +
+    nkL("Przegląd pytań z wyjaśnieniami", "Question review with explanations", "解説付きの振り返り") + "</h3>" +
+    '<ul style="list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.75rem">' +
+    nkIctQuestions().map((q, i) => {
+      const ok = s.answers[i] === q[3];
+      return '<li class="card"><p class="small dim">' + (i + 1) + ". " + esc(NK_ICT_AREAS[q[0] - 1]) + " " + (ok ? "✓" : "✗") + "</p>" +
+        '<p class="font-kanji" style="margin-top:.25rem;line-height:1.8">' + esc(q[1]) + "</p>" +
+        '<p class="small" style="margin-top:.5rem">' + nkL("Twoja: ", "Yours: ", "あなたの答え：") +
+        '<strong style="color:' + (ok ? "var(--indigo)" : "var(--accent)") + '">' +
+        esc(s.answers[i] === null || s.answers[i] === undefined ? "—" : q[2][s.answers[i]]) + "</strong> • " +
+        nkL("Poprawna: ", "Correct: ", "正解：") + "<strong>" + esc(q[2][q[3]]) + "</strong></p>" +
+        '<ol class="small" style="margin:.5rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.25rem;line-height:1.7">' +
+        (s.orders[i] || q[2].map((o, oi) => oi)).map((oi) =>
+          '<li><span class="font-kanji"' +
+          (oi === q[3] ? ' style="font-weight:700;color:var(--indigo)"' :
+            oi === s.answers[i] ? ' style="font-weight:700;color:var(--accent)"' : "") + ">" +
+          esc(q[2][oi]) + "</span>" +
+          (oi === q[3] ? " ✓" : "") +
+          (oi === s.answers[i] && oi !== q[3] ? " ✗ " + nkL("(Twoja)", "(yours)", "（あなた）") : "") +
+          "</li>").join("") + "</ol>" +
+        nkIctExplHTML(q, i, s.orders[i]) + "</li>";
+    }).join("") + "</ul>";
+}
+function nkIctTasksHTML() {
+  const tasks = nkIctTasks();
+  const open = NK.ui.ictTask;
+  if (!tasks.length) {
+    return '<div class="card" style="margin-top:1rem"><p class="small dim" style="line-height:1.7">' +
+      nkL("Zadania B pojawią się po wgraniu JSON z polem tasks.",
+        "Tasks B will appear after importing JSON with a tasks field.",
+        "課題Bは tasks を含むJSONのインポート後に表示されます。") + "</p></div>";
+  }
+  if (open === null || open === undefined || !tasks[open]) {
+    return '<p class="small dim" style="margin-top:1rem">' +
+      nkL("Zadania B — film (5 dni). Wybierz zadanie:", "Tasks B — video (5 days). Choose a task:", "課題B — 動画（5日）。課題を選んでください：") + "</p>" +
+      '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:.75rem">' +
+      tasks.map((t, i) =>
+        '<button class="card" data-act="nk-ict-task" data-v="' + i + '" style="text-align:left;width:100%;min-height:3.5rem">' +
+        '<span style="font-weight:800">' + esc(nkIctTaskTitle(t, i)) + '</span> <span class="small dim">→</span></button>').join("") +
+      "</div>";
+  }
+  const i = open;
+  const t = tasks[i];
+  const guide = nkIctTaskGuide(i);
+  const criteria = guide && Array.isArray(guide.criteria) && guide.criteria.length ? guide.criteria : NK_ICT_B_CRITERIA;
+  const structure = guide ? (guide.structure || guide.modelAnswer || guide.structurePL || guide.model || "") : "";
+  const structureList = Array.isArray(structure) ? structure : (structure ? [structure] : []);
+  const tips = guide && Array.isArray(guide.tips) ? guide.tips : [];
+  let out = '<button class="pill" data-act="nk-ict-task" data-v="-1" style="margin-top:1rem">← ' +
+    nkL("Zadania B", "Tasks B", "課題B") + "</button>" +
+    '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.125rem;font-weight:800">' +
+    esc(nkIctTaskTitle(t, i)) + "</h3>" +
+    '<p class="small" style="margin-top:.5rem;line-height:1.75;white-space:pre-line">' + esc(nkIctTaskText(t)) + "</p>" +
+    '<h4 style="font-size:.9375rem;font-weight:800;margin-top:1.25rem">' +
+    nkL("Kryteria oceny", "Assessment criteria", "評価基準") + "</h4>" +
+    '<ul class="small" style="margin:.5rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;line-height:1.7">' +
+    criteria.map((c) => "<li>" + esc(typeof c === "string" ? c : (c.pl || c.text || "")) + "</li>").join("") + "</ul>" +
+    '<h4 style="font-size:.9375rem;font-weight:800;margin-top:1.25rem">' +
+    nkL("Wzorcowa struktura odpowiedzi", "Model answer structure", "模範解答の構成") + "</h4>";
+  if (structureList.length) {
+    out += '<ol class="small" style="margin:.5rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;line-height:1.7">' +
+      structureList.map((step) => "<li>" + esc(typeof step === "string" ? step : (step.pl || step.text || "")) + "</li>").join("") + "</ol>";
+  } else {
+    out += '<ol class="small" style="margin:.5rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;line-height:1.7">' +
+      [
+        nkL("Powiedz, co się dzieje i co już sprawdziłeś.", "Say what is happening and what you have already checked.", "何が起きているか、すでに確認したことを伝える。"),
+        nkL("Wyjaśnij przyczynę prostymi słowami.", "Explain the cause in simple words.", "原因を簡単な言葉で説明する。"),
+        nkL("Podaj kroki po kolei: najpierw…, potem…", "Give the steps in order: first…, then…", "手順を順番に伝える：まず…、次に…"),
+        nkL("Dodaj warunek: jeśli to nie pomoże, to…", "Add a condition: if that does not help, then…", "条件を加える：もし直らなければ…"),
+        nkL("Zakończ: co nauczyciel ma zrobić teraz i jak sprawdzić efekt.", "Finish: what the teacher should do now and how to check the result.", "最後に：先生が今することと、結果の確認方法。"),
+      ].map((step) => "<li>" + esc(step) + "</li>").join("") + "</ol>" +
+      '<p class="small dim" style="margin-top:.5rem">' +
+      nkL("Szczegółowa struktura tego zadania pojawi się po wgraniu JSON z polem taskGuides.",
+        "A detailed structure for this task will appear after importing JSON with a taskGuides field.",
+        "この課題の詳しい構成は taskGuides を含むJSONのインポート後に表示されます。") + "</p>";
+  }
+  if (tips.length) {
+    out += '<ul class="small" style="margin:.75rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;line-height:1.7">' +
+      tips.map((tip) => "<li>" + esc(typeof tip === "string" ? tip : (tip.pl || tip.text || "")) + "</li>").join("") + "</ul>";
+  }
+  out += '<div style="margin-top:1.25rem;text-align:center">' +
+    '<p id="nk-ict-b-timer" role="timer" style="font-size:1.875rem;font-weight:800">' +
+    (NK.ui.ictBDone ? "⏱ 0:00" : "⏱ 2:00") + "</p>" +
+    '<p class="small dim">' + nkL("Timer mówienia: 120 sekund", "Speaking timer: 120 seconds", "話す練習タイマー：120秒") + "</p>" +
+    '<button class="btn btn-block" data-act="nk-ict-b-timer" style="margin-top:.75rem;min-height:3.25rem">' +
+    nkL("Start 120 s", "Start 120 s", "120秒スタート") + "</button></div></div>";
+  return out;
+}
+function nkIctErrorsHTML() {
+  if (NK.ictTrain && NK.ictTrain.source === "bledy") return nkIctTrainingHTML();
+  const errors = nkIctActiveErrors();
+  if (!errors.length) {
+    return '<div class="card" style="margin-top:1rem;text-align:center"><p style="font-weight:700">' +
+      nkL("Brak błędów do powtórki.", "No mistakes to review.", "復習する間違いはありません。") + "</p>" +
+      '<p class="small dim" style="margin-top:.375rem;line-height:1.7">' +
+      nkL("Pytania, na które odpowiesz źle w Treningu lub Egzaminie A, pojawią się tutaj. Wpis znika po 2 poprawnych odpowiedziach z rzędu.",
+        "Questions you answer wrongly in Training or Exam A will appear here. An entry disappears after 2 correct answers in a row.",
+        "練習や試験Aで間違えた問題がここに表示されます。2回連続で正解すると消えます。") + "</p>" +
+      '<button class="btn btn-block" data-act="nk-ict-mode" data-v="trening" style="margin-top:1rem;min-height:3.25rem">' +
+      nkL("Idź do Treningu", "Go to Training", "練習へ") + "</button></div>";
+  }
+  return '<p class="small dim" style="margin-top:1rem;line-height:1.7">' +
+    nkL("Do powtórki: " + errors.length + ". Wpis znika po 2 poprawnych odpowiedziach z rzędu.",
+      "To review: " + errors.length + ". An entry disappears after 2 correct answers in a row.",
+      "復習：" + errors.length + "問。2回連続で正解すると消えます。") + "</p>" +
+    '<button class="btn btn-block" data-act="nk-ict-errors-start" style="margin-top:.75rem;min-height:3.25rem">' +
+    nkL("Powtarzaj błędy", "Review mistakes", "間違いを復習") + " (" + errors.length + ")</button>" +
+    '<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem">' +
+    errors.map((e) => {
+      const q = nkIctQuestions()[e.q];
+      if (!q) return "";
+      return '<div class="card"><p class="small dim">' + (e.q + 1) + ". " + esc(NK_ICT_AREAS[q[0] - 1]) +
+        " • " + nkL("błędów: ", "wrong: ", "間違い：") + (e.wrongCount || 1) +
+        (e.streak ? " • " + nkL("poprawne z rzędu: ", "correct in a row: ", "連続正解：") + e.streak + "/2" : "") + "</p>" +
+        '<p class="font-kanji" style="margin-top:.25rem;line-height:1.8">' + esc(q[1]) + "</p></div>";
+    }).join("") + "</div>";
+}
+NK.ictHTML = function () {
+  if (!NK.isAdmin()) return "";
+  const s = NK.ict;
+  if (s && s.phase === "run") {
+    return '<section aria-label="ICT">' + nkIctExamRunHTML() + "</section>";
+  }
+  let body = "";
+  if (!NK.ictData) {
+    body = '<div class="card" style="margin-top:1rem"><p class="small dim" style="line-height:1.7">' +
+      nkL("Wczytuję naukę ICT z Firestore… Jeśli nic się nie pojawi, wgraj JSON poniżej.",
+        "Loading ICT study from Firestore… If nothing appears, import the JSON below.",
+        "FirestoreからICT学習を読み込んでいます…表示されない場合は下でJSONをインポートしてください。") +
+      "</p></div>" + nkIctImportHTML(true);
+    return '<section aria-label="ICT">' + nkIctHeaderHTML() + body + "</section>";
+  }
+  const mode = nkIctMode();
+  if (mode === "trening") body = nkIctTrainingHTML();
+  else if (mode === "egzamin") body = (s && s.phase === "result") ? nkIctExamResultHTML() : nkIctExamIntroHTML();
+  else if (mode === "zadania") body = nkIctTasksHTML();
+  else if (mode === "bledy") body = nkIctErrorsHTML();
+  else body = nkIctNaukaHTML();
+  return '<section aria-label="ICT">' + nkIctHeaderHTML() + body + nkIctImportHTML(false) + "</section>";
+};
+function nkIctFinish(force) {
+  const s = NK.ict;
+  if (!s || s.phase !== "run") return;
+  const unanswered = s.answers.filter((a) => a === null || a === undefined).length;
+  if (unanswered > 0 && !force) {
+    s.confirmFinish = true;
+    render();
+    return;
+  }
   nkStopTimers();
+  s.confirmFinish = false;
   s.correct = nkIctQuestions().filter((q, i) => s.answers[i] === q[3]).length;
-  s.points = Math.round(s.correct / 35 * 100);
-  s.passed = s.points >= 65;
+  s.points = nkIctPoints(s.correct);
+  s.passed = nkIctPassed(s.correct);
   s.phase = "result";
+  nkIctQuestions().forEach((q, i) => {
+    if (s.answers[i] === null || s.answers[i] === undefined) return;
+    if (s.answers[i] === q[3]) nkIctRecordCorrect(i, s.setKey);
+    else nkIctRecordWrong(i, "egzamin", s.setKey);
+  });
   const p = nkLoadPath();
-  p.ictResults = [{ at: Date.now(), correct: s.correct, points: s.points, passed: s.passed }]
+  p.ictResults = [{ at: Date.now(), correct: s.correct, points: s.points, passed: s.passed,
+      set: s.setKey, setTitle: s.setTitle }]
     .concat(p.ictResults || []).slice(0, 20);
   nkSavePath();
+  NK.ui.ictMode = "egzamin";
   window.scrollTo(0, 0);
   render();
 }
@@ -6370,8 +6918,9 @@ NK.afterRender = function () {
   const writingActive = tab === "pisanie" && S.writing && S.writing.current && !S.writing.compared;
   document.body.classList.toggle("nk-writing", !!writingActive);
   nkStopTimers();
+  const bDeadline = (tab === "ict" && NK.ui.ictBDeadline) ? NK.ui.ictBDeadline : null;
   const deadline = (NK.session && NK.session.examMode && NK.session.phase === "run") ? NK.session.deadline
-    : (NK.ict && NK.ict.phase === "run") ? NK.ict.deadline : null;
+    : (NK.ict && NK.ict.phase === "run") ? NK.ict.deadline : bDeadline;
   if (deadline) {
     const tick = () => {
       const el = document.getElementById("nk-timer");
@@ -6380,9 +6929,17 @@ NK.afterRender = function () {
         el.textContent = nkFmtTime(left);
         el.style.color = left < 60000 ? "var(--accent)" : "";
       }
+      const bEl = document.getElementById("nk-ict-b-timer");
+      if (bEl && bDeadline) {
+        bEl.textContent = nkFmtTime(left);
+        bEl.style.color = left < 30000 ? "var(--accent)" : "";
+      }
       if (left <= 0) {
         nkStopTimers();
-        if (NK.ict && NK.ict.phase === "run" && tab === "ict") nkIctFinish();
+        if (NK.ict && NK.ict.phase === "run" && tab === "ict") nkIctFinish(true);
+        else if (bDeadline && tab === "ict") {
+          NK.ui.ictBDeadline = null; NK.ui.ictBDone = true; render();
+        }
         else if (NK.session && NK.session.phase === "run") {
           if (NK.session.picked !== null && NK.session.answers.length === NK.session.idx) {
             NK.session.answers[NK.session.idx] = NK.session.picked;
@@ -6417,7 +6974,7 @@ document.addEventListener("click", (ev) => {
     case "nk-google":
       nkGoogleSignIn(); return;
     case "nk-signout":
-      NK.session = null; NK.ict = null; NK.ictData = null; nkStopTimers();
+      NK.session = null; NK.ict = null; NK.ictTrain = null; NK.ictData = null; NK.ui.ictBDeadline = null; nkStopTimers();
       if (NK.fb) NK.fb.auth.signOut();
       NK.user = null; NK.role = null; NK.status = "guest"; NK.ui.signingIn = false; NK.ui.authMsg = ""; tab = "start"; render(); return;
     case "nk-request":
@@ -6541,23 +7098,96 @@ document.addEventListener("click", (ev) => {
     }
     case "nk-ict-import":
       nkIctImport(); return;
+    case "nk-ict-mode":
+      nkStopTimers(); NK.ui.ictBDeadline = null; NK.ui.ictBDone = false;
+      NK.ui.ictMode = v;
+      if (v !== "bledy" && NK.ictTrain && NK.ictTrain.source === "bledy") NK.ictTrain = null;
+      if (v !== "trening" && NK.ictTrain && NK.ictTrain.source !== "bledy") NK.ictTrain = null;
+      window.scrollTo(0, 0); render(); return;
+    case "nk-ict-test":
+      NK.ui.ictTestIdx = Number(v);
+      NK.ictTrain = null; NK.ict = null;
+      window.scrollTo(0, 0); render(); return;
+    case "nk-ict-lesson":
+      NK.ui.ictLesson = Number(v) < 0 ? null : Number(v);
+      window.scrollTo(0, 0); render(); return;
+    case "nk-ict-train-area": {
+      if (!NK.ictData) return;
+      const area = Number(v);
+      const queue = nkIctQuestions().map((q, i) => i)
+        .filter((i) => area === 0 || nkIctQuestions()[i][0] === area);
+      nkIctStartTraining(queue, area, "trening");
+      return;
+    }
+    case "nk-ict-errors-start":
+      if (!NK.ictData) return;
+      nkIctStartTraining(nkIctActiveErrors().map((e) => e.q), 0, "bledy");
+      return;
+    case "nk-ict-train-pick": {
+      const t = NK.ictTrain;
+      if (!t || t.picked !== null || t.done) return;
+      const qi = t.queue[t.pos];
+      const q = nkIctQuestions()[qi];
+      if (!q) return;
+      t.picked = Number(v);
+      if (t.picked === q[3]) { t.correct++; nkIctRecordCorrect(qi, t.setKey); }
+      else nkIctRecordWrong(qi, t.source, t.setKey);
+      render(); return;
+    }
+    case "nk-ict-train-next": {
+      const t = NK.ictTrain;
+      if (!t) return;
+      t.picked = null;
+      if (t.pos + 1 < t.queue.length) t.pos++;
+      else t.done = true;
+      window.scrollTo(0, 0); render(); return;
+    }
+    case "nk-ict-train-again": {
+      const t = NK.ictTrain;
+      if (!t) return;
+      nkIctStartTraining(t.queue, t.area, t.source);
+      return;
+    }
+    case "nk-ict-train-exit":
+      NK.ictTrain = null; window.scrollTo(0, 0); render(); return;
+    case "nk-ict-task":
+      nkStopTimers(); NK.ui.ictBDeadline = null; NK.ui.ictBDone = false;
+      NK.ui.ictTask = Number(v) < 0 ? null : Number(v);
+      window.scrollTo(0, 0); render(); return;
+    case "nk-ict-b-timer":
+      NK.ui.ictBDone = false;
+      NK.ui.ictBDeadline = Date.now() + 120 * 1000;
+      render(); return;
     case "nk-ict-start":
       if (!NK.ictData) return;
-      NK.ict = { phase: "run", idx: 0, answers: new Array(35).fill(null), deadline: Date.now() + 90 * 60000 };
+      NK.ui.ictMode = "egzamin";
+      NK.ict = { phase: "run", idx: 0, answers: new Array(35).fill(null),
+        deadline: Date.now() + 90 * 60000, confirmFinish: false,
+        orders: nkIctQuestions().map((q) => nkIctShuffleOrder(q[2].length)),
+        setKey: nkIctSetKey(), setIdx: nkIctTestIdx(),
+        setTitle: nkIctSetTitle(nkIctTestIdx()) };
       window.scrollTo(0, 0); render(); return;
     case "nk-ict-pick":
-      if (NK.ict && NK.ict.phase === "run") { NK.ict.answers[NK.ict.idx] = Number(v); render(); }
+      if (NK.ict && NK.ict.phase === "run") {
+        NK.ict.answers[NK.ict.idx] = Number(v); NK.ict.confirmFinish = false; render();
+      }
       return;
     case "nk-ict-prev":
-      if (NK.ict && NK.ict.idx > 0) { NK.ict.idx--; render(); }
+      if (NK.ict && NK.ict.idx > 0) { NK.ict.idx--; NK.ict.confirmFinish = false; render(); }
       return;
     case "nk-ict-next":
-      if (NK.ict && NK.ict.idx + 1 < 35) { NK.ict.idx++; window.scrollTo(0, 0); render(); }
+      if (NK.ict && NK.ict.idx + 1 < 35) { NK.ict.idx++; NK.ict.confirmFinish = false; window.scrollTo(0, 0); render(); }
       return;
     case "nk-ict-finish":
-      nkIctFinish(); return;
+      nkIctFinish(false); return;
+    case "nk-ict-finish-force":
+      nkIctFinish(true); return;
+    case "nk-ict-finish-cancel":
+      if (NK.ict) NK.ict.confirmFinish = false;
+      render(); return;
     case "nk-ict-exit":
-      nkStopTimers(); NK.ict = null; window.scrollTo(0, 0); render(); return;
+      nkStopTimers(); NK.ict = null; NK.ui.ictMode = "egzamin";
+      window.scrollTo(0, 0); render(); return;
     case "nk-acc-add": case "nk-acc-save": case "nk-acc-toggle":
     case "nk-req-approve": case "nk-req-reject":
       nkPanelAction(act, v); return;
