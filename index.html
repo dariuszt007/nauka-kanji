@@ -242,6 +242,12 @@ body.nk-writing .write-extra{display:none}
 .nk-table td,.nk-table th{padding:.625rem .375rem;border-top:1px solid var(--border);text-align:left;vertical-align:middle}
 .nk-select{font:inherit;border-radius:.5rem;padding:.5rem;background:var(--surface);color:var(--text);
   border:1px solid var(--border);min-height:2.75rem}
+nav.subtabs{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.375rem}
+nav.subtabs button{border-radius:999px;padding:.5rem .875rem;font-size:.875rem;font-weight:600;
+  background:var(--surface);border:1px solid var(--border);min-height:2.5rem;color:var(--text)}
+nav.subtabs button[aria-pressed="true"]{background:var(--indigo);color:#fff}
+nav.tabs.main{grid-template-columns:repeat(3,1fr)}
+@media (min-width:640px){nav.tabs.main{grid-template-columns:repeat(auto-fit,minmax(6rem,1fr))}}
 
 </style>
 </head>
@@ -1229,6 +1235,227 @@ const FILL_EN = DATA.FILL_EN, ORDER_EN = DATA.ORDER_EN, VERB_EN = DATA.VERB_EN;
 const WORD_EN_EXTRA = DATA.WORD_EN_EXTRA, AUTHORED = DATA.AUTHORED;
 const GRAMMAR_EX_N5 = DATA.GRAMMAR_EX_N5, GRAMMAR_EX_N4 = DATA.GRAMMAR_EX_N4;
 const IDIOMS = DATA.IDIOMS, SCHOOL = DATA.SCHOOL;
+/* Gramatyka N3–N1: [wzór, przykład JP, PL, EN] */
+const NK_GRAMMAR_N3 = [
+["〜について","日本の歴史について調べています。","Badam historię Japonii.","I am researching Japanese history."],
+["〜に対して","先生に対して失礼なことを言ってはいけません。","Nie wolno mówić nieuprzejmie do nauczyciela.","You must not speak rudely to a teacher."],
+["〜によって","国によって習慣が違います。","Zwyczaje różnią się w zależności od kraju.","Customs differ depending on the country."],
+["〜として","彼は代表として会議に出ました。","Wziął udział w spotkaniu jako przedstawiciel.","He attended the meeting as a representative."],
+["〜ために","健康のために毎日歩いています。","Dla zdrowia chodzę codziennie.","I walk every day for my health."],
+["〜ように","忘れないようにメモしました。","Zapisałem, żeby nie zapomnieć.","I wrote a note so as not to forget."],
+["〜ようになる","日本語が話せるようになりました。","Nauczyłem się mówić po japońsku.","I became able to speak Japanese."],
+["〜ことになる","来月、転勤することになりました。","Zdecydowano, że w przyszłym miesiącu przeniosę się służbowo.","It has been decided that I will transfer next month."],
+["〜ことにする","毎朝走ることにしました。","Postanowiłem biegać co rano.","I decided to run every morning."],
+["〜はずだ","彼はもう着いたはずです。","Powinien już był przyjechać.","He should have arrived already."],
+["〜わけだ","だから彼は忙しいわけだ。","Dlatego właśnie jest zajęty.","That is why he is busy."],
+["〜わけではない","日本語が嫌いなわけではありません。","To nie tak, że nie lubię japońskiego.","It is not that I dislike Japanese."],
+["〜ばかり","彼は文句ばかり言っています。","On tylko narzeka.","He does nothing but complain."],
+["〜ばかりに","遅れたばかりに、会議に出られませんでした。","Tylko dlatego, że się spóźniłem, nie mogłem wejść na spotkanie.","Just because I was late, I could not attend the meeting."],
+["〜くせに","知っているくせに、教えてくれません。","Choć wie, nie chce powiedzieć.","Even though he knows, he will not tell me."],
+["〜たびに","会うたびに、彼は大きくなっています。","Za każdym razem, gdy się spotykamy, jest większy.","Every time we meet, he has grown."],
+["〜うちに","明るいうちに帰りましょう。","Wróćmy, póki jest jasno.","Let us go home while it is still light."],
+["〜間に","寝ている間に雨が降りました。","Podczas snu padał deszcz.","It rained while I was sleeping."],
+["〜ところだ","今、出かけるところです。","Właśnie wychodzę.","I am just about to go out."],
+["〜たところだ","今、帰ったところです。","Właśnie wróciłem.","I have just come home."],
+["〜てしまう","宿題を全部やってしまいました。","Zrobiłem całe zadanie domowe.","I finished all my homework."],
+["〜ておく","旅行の前に切符を買っておきます。","Przed podróżą kupię bilet zawczasu.","I will buy the ticket in advance before the trip."],
+["〜てみる","この料理を食べてみてください。","Spróbuj tego dania.","Please try eating this dish."],
+["〜ていく","これから寒くなっていきます。","Od teraz będzie coraz zimniej.","It will get colder from now on."],
+["〜てくる","雨が降ってきました。","Zaczęło padać.","It has started to rain."],
+["〜がち","彼は遅刻しがちです。","On ma skłonność do spóźniania się.","He tends to be late."],
+["〜やすい","この本は読みやすいです。","Ta książka jest łatwa do czytania.","This book is easy to read."],
+["〜にくい","この字は読みにくいです。","Ten znak jest trudny do przeczytania.","This character is hard to read."],
+["〜すぎる","食べすぎて、お腹が痛いです。","Przejadłem się i boli mnie brzuch.","I ate too much and my stomach hurts."],
+["〜そうだ（様態）","雨が降りそうです。","Wygląda na to, że będzie padać.","It looks like it will rain."],
+["〜そうだ（伝聞）","明日は雪だそうです。","Podobno jutro będzie śnieg.","I hear it will snow tomorrow."],
+["〜らしい","彼は忙しいらしいです。","Podobno jest zajęty.","Apparently he is busy."],
+["〜みたいだ","彼は子供みたいです。","On jest jak dziecko.","He is like a child."],
+["〜かもしれない","明日は休みかもしれません。","Jutro może być wolne.","Tomorrow might be a day off."],
+["〜に違いない","彼は知っているに違いありません。","Na pewno wie.","He must know."],
+["〜べきだ","約束は守るべきです。","Należy dotrzymywać obietnic.","You should keep your promises."],
+["〜なければならない","早く寝なければなりません。","Muszę wcześnie iść spać.","I must go to bed early."],
+["〜なくてもいい","明日は来なくてもいいです。","Jutro nie musisz przychodzić.","You do not have to come tomorrow."],
+["〜てはいけない","ここで写真を撮ってはいけません。","Nie wolno tu robić zdjęć.","You must not take photos here."],
+["〜てもいい","ここに座ってもいいですか。","Czy mogę tu usiąść?","May I sit here?"],
+["〜ば〜ほど","練習すればするほど上手になります。","Im więcej ćwiczysz, tym lepiej ci idzie.","The more you practice, the better you get."],
+["〜ほど","泣くほど嬉しかったです。","Byłem tak szczęśliwy, że płakałem.","I was so happy I cried."],
+["〜くらい","死ぬくらい疲れました。","Byłem zmęczony jak diabli.","I was dead tired."],
+["〜ほど〜ない","東京は大阪ほど暑くないです。","Tokio nie jest tak gorące jak Osaka.","Tokyo is not as hot as Osaka."],
+["〜より","電車よりバスのほうが安いです。","Autobus jest tańszy niż pociąg.","The bus is cheaper than the train."],
+["〜の中で一番","クラスの中で彼が一番背が高いです。","W klasie on jest najwyższy.","He is the tallest in the class."],
+["〜でも","子供でも分かります。","Nawet dziecko to zrozumie.","Even a child can understand."],
+["〜さえ","名前さえ知りません。","Nie znam nawet jego imienia.","I do not even know his name."],
+];
+const NK_GRAMMAR_N2 = [
+["〜に応じて","収入に応じて税金が変わります。","Podatek zmienia się w zależności od dochodu.","Tax changes according to income."],
+["〜に伴って","人口の増加に伴って、問題も増えました。","Wraz ze wzrostem ludności wzrosły też problemy.","As the population grew, problems increased too."],
+["〜を通じて","友達を通じて彼を知りました。","Poznałem go przez przyjaciela.","I got to know him through a friend."],
+["〜に限って","今日に限って、バスが遅れました。","Właśnie dziś autobus się spóźnił.","Of all days, the bus was late today."],
+["〜に限らず","日本に限らず、世界中で人気です。","Popularne nie tylko w Japonii, lecz na całym świecie.","Popular not only in Japan but worldwide."],
+["〜ものなら","できるものなら、やってみてください。","Jeśli potrafisz, spróbuj.","If you can do it, try."],
+["〜ものだ","子供のころ、よく川で泳いだものだ。","W dzieciństwie często pływałem w rzece.","As a child, I used to swim in the river."],
+["〜ものではない","人の悪口を言うものではありません。","Nie należy źle mówić o innych.","One should not speak ill of others."],
+["〜わけにはいかない","約束したので、行かないわけにはいきません。","Obiecałem, więc muszę pójść.","I promised, so I cannot not go."],
+["〜ざるを得ない","雨なので、計画を変えざるを得ませんでした。","Z powodu deszczu musieliśmy zmienić plan.","Because of rain, we had no choice but to change the plan."],
+["〜にほかならない","成功は努力の結果にほかなりません。","Sukces to nic innego jak wynik wysiłku.","Success is nothing other than the result of effort."],
+["〜にすぎない","それはうわさにすぎません。","To tylko plotka.","It is merely a rumor."],
+["〜ばかりか","彼は英語ばかりか中国語も話せます。","Mówi nie tylko po angielsku, ale i po chińsku.","He speaks not only English but also Chinese."],
+["〜どころか","彼は漢字どころか、ひらがなも読めません。","Nie umie czytać nawet hiragany, a co dopiero kanji.","He cannot even read hiragana, let alone kanji."],
+["〜上で","相談した上で決めます。","Zdecyduję po konsultacji.","I will decide after consulting."],
+["〜上は","約束した上は、守らなければなりません。","Skoro obiecałem, muszę dotrzymać słowa.","Having promised, I must keep my word."],
+["〜次第","分かり次第、連絡します。","Skontaktuję się, jak tylko się dowiem.","I will contact you as soon as I know."],
+["〜次第だ","成功するかどうかは努力次第です。","Sukces zależy od wysiłku.","Success depends on effort."],
+["〜つつ","彼は働きつつ大学に通っています。","Pracując, chodzi na uniwersytet.","He attends university while working."],
+["〜つつある","景気は回復しつつあります。","Gospodarka stopniowo się odradza.","The economy is gradually recovering."],
+["〜がたい","信じがたい話です。","Trudno uwierzyć w tę historię.","It is a hard-to-believe story."],
+["〜かねる","その質問には答えかねます。","Nie mogę odpowiedzieć na to pytanie.","I am unable to answer that question."],
+["〜かねない","このままでは事故になりかねません。","Tak może dojść do wypadku.","At this rate, it could lead to an accident."],
+["〜得る","そんなことは起こり得ます。","Coś takiego może się zdarzyć.","Such a thing can happen."],
+["〜っぽい","彼は子供っぽいです。","On jest dziecinny.","He is childish."],
+["〜気味","今日は風邪気味です。","Dziś czuję się trochę przeziębiony.","I feel a bit like I have a cold today."],
+["〜だらけ","部屋はほこりだらけです。","Pokój jest pełen kurzu.","The room is full of dust."],
+["〜向き","この映画は子供向きです。","Ten film jest dla dzieci.","This film is suitable for children."],
+["〜向け","これは初心者向けの本です。","To książka dla początkujących.","This is a book for beginners."],
+["〜に基づいて","事実に基づいて判断します。","Oceniam na podstawie faktów.","I judge based on facts."],
+["〜をめぐって","その問題をめぐって議論しました。","Dyskutowaliśmy o tym problemie.","We debated over that issue."],
+["〜を問わず","年齢を問わず参加できます。","Można uczestniczyć bez względu na wiek.","Anyone can participate regardless of age."],
+["〜にわたって","会議は三日にわたって行われました。","Spotkanie trwało trzy dni.","The meeting was held over three days."],
+["〜に先立って","出発に先立って、荷物を確認しました。","Przed wyjazdem sprawdziłem bagaż.","Prior to departure, I checked the luggage."],
+["〜に際して","入学に際して、書類が必要です。","Przy zapisie potrzebne są dokumenty.","Documents are required upon enrollment."],
+["〜に反して","予想に反して、彼は合格しました。","Wbrew oczekiwaniom zdał.","Contrary to expectations, he passed."],
+["〜に加えて","雨に加えて、風も強いです。","Oprócz deszczu silny jest też wiatr.","In addition to rain, the wind is strong."],
+["〜に比べて","去年に比べて、今年は暑いです。","W porównaniu z zeszłym rokiem w tym jest gorąco.","Compared to last year, this year is hot."],
+["〜に決まっている","彼は来るに決まっています。","Na pewno przyjdzie.","He is sure to come."],
+["〜に違いない","彼女は知っているに違いありません。","Ona na pewno wie.","She must know."],
+["〜とは限らない","高いものがいいとは限りません。","Drogie nie zawsze znaczy dobre.","Expensive does not necessarily mean good."],
+["〜どおり","計画どおりに進みました。","Poszło zgodnie z planem.","It went according to plan."],
+["〜とおりに","言われたとおりにしました。","Zrobiłem tak, jak mi powiedziano.","I did as I was told."],
+["〜最中に","会議の最中に電話が鳴りました。","W trakcie spotkania zadzwonił telefon.","The phone rang in the middle of the meeting."],
+["〜途中で","帰る途中で友達に会いました。","W drodze do domu spotkałem przyjaciela.","I met a friend on my way home."],
+["〜一方だ","物価は上がる一方です。","Ceny tylko rosną.","Prices keep rising."],
+["〜一方で","彼は厳しい一方で、優しいです。","Z jednej strony surowy, z drugiej łagodny.","He is strict on one hand and kind on the other."],
+["〜反面","便利な反面、危険もあります。","Wygodne, ale z drugiej strony niebezpieczne.","Convenient, but on the other hand dangerous."],
+];
+const NK_GRAMMAR_N1 = [
+["〜をもって","本日をもって閉店いたします。","Z dniem dzisiejszym zamykamy sklep.","As of today, we will close the store."],
+["〜に至って","今に至って、真実が分かりました。","Dopiero teraz poznałem prawdę.","Only now have I learned the truth."],
+["〜に至るまで","子供から老人に至るまで楽しめます。","Mogą się bawić wszyscy, od dzieci po starców.","Everyone from children to the elderly can enjoy it."],
+["〜ならでは","これは京都ならではの味です。","To smak typowy tylko dla Kioto.","This is a taste unique to Kyoto."],
+["〜ずくめ","今年はいいことずくめでした。","W tym roku same dobre rzeczy.","This year was full of good things."],
+["〜まみれ","彼は泥まみれでした。","Był cały w błocie.","He was covered in mud."],
+["〜がてら","散歩がてら、買い物をしました。","Przy okazji spaceru zrobiłem zakupy.","While taking a walk, I did some shopping."],
+["〜かたがた","お礼かたがた、訪問しました。","Odwiedziłem, by podziękować.","I visited to express my thanks."],
+["〜つつも","知りつつも、黙っていました。","Choć wiedziałem, milczałem.","Though I knew, I kept silent."],
+["〜ながらも","狭いながらも、楽しい家です。","Choć mały, to przyjemny dom.","Though small, it is a pleasant house."],
+["〜ものの","買ったものの、使っていません。","Kupiłem, ale nie używam.","Although I bought it, I do not use it."],
+["〜とはいえ","春とはいえ、まだ寒いです。","Choć to wiosna, wciąż jest zimno.","Even though it is spring, it is still cold."],
+["〜といえども","子供といえども、責任があります。","Nawet dziecko ponosi odpowiedzialność.","Even a child bears responsibility."],
+["〜であれ","どんな理由であれ、遅刻は許されません。","Bez względu na powód spóźnienie jest niedopuszczalne.","Whatever the reason, lateness is not allowed."],
+["〜にせよ","行くにせよ行かないにせよ、連絡してください。","Czy idziesz, czy nie, daj znać.","Whether you go or not, please let me know."],
+["〜にしろ","忙しいにしろ、休むべきです。","Nawet jeśli jesteś zajęty, powinieneś odpocząć.","Even if you are busy, you should rest."],
+["〜をよそに","親の心配をよそに、彼は遊んでいます。","Ignorując zmartwienie rodziców, bawi się.","Ignoring his parents' worry, he is playing."],
+["〜を余儀なくされる","計画の変更を余儀なくされました。","Zostaliśmy zmuszeni do zmiany planu.","We were forced to change the plan."],
+["〜を禁じ得ない","涙を禁じ得ませんでした。","Nie mogłem powstrzymać łez.","I could not hold back my tears."],
+["〜にたえない","見るにたえない光景でした。","To był widok nie do zniesienia.","It was an unbearable sight."],
+["〜に堪える","この作品は鑑賞に堪えます。","To dzieło warte jest oglądania.","This work is worth appreciating."],
+["〜極まりない","失礼極まりない態度です。","To skrajnie nieuprzejma postawa.","That is an extremely rude attitude."],
+["〜極まる","危険極まる行為です。","To skrajnie niebezpieczny czyn.","That is an extremely dangerous act."],
+["〜至極","光栄至極です。","To dla mnie wielki zaszczyt.","I am deeply honored."],
+["〜限りだ","残念な限りです。","Bardzo mi przykro.","I am most regretful."],
+["〜の至り","若気の至りでした。","To była młodzieńcza lekkomyślność.","It was youthful indiscretion."],
+["〜べく","合格すべく、勉強しています。","Uczę się, aby zdać.","I am studying in order to pass."],
+["〜べからず","ここに入るべからず。","Nie wchodzić.","Do not enter."],
+["〜まじき","許すまじき行為です。","To czyn nie do wybaczenia.","That is an unforgivable act."],
+["〜んがため","勝たんがため、練習しました。","Trenowałem, aby wygrać.","I practiced in order to win."],
+["〜んばかり","泣かんばかりの顔でした。","Miał minę, jakby miał płakać.","He looked as if about to cry."],
+["〜とばかりに","待っていたとばかりに、彼は笑いました。","Uśmiechnął się, jakby tylko na to czekał.","He smiled as if he had been waiting for this."],
+["〜かと思えば","泣いたかと思えば、もう笑っています。","Dopiero płakał, a już się śmieje.","One moment crying, the next laughing."],
+["〜や否や","ドアを開けるや否や、猫が飛び出しました。","Gdy tylko otworzyłem drzwi, kot wyskoczył.","As soon as I opened the door, the cat jumped out."],
+["〜なり","帰るなり、寝てしまいました。","Jak tylko wrócił, zasnął.","As soon as he got home, he fell asleep."],
+["〜そばから","覚えるそばから忘れてしまいます。","Zapominam zaraz po nauczeniu się.","I forget as soon as I learn it."],
+["〜が早いか","ベルが鳴るが早いか、生徒は走り出しました。","Gdy tylko zadzwonił dzwonek, uczniowie wybiegli.","As soon as the bell rang, students ran out."],
+["〜てからというもの","引っ越してからというもの、忙しいです。","Odkąd się przeprowadziłem, jestem zajęty.","Since moving, I have been busy."],
+["〜を皮切りに","東京を皮切りに、全国を回ります。","Zaczynając od Tokio, objadę cały kraj.","Starting with Tokyo, I will tour the country."],
+["〜を限りに","今日を限りに、たばこをやめます。","Od dziś rzucam palenie.","As of today, I quit smoking."],
+["〜に即して","現実に即して考えましょう。","Myślmy zgodnie z rzeczywistością.","Let us think in line with reality."],
+["〜に沿って","川に沿って歩きました。","Szedłem wzdłuż rzeki.","I walked along the river."],
+["〜に則って","規則に則って処理します。","Postępuję zgodnie z przepisami.","I process it in accordance with the rules."],
+["〜いかんによって","結果いかんによって、計画が変わります。","W zależności od wyniku plan się zmieni.","Depending on the result, the plan will change."],
+["〜いかんにかかわらず","理由いかんにかかわらず、許されません。","Bez względu na powód jest to niedopuszczalne.","Regardless of the reason, it is not allowed."],
+["〜あっての","健康あっての人生です。","Życie ma sens dzięki zdrowiu.","Life is possible thanks to health."],
+["〜からして","名前からして面白いです。","Już sama nazwa jest ciekawa.","Even the name itself is interesting."],
+["〜からある","彼は百キロからある荷物を持ちました。","Podniósł bagaż ważący ponad sto kilo.","He lifted luggage weighing over a hundred kilos."],
+];
+const NK_GRAMMAR_EXTRA = { 3: NK_GRAMMAR_N3, 2: NK_GRAMMAR_N2, 1: NK_GRAMMAR_N1 };
+function nkGrammarList(level) {
+  if (level === 5) return GRAMMAR_LIST_N5.map((p, i) => { const ex = (GRAMMAR_EX_N5[i] || [])[0] || []; return [p, ex[0] || "", ex[1] || "", ex[2] || ""]; });
+  if (level === 4) return GRAMMAR_LIST_N4.map((p, i) => { const ex = (GRAMMAR_EX_N4[i] || [])[0] || []; return [p, ex[0] || "", ex[1] || "", ex[2] || ""]; });
+  return NK_GRAMMAR_EXTRA[level] || [];
+}
+/* Partykuły: [poziom, zdanie z ＿＿, poprawna, opcje, wyjaśnienie PL, EN] */
+const NK_PARTICLES = [
+[5,"わたし＿＿学生です。","は",["は","が","を","に"],"は oznacza temat zdania.","は marks the topic."],
+[5,"だれ＿＿来ましたか。","が",["は","が","を","へ"],"が oznacza podmiot przy pytaniu „kto”.","が marks the subject with 'who'."],
+[5,"本＿＿読みます。","を",["は","が","を","で"],"を oznacza dopełnienie bliższe.","を marks the direct object."],
+[5,"学校＿＿行きます。","へ",["へ","を","が","と"],"へ oznacza kierunek ruchu.","へ marks direction."],
+[5,"七時＿＿起きます。","に",["に","へ","で","から"],"に przy dokładnej godzinie.","に with a specific time."],
+[5,"バス＿＿学校へ行きます。","で",["で","に","を","まで"],"で oznacza środek transportu.","で marks means of transport."],
+[5,"友達＿＿映画を見ました。","と",["と","に","へ","や"],"と oznacza „z kimś”.","と means 'with someone'."],
+[5,"九時＿＿五時まで働きます。","から",["から","まで","に","より"],"から oznacza początek „od”.","から means 'from'."],
+[5,"これは私＿＿本です。","の",["の","は","が","も"],"の oznacza przynależność.","の marks possession."],
+[5,"彼＿＿学生です。","も",["も","は","が","を"],"も oznacza „też”.","も means 'also'."],
+[5,"りんご＿＿みかんを買いました。","や",["や","と","か","の"],"や wylicza przykłady „między innymi”.","や lists examples non-exhaustively."],
+[5,"電車＿＿バス、どちらが速いですか。","と",["と","や","も","は"],"と przy porównaniu „A czy B”.","と in 'A or B' comparisons."],
+[4,"彼は水＿＿飲みません。","しか",["しか","だけ","ばかり","ほど"],"しか〜ない znaczy „tylko”.","しか〜ない means 'only'."],
+[4,"三日＿＿休みました。","だけ",["だけ","しか","ほど","くらい"],"だけ znaczy „tylko (tyle)”.","だけ means 'only'."],
+[4,"彼は遊んで＿＿います。","ばかり",["ばかり","だけ","しか","ほど"],"ばかり znaczy „ciągle tylko”.","ばかり means 'nothing but'."],
+[4,"音楽を聞き＿＿勉強します。","ながら",["ながら","たり","し","ので"],"ながら oznacza dwie czynności naraz.","ながら means doing two things at once."],
+[4,"雨＿＿、試合は中止です。","ので",["ので","のに","けど","し"],"ので podaje powód.","ので gives a reason."],
+[4,"勉強した＿＿、テストは難しかったです。","のに",["のに","ので","から","し"],"のに oznacza „mimo że”.","のに means 'even though'."],
+[4,"彼は歌も上手だ＿＿、ピアノも弾けます。","し",["し","ので","のに","たり"],"し wylicza powody/cechy.","し lists reasons or traits."],
+[4,"本を読んだ＿＿、映画を見たりします。","り",["り","し","ながら","ので"],"〜たり〜たり wylicza czynności.","〜たり〜たり lists actions."],
+[4,"思った＿＿難しくなかったです。","ほど",["ほど","だけ","しか","ばかり"],"ほど przy porównaniu „tak jak myślałem”.","ほど in 'as much as I thought'."],
+[4,"一時間＿＿待ちました。","くらい",["くらい","ほど","だけ","しか"],"くらい oznacza przybliżenie „około”.","くらい means 'about'."],
+[4,"先生＿＿聞きました。","に",["に","を","へ","で"],"に przy osobie, od której się dowiadujemy.","に for the person asked."],
+[4,"日本語＿＿話してください。","で",["で","に","を","と"],"で oznacza język jako środek.","で marks language as means."],
+[3,"この問題＿＿ついて話しましょう。","に",["に","を","へ","で"],"〜について znaczy „na temat”.","〜について means 'about'."],
+[3,"先生＿＿対して敬語を使います。","に",["に","を","が","は"],"〜に対して znaczy „wobec”.","〜に対して means 'toward'."],
+[3,"国＿＿よって違います。","に",["に","を","で","へ"],"〜によって znaczy „w zależności od”.","〜によって means 'depending on'."],
+[3,"代表＿＿して出席しました。","と",["と","に","で","を"],"〜として znaczy „jako”.","〜として means 'as'."],
+[3,"健康＿＿ために歩きます。","の",["の","に","を","が"],"〜のために po rzeczowniku wymaga の.","の before ために after a noun."],
+[3,"忘れない＿＿にメモしました。","よう",["よう","ため","こと","はず"],"〜ように oznacza cel „żeby”.","〜ように expresses purpose."],
+[3,"会う＿＿に大きくなります。","たび",["たび","うち","間","ところ"],"〜たびに znaczy „za każdym razem”.","〜たびに means 'every time'."],
+[3,"明るい＿＿に帰りましょう。","うち",["うち","間","たび","ところ"],"〜うちに znaczy „póki”.","〜うちに means 'while still'."],
+[3,"名前＿＿知りません。","さえ",["さえ","でも","だけ","しか"],"さえ znaczy „nawet”.","さえ means 'even'."],
+[3,"子供＿＿分かります。","でも",["でも","さえ","だけ","ほど"],"でも znaczy „nawet”.","でも means 'even'."],
+[3,"彼は文句＿＿言っています。","ばかり",["ばかり","だけ","しか","ほど"],"ばかり znaczy „tylko ciągle”.","ばかり means 'nothing but'."],
+[3,"知っている＿＿に教えてくれません。","くせ",["くせ","ため","よう","はず"],"〜くせに znaczy „choć”.","〜くせに means 'even though'."],
+[2,"収入＿＿応じて変わります。","に",["に","を","で","へ"],"〜に応じて znaczy „w zależności od”.","〜に応じて means 'according to'."],
+[2,"人口の増加＿＿伴って問題も増えました。","に",["に","を","で","が"],"〜に伴って znaczy „wraz z”.","〜に伴って means 'along with'."],
+[2,"友達＿＿通じて知りました。","を",["を","に","で","へ"],"〜を通じて znaczy „przez”.","〜を通じて means 'through'."],
+[2,"今日＿＿限って遅れました。","に",["に","を","で","は"],"〜に限って znaczy „właśnie dziś”.","〜に限って means 'of all days'."],
+[2,"日本＿＿限らず人気です。","に",["に","を","で","へ"],"〜に限らず znaczy „nie tylko”.","〜に限らず means 'not only'."],
+[2,"事実＿＿基づいて判断します。","に",["に","を","で","へ"],"〜に基づいて znaczy „na podstawie”.","〜に基づいて means 'based on'."],
+[2,"年齢＿＿問わず参加できます。","を",["を","に","で","へ"],"〜を問わず znaczy „bez względu na”.","〜を問わず means 'regardless of'."],
+[2,"予想＿＿反して合格しました。","に",["に","を","で","へ"],"〜に反して znaczy „wbrew”.","〜に反して means 'contrary to'."],
+[2,"三日＿＿わたって行われました。","に",["に","を","で","へ"],"〜にわたって znaczy „przez (okres)”.","〜にわたって means 'over a period'."],
+[2,"出発＿＿先立って確認しました。","に",["に","を","で","へ"],"〜に先立って znaczy „przed”.","〜に先立って means 'prior to'."],
+[2,"雨＿＿加えて風も強いです。","に",["に","を","で","へ"],"〜に加えて znaczy „oprócz”.","〜に加えて means 'in addition to'."],
+[2,"去年＿＿比べて暑いです。","に",["に","を","で","へ"],"〜に比べて znaczy „w porównaniu z”.","〜に比べて means 'compared to'."],
+[1,"本日＿＿もって閉店いたします。","を",["を","に","で","へ"],"〜をもって znaczy „z dniem”.","〜をもって means 'as of'."],
+[1,"今＿＿至って分かりました。","に",["に","を","で","へ"],"〜に至って znaczy „dopiero teraz”.","〜に至って means 'only now'."],
+[1,"京都＿＿ではの味です。","なら",["なら","こそ","さえ","でも"],"〜ならでは znaczy „typowy tylko dla”.","〜ならでは means 'unique to'."],
+[1,"親の心配＿＿よそに遊んでいます。","を",["を","に","で","へ"],"〜をよそに znaczy „ignorując”.","〜をよそに means 'ignoring'."],
+[1,"健康＿＿っての人生です。","あ",["あ","に","で","を"],"〜あっての znaczy „dzięki”.","〜あっての means 'thanks to'."],
+[1,"名前＿＿して面白いです。","から",["から","に","で","を"],"〜からして znaczy „już sam”.","〜からして means 'even just'."],
+[1,"川＿＿沿って歩きました。","に",["に","を","で","へ"],"〜に沿って znaczy „wzdłuż”.","〜に沿って means 'along'."],
+[1,"現実＿＿即して考えます。","に",["に","を","で","へ"],"〜に即して znaczy „zgodnie z”.","〜に即して means 'in line with'."],
+[1,"東京＿＿皮切りに全国を回ります。","を",["を","に","で","へ"],"〜を皮切りに znaczy „zaczynając od”.","〜を皮切りに means 'starting with'."],
+[1,"今日＿＿限りにやめます。","を",["を","に","で","へ"],"〜を限りに znaczy „od dziś”.","〜を限りに means 'as of today'."],
+[1,"理由＿＿かかわらず許されません。","に",["に","を","で","へ"],"〜にかかわらず znaczy „bez względu na”.","〜にかかわらず means 'regardless of'."],
+[1,"結果＿＿よって変わります。","に",["に","を","で","へ"],"〜によって znaczy „w zależności od”.","〜によって means 'depending on'."],
+];
+
 const STR = { pl: STR_PL, en: STR_EN, ja: STR_JA };
 const JLPT_CATEGORIES = [
   { id: "all", label: "Wszystkie", labelEn: "All", labelJa: "全部" },
@@ -1687,14 +1914,18 @@ function saveQuizSession(score, total, mode, level) {
 function recordMistake(kind, itemKey, dir, prompt, userAnswer, correctAnswer) {
   const prev = store.mistakes.find((m) => m.kind === kind && m.itemKey === itemKey && m.dir === dir);
   if (prev) {
-    prev.prompt = prompt; prev.userAnswer = userAnswer; prev.correctAnswer = correctAnswer; prev.createdAt = Date.now();
+    prev.prompt = prompt; prev.userAnswer = userAnswer; prev.correctAnswer = correctAnswer; prev.createdAt = Date.now(); prev.streak = 0;
   } else {
-    store.mistakes.unshift({ id: ++store.mistakeSeq, kind, itemKey, dir, prompt, userAnswer, correctAnswer, createdAt: Date.now() });
+    store.mistakes.unshift({ id: ++store.mistakeSeq, kind, itemKey, dir, prompt, userAnswer, correctAnswer, createdAt: Date.now(), streak: 0 });
   }
   save();
 }
+/* Błąd znika dopiero po 3 poprawnych odpowiedziach z rzędu. */
 function clearMistake(id) {
-  store.mistakes = store.mistakes.filter((m) => m.id !== id);
+  const m = store.mistakes.find((x) => x.id === id);
+  if (!m) return;
+  m.streak = (m.streak || 0) + 1;
+  if (m.streak >= 3) store.mistakes = store.mistakes.filter((x) => x.id !== id);
   save();
 }
 
@@ -1996,16 +2227,42 @@ function headerHTML() {
     '<span class="st">: ' + (value ? t.toggleOn : t.toggleOff) + "</span></button>";
   const approved = !window.NK || NK.isApproved();
   const denied = window.NK && NK.isDenied();
-  const allTabs = [
-    ["fiszki", t.tabFlashcards, "単語カード"], ["slownictwo", t.tabVocab, "語彙"],
-    ["zdania", t.tabSentences, "文"], ["quiz", t.tabQuiz, "クイズ"],
-    ["test", t.tabTest, "テスト"], ["pisanie", t.tabWriting, "書く"],
-    ["lista", t.tabList, "一覧"], ["postepy", t.tabProgress, "進捗"],
+  const isAdmin = window.NK && NK.isAdmin();
+  const guestTabs = [
+    ["fiszki", t.tabFlashcards, "単語カード"], ["quiz", t.tabQuiz, "クイズ"],
+    ["pisanie", t.tabWriting, "書く"], ["lista", t.tabList, "一覧"], ["postepy", t.tabProgress, "進捗"],
   ];
-  const tabs = denied ? [] : approved
-    ? [["sciezka", t.tabPath, "道"]].concat(allTabs,
-        window.NK && NK.isTeacher() ? [["panel", t.tabPanel, "管理"]] : [])
-    : allTabs.filter(([id]) => ["fiszki", "quiz", "pisanie", "lista", "postepy"].indexOf(id) >= 0);
+  const pathGroup = ["sciezka", "slownictwo", "zdania", "test"];
+  const kanjiGroup = ["kanji", "fiszki", "quiz", "pisanie", "lista", "postepy"];
+  const mainTabs = [
+    ["sciezka", t.tabPath, "道"], ["kanji", "KANJI", "漢字"],
+  ].concat(isAdmin ? [["ict", "ICT", "支援員"], ["panel", t.tabPanel, "管理"]] : []);
+  const group = pathGroup.indexOf(tab) >= 0 || tab === "start" ? "path"
+    : kanjiGroup.indexOf(tab) >= 0 ? "kanji" : tab;
+  const subTabs = group === "path"
+    ? [["sciezka", t.tabPath], ["slownictwo", t.tabVocab], ["zdania", t.tabSentences], ["test", t.tabTest]]
+    : group === "kanji"
+      ? [["kanji", "KANJI"], ["fiszki", t.tabFlashcards], ["quiz", t.tabQuiz],
+         ["pisanie", t.tabWriting], ["lista", t.tabList], ["postepy", t.tabProgress]]
+      : [];
+  const navHTML = denied ? ""
+    : approved
+      ? '<nav class="tabs main" aria-label="' + esc(t.navAria) + '">' +
+        mainTabs.map(([id, label, jp]) => {
+          const active = id === "sciezka" ? group === "path" : id === "kanji" ? group === "kanji" : tab === id;
+          return '<button data-act="tab" data-v="' + id + '" aria-pressed="' + active + '">' +
+            '<span class="tl">' + esc(label) + '</span><span class="tj font-kanji">' + jp + "</span></button>";
+        }).join("") + "</nav>" +
+        (subTabs.length
+          ? '<nav class="subtabs" aria-label="' + esc(t.navAria) + '">' +
+            subTabs.map(([id, label]) =>
+              '<button data-act="tab" data-v="' + id + '" aria-pressed="' +
+              (tab === id || (id === "sciezka" && tab === "start")) + '">' + esc(label) + "</button>").join("") + "</nav>"
+          : "")
+      : '<nav class="tabs" aria-label="' + esc(t.navAria) + '">' +
+        guestTabs.map(([id, label, jp]) =>
+          '<button data-act="tab" data-v="' + id + '" aria-pressed="' + (tab === id) + '">' +
+          '<span class="tl">' + esc(label) + '</span><span class="tj font-kanji">' + jp + "</span></button>").join("") + "</nav>";
   return '<header class="top"><div>' +
     '<button data-act="home" aria-label="' + esc(t.backHomeAria) + '" style="text-align:left;min-height:2.75rem">' +
     '<h1 class="title font-kanji">漢字の勉強</h1></button>' +
@@ -2015,12 +2272,7 @@ function headerHTML() {
     '<span class="hanko font-kanji" aria-hidden="true">漢</span></header>' +
     (window.NK ? NK.authBarHTML() : "") +
     '<div class="toggles" role="group" aria-label="' + esc(t.displayOptionsAria) + '">' +
-    tog("", "ふりがな", store.furigana, "toggle-furi") + "</div>" +
-    (tabs.length === 0 ? "" : '<nav class="tabs" aria-label="' + esc(t.navAria) + '">' +
-    tabs.map(([id, label, jp]) =>
-      '<button data-act="tab" data-v="' + id + '" aria-pressed="' + (tab === id) + '">' +
-      '<span class="tl">' + esc(label) + '</span><span class="tj font-kanji">' + jp + "</span></button>").join("") +
-    "</nav>");
+    tog("", "ふりがな", store.furigana, "toggle-furi") + "</div>" + navHTML;
 }
 
 function render() {
@@ -2029,9 +2281,11 @@ function render() {
   let view = "";
   if (window.NK && NK.isDenied()) view = NK.deniedHTML();
   else if (tab === "sciezka" && window.NK) view = NK.pathHTML();
+  else if (tab === "kanji" && window.NK) view = NK.kanjiHTML();
+  else if (tab === "ict" && window.NK) view = NK.ictHTML();
   else if (tab === "panel" && window.NK) view = NK.panelHTML();
   else if (tab === "start" && window.NK && !NK.isApproved()) view = NK.guestHomeHTML();
-  else if (tab === "start") view = (window.NK ? NK.pathCtaHTML() : "") + todayHTML();
+  else if (tab === "start") view = window.NK ? NK.pathHTML() : todayHTML();
   else if (tab === "fiszki") view = flashcardsHTML();
   else if (tab === "slownictwo") view = vocabHTML();
   else if (tab === "zdania") view = sentencesHTML();
@@ -2336,7 +2590,8 @@ function mistakesListHTML() {
           : "<p>" + promptEl + "</p>") +
         '<p class="small" style="margin-top:.25rem;color:var(--accent)">' + esc(t.yourAnswer) + esc(m.userAnswer) + " ✗</p>" +
         '<p class="small">' + esc(t.correctAnswerIs(m.correctAnswer)) + "</p>" +
-        (explain ? '<p class="small dim">' + esc(explain) + "</p>" : "") + "</li>";
+        (explain ? '<p class="small dim">' + esc(explain) + "</p>" : "") +
+        '<p class="small dim">' + esc(t.mistakeStreak ? t.mistakeStreak(m.streak || 0) : ("✓ " + (m.streak || 0) + "/3")) + "</p></li>";
     }).join("") + "</ul>";
   return out;
 }
@@ -3113,18 +3368,21 @@ function vocabHTML() {
       }).join("") + "</div>" +
       '<h3 style="margin-top:2rem;font-size:1rem;font-weight:600">' + esc(t.grammarListHeading) + "</h3>" +
       '<div class="chips" role="group" aria-label="' + esc(t.grammarLevelAria) + '" style="margin-top:.75rem">' +
-      [5, 4].map((lvl) =>
+      [5, 4, 3, 2, 1].map((lvl) =>
         '<button class="chip" data-act="vocab-gramlvl" data-v="' + lvl + '" aria-pressed="' + (vs.grammarLevel === lvl) + '">' +
-        "JLPT N" + lvl + " (" + (lvl === 5 ? GRAMMAR_LIST_N5.length : GRAMMAR_LIST_N4.length) + ")</button>").join("") +
-      '<a class="chip" style="display:inline-flex;align-items:center;text-decoration:underline" target="_blank" rel="noreferrer" href="' +
-      (vs.grammarLevel === 5 ? "https://www.jlptstudy.net/N5/?grammar-list" : "https://www.jlptstudy.net/N4/?grammar-list") + '">' +
-      esc(t.sourceList(vs.grammarLevel)) + "</a></div>" +
+        "JLPT N" + lvl + " (" + nkGrammarList(lvl).length + ")</button>").join("") +
+      (vs.grammarLevel >= 4
+        ? '<a class="chip" style="display:inline-flex;align-items:center;text-decoration:underline" target="_blank" rel="noreferrer" href="' +
+          (vs.grammarLevel === 5 ? "https://www.jlptstudy.net/N5/?grammar-list" : "https://www.jlptstudy.net/N4/?grammar-list") + '">' +
+          esc(t.sourceList(vs.grammarLevel)) + "</a>"
+        : "") + "</div>" +
       '<label class="flabel" for="grammar-search" style="margin-top:1rem">' + esc(t.searchGrammarLabel) + "</label>" +
       '<input id="grammar-search" type="search" value="' + esc(vs.grammarQuery) + '" data-input="grammar-query" maxlength="40" placeholder="' +
       esc(t.searchGrammarPlaceholder) + '" style="margin-top:.5rem">' +
       (() => {
-        const list = vs.grammarLevel === 5 ? GRAMMAR_LIST_N5 : GRAMMAR_LIST_N4;
-        const exList = vs.grammarLevel === 5 ? GRAMMAR_EX_N5 : GRAMMAR_EX_N4;
+        const gItems = nkGrammarList(vs.grammarLevel);
+        const list = gItems.map((x) => x[0]);
+        const exList = gItems.map((x) => x[1] ? [[x[1], x[2], x[3]]] : []);
         const gq = vs.grammarQuery.trim().toLowerCase();
         const shown = list.map((p, i) => ({ p, i })).filter(({ p }) => gq === "" || p.toLowerCase().includes(gq));
         return '<p class="small dim" style="margin-top:.5rem">' +
@@ -3423,6 +3681,29 @@ function buildExamSection(spec, level) {
     for (const entry of shuffle(vocabPoolL).slice(0, spec.count - kanjiCount)) out.push(examVocabQuestion(entry, vocabPoolL));
     return shuffle(out);
   }
+  if (spec.id === "grammar" && level <= 3) {
+    const gList = nkGrammarList(level);
+    const particles = NK_PARTICLES.filter((x) => x[0] === level);
+    const gCount = Math.ceil(spec.count / 2);
+    for (const idx of shuffle(gList.map((x, i) => i)).slice(0, gCount)) {
+      const item = gList[idx];
+      const trIdx = lang() === "en" ? 3 : 2;
+      const others = shuffle(gList.map((x, i) => i).filter((i) => i !== idx)).slice(0, 3)
+        .map((i) => gList[i][trIdx]).filter(Boolean);
+      if (others.length < 3) continue;
+      out.push({ section: "grammar", kind: "grammar", prompt: stripFurigana(item[1]), promptStyle: "jp",
+        caption: (lang() === "en" ? "Choose the translation (" : "Wybierz tłumaczenie (") + item[0] + ")",
+        options: shuffle([item[trIdx]].concat(others)), optionsJp: false, correct: item[trIdx],
+        explain: item[0] + " — " + item[trIdx], grammarKey: "nk-g" + level + "-" + idx });
+    }
+    for (const item of shuffle(particles.slice()).slice(0, spec.count - out.length)) {
+      out.push({ section: "grammar", kind: "grammar", prompt: item[1], promptStyle: "jp",
+        caption: lang() === "en" ? "Choose the correct form" : "Wybierz właściwą formę",
+        options: shuffle(item[3].slice()), optionsJp: true, correct: item[2],
+        explain: lang() === "en" ? item[5] : item[4], grammarKey: "nk-p" + level + "-" + item[1] });
+    }
+    return shuffle(out).slice(0, spec.count);
+  }
   if (spec.id === "grammar") {
     const fillCount = Math.ceil(spec.count * 0.5);
     const orderCount = Math.min(ORDER_ITEMS.length, Math.round(spec.count * 0.25));
@@ -3682,10 +3963,17 @@ function examHTML() {
         '<li style="display:flex;justify-content:space-between;gap:.75rem"><span>' + esc(sectionLabel(s.id)) +
         "</span><span>" + esc(t.questionsCount(s.count)) + (ex.mode === "exam" ? esc(t.minutesSuffix(s.minutes)) : "") +
         "</span></li>").join("") + "</ul>" +
-      (ex.level <= 3 ? '<p style="margin-top:.5rem;font-size:.75rem" class="dim">' + esc(t.grammarPoolNote) + "</p>" : "") +
       "</div>" +
-      '<button class="btn btn-block" data-act="exam-start" style="margin-top:1.5rem;min-height:3.25rem">' +
-      esc(t.startExam(ex.level, ex.mode === "exam")) + "</button>";
+      (() => {
+        const mockLocked = ex.mode === "exam" && window.NK && NK.isApproved() &&
+          NK.levelComplete && !NK.levelComplete(ex.level);
+        return '<button class="btn btn-block" data-act="exam-start" style="margin-top:1.5rem;min-height:3.25rem" ' +
+          (mockLocked ? "disabled" : "") + ">" +
+          esc(mockLocked
+            ? (uiLang() === "ja" ? "N" + ex.level + "の道を終えてから" : lang() === "en"
+              ? "Finish the N" + ex.level + " path first" : "Najpierw ukończ ścieżkę N" + ex.level)
+            : t.startExam(ex.level, ex.mode === "exam")) + "</button>";
+      })();
     const forLevel = AUTHORED.filter((x) => x.level === ex.level);
     out += '<div style="margin-top:2rem"><h3 style="font-size:1rem;font-weight:600">' +
       esc(t.authoredHeading(ex.level, forLevel.length)) + "</h3>";
@@ -3789,8 +4077,12 @@ function examHTML() {
       '<div class="card" style="margin-top:1.5rem"><h3 style="font-size:1rem;font-weight:600">' +
       esc(t.sectionResults) + '</h3><ul style="list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem" class="small">' +
       st.sectionStats.map((s) =>
-        '<li style="display:flex;justify-content:space-between;gap:.75rem"><span>' + esc(s.label) +
-        '</span><span style="font-weight:500">' + s.correct + " / " + s.total + "</span></li>").join("") + "</ul>" +
+        '<li style="display:flex;justify-content:space-between;gap:.75rem;align-items:center"><span>' + esc(s.label) +
+        '</span><span style="display:inline-flex;gap:.5rem;align-items:center"><span style="font-weight:500">' + s.correct + " / " + s.total + "</span>" +
+        (window.NK && NK.isApproved() && s.total > 0 && s.correct / s.total < 0.9
+          ? '<button class="chip" data-act="nk-goto-weak" data-v="' + s.id + ":" + ex.level + '">' +
+            esc(uiLang() === "ja" ? "復習" : lang() === "en" ? "Review node" : "Powtórz węzeł") + "</button>"
+          : "") + "</span></li>").join("") + "</ul>" +
       '<div class="small dim" style="margin-top:.75rem;border-top:1px solid var(--border);padding-top:.75rem;display:flex;flex-direction:column;gap:.25rem">' +
       '<p style="display:flex;justify-content:space-between;gap:.75rem"><span>' + esc(t.scaledVocabLabel) + "</span><span>" + st.scaledVocab + " / 60</span></p>" +
       '<p style="display:flex;justify-content:space-between;gap:.75rem"><span>' + esc(t.scaledGrammarReadingLabel) + "</span><span>" + st.scaledGrammarReading + " / 60</span></p>" +
@@ -4038,7 +4330,8 @@ function setTab(id) {
   if (window.NK) NK.ui.authOpen = false;
   if (tab === "sciezka" && window.NK) NK.ui.scrollCurrent = true;
   window.scrollTo(0, 0); render();
-  if (tab === "panel" && window.NK && NK.isTeacher()) nkLoadPanel();
+  if (tab === "panel" && window.NK && NK.isAdmin()) nkLoadPanel();
+  if (tab === "ict" && window.NK && NK.isAdmin()) nkLoadIct();
 }
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act]");
@@ -4546,18 +4839,14 @@ render();
    access/{email} w Firestore) widzi wszystko, w tym ścieżkę JLPT.
    ════════════════════════════════════════════════════════════════════ */
 
-/* ┌──────────────────────────────────────────────────────────────────┐
-   │  KONFIGURACJA FIREBASE — TU WKLEJ DANE SWOJEGO PROJEKTU          │
-   │  (Firebase Console → Project settings → Your apps → Web app).    │
-   │  Pusty config = strona działa jako gość 学校, logowanie czeka.   │
-   └──────────────────────────────────────────────────────────────────┘ */
+/* Konfiguracja Firebase projektu nauka-kanji (logowanie Google + Firestore). */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyC_IaBOk7FzOGcyTckmFScM3iU40qJ0XlQ",
+  authDomain: "nauka-kanji-853e7.firebaseapp.com",
+  projectId: "nauka-kanji-853e7",
+  storageBucket: "nauka-kanji-853e7.firebasestorage.app",
+  messagingSenderId: "600918814770",
+  appId: "1:600918814770:web:0f8acf00f35449a736cc2b",
 };
 const NK_FIREBASE_SDK = "10.14.1";
 const NK_PATH_LS_KEY = "nauka-kanji-path-v1";
@@ -4584,6 +4873,7 @@ function nkConfigFilled() {
 NK.isApproved = function () { return NK.status === "approved" && !!NK.role; };
 NK.isDenied = function () { return NK.status === "denied"; };
 NK.isTeacher = function () { return NK.isApproved() && (NK.role === "teacher" || NK.role === "admin"); };
+NK.isAdmin = function () { return NK.isApproved() && NK.role === "admin"; };
 NK.roleLabel = function () {
   return NK.role === "admin" ? "admin" :
     NK.role === "teacher" ? nkL("nauczyciel", "teacher", "先生") : nkL("uczeń", "learner", "生徒");
@@ -4591,7 +4881,7 @@ NK.roleLabel = function () {
 NK.allowedTab = function (id) {
   if (NK.isDenied()) return "start";
   if (NK.isApproved()) {
-    if (id === "panel" && !NK.isTeacher()) return "sciezka";
+    if ((id === "panel" || id === "ict") && !NK.isAdmin()) return "sciezka";
     return id;
   }
   return NK_GUEST_TABS.indexOf(id) >= 0 ? id : "start";
@@ -4622,14 +4912,14 @@ NK.authBarHTML = function () {
       esc((NK.user && (NK.user.name || NK.user.email)) || "") +
       ' <span style="opacity:.75">(' + esc(NK.roleLabel()) + ")</span></span>" +
       '<span class="spacer"></span>' +
-      '<button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + '</button>';
+      '<button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button>";
   } else if (NK.isDenied()) {
     bar += '<span class="nk-chip-user">' + esc((NK.user && NK.user.email) || "") + "</span>" +
-      '<span class="spacer"></span><button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + '</button>';
+      '<span class="spacer"></span><button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button>";
   } else {
-    bar += '<button class="btn btn-sm" data-act="nk-login-open">' + nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン") + '</button>' +
-      '<button class="btn btn-ghost btn-sm" data-act="nk-pin-open">' + nkL("Uczeń — PIN", "Student — PIN", "生徒 — PIN") + '</button>' +
-      (NK.status === "loading" ? '<span class="small dim" role="status">' + nkL("Sprawdzam logowanie…", "Checking sign-in…", "ログインを確認しています…") + '</span>' : "");
+    bar += '<button class="btn btn-sm" data-act="nk-login-open">' + nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン") + "</button>" +
+      '<button class="btn btn-ghost btn-sm" data-act="nk-pin-open">' + nkL("Uczeń — PIN", "Student — PIN", "生徒 — PIN") + "</button>" +
+      (NK.status === "loading" ? '<span class="small dim" role="status">' + nkL("Sprawdzam logowanie…", "Checking sign-in…", "ログインを確認しています…") + "</span>" : "");
   }
   bar += "</div>";
   if (!NK.isApproved() && !NK.isDenied() && NK.ui.authOpen) {
@@ -4637,28 +4927,23 @@ NK.authBarHTML = function () {
     if (NK.ui.pinInfo) {
       bar += "<p><strong>" + nkL("Uczeń — PIN", "Student — PIN", "生徒 — PIN") + "</strong></p>" +
         '<p class="small dim" style="margin-top:.375rem">' + nkL(
-          "Logowanie uczniów kodem klasy i PIN-em będzie dostępne po uruchomieniu klas. Na razie możesz uczyć się jako gość — nauka 学校 jest otwarta bez logowania, a postępy zapisują się na tym urządzeniu.",
-          "Student sign-in with a class code and PIN will be available once classes are launched. For now you can learn as a guest — 学校 school learning is open without signing in, and progress is saved on this device.",
-          "クラスコードとPINでの生徒ログインは、クラスが始まってから使えます。今はゲストとして学習できます — 学校の学習はログインなしで開いていて、進み具合はこの端末に保存されます。") + "</p>";
-    } else if (!nkConfigFilled()) {
-      bar += "<p><strong>" + nkL("Logowanie przez Google", "Sign in with Google", "Googleでログイン") + "</strong></p>" +
-        '<p class="small dim" style="margin-top:.375rem">' + nkL(
-          "Logowanie Google czeka na konfigurację Firebase. Po jej uzupełnieniu zalogujesz się kontem Google, a dostęp do pełnej nauki przyznaje właściciel strony wybranym kontom. Na razie możesz uczyć się jako gość — nauka 学校 jest otwarta bez logowania.",
-          "Google sign-in is waiting for the Firebase configuration. Once it is filled in, you will sign in with a Google account, and the site owner grants full learning access to selected accounts. For now you can learn as a guest — 学校 school learning is open without signing in.",
-          "GoogleログインはFirebaseの設定待ちです。設定が終わるとGoogleアカウントでログインでき、すべての学習へのアクセスはサイトの所有者が選んだアカウントに許可します。今はゲストとして学習できます — 学校の学習はログインなしで開いています。") + "</p>";
+          "Kod klasy i PIN — wkrótce. Gość: nauka 学校.",
+          "Class code and PIN — coming soon. Guest: 学校 learning.",
+          "クラスコードとPIN — 近日公開。ゲスト：学校の学習。") + "</p>";
     } else {
       bar += "<p><strong>" + nkL("Logowanie przez Google", "Sign in with Google", "Googleでログイン") + "</strong></p>" +
         '<p class="small dim" style="margin-top:.375rem">' + nkL(
-          "Zaloguj się kontem Google. Pełną naukę widzą tylko konta zatwierdzone przez właściciela strony.",
-          "Sign in with a Google account. Full learning is visible only to accounts approved by the site owner.",
-          "Googleアカウントでログインしてください。すべての学習が見えるのは、サイトの所有者が承認したアカウントだけです。") + "</p>" +
-        '<div class="row"><button class="btn btn-sm" data-act="nk-google">' + nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン") + '</button></div>';
+          "Pełna nauka: tylko konta zatwierdzone.",
+          "Full learning: approved accounts only.",
+          "すべての学習：承認されたアカウントのみ。") + "</p>" +
+        '<div class="row"><button class="btn btn-sm" data-act="nk-google">' + nkL("Zaloguj się przez Google", "Sign in with Google", "Googleでログイン") + "</button></div>";
     }
     if (NK.ui.authMsg) bar += '<p class="small" role="status" style="margin-top:.75rem">' + esc(NK.ui.authMsg) + "</p>";
-    bar += '<div class="row"><button class="pill" data-act="nk-auth-close">' + nkL("Zamknij", "Close", "閉じる") + '</button></div></div>';
+    bar += '<div class="row"><button class="pill" data-act="nk-auth-close">' + nkL("Zamknij", "Close", "閉じる") + "</button></div></div>";
   }
   return bar;
 };
+
 NK.deniedHTML = function () {
   return '<section class="card-lg" style="max-width:30rem;margin:2rem auto 0" aria-label="' + nkL("Brak dostępu", "No access", "アクセスできません") + '">' +
     '<p class="font-kanji" style="font-size:3.5rem;line-height:1.2">鍵</p>' +
@@ -4688,9 +4973,9 @@ NK.guestHomeHTML = function () {
   return '<section aria-label="' + nkL("Nauka szkolna", "School learning", "学校の学習") + '">' +
     '<h2 style="font-size:1.375rem;font-weight:800">' + nkL('Nauka <span class="font-kanji">学校</span>', 'School <span class="font-kanji">学校</span>', '<span class="font-kanji">学校</span>の学習') + '</h2>' +
     '<p class="dim" style="margin-top:.375rem">' + nkL(
-      "Kanji ze szkoły podstawowej i gimnazjum — fiszki, pisanie palcem i quizy szkolne. Postępy zapisują się na tym urządzeniu.",
-      "Kanji from elementary and junior high school — flashcards, finger writing and school quizzes. Progress is saved on this device.",
-      "小学校と中学校の漢字 — カード、指で書く練習、学校クイズ。進み具合はこの端末に保存されます。") + "</p>" +
+      "Fiszki • pisanie palcem • quizy",
+      "Flashcards • finger writing • quizzes",
+      "カード・指で書く・クイズ") + "</p>" +
     '<div class="chips" style="margin-top:1rem" role="group" aria-label="' + nkL("Klasa", "Grade", "学年") + '">' + grades + "</div>" +
     '<div class="nk-guest-grid">' +
     card("nk-guest-tab", "単語カード", nkL("Fiszki", "Flashcards", "カード"), nkL("Znaki wybranej klasy, znasz / nie znasz", "Kanji of the chosen grade, know / don't know", "選んだ学年の漢字、知っている / 知らない")) +
@@ -4742,6 +5027,7 @@ async function nkOnAuthUser(user) {
     if (data && data.active === true && ["admin", "teacher", "learner"].indexOf(data.role) >= 0) {
       NK.role = data.role; NK.status = "approved"; NK.ui.authOpen = false; NK.ui.authMsg = "";
       await nkSyncProgressFromCloud();
+      if (NK.role === "admin") nkLoadIct();
       if (tab === "start") tab = "sciezka";
     } else {
       NK.role = null; NK.status = "denied";
@@ -4753,7 +5039,10 @@ async function nkOnAuthUser(user) {
   render();
 }
 async function nkGoogleSignIn() {
-  if (!NK.fb) { NK.ui.authMsg = nkL("Logowanie czeka na konfigurację Firebase.", "Sign-in is waiting for the Firebase configuration.", "ログインはFirebaseの設定待ちです。"); render(); return; }
+  if (!NK.fb) {
+    NK.ui.authMsg = nkL("Wczytuję logowanie…", "Loading sign-in…", "ログインを読み込んでいます…");
+    render(); nkInitFirebase(); return;
+  }
   const provider = new window.firebase.auth.GoogleAuthProvider();
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -4825,13 +5114,29 @@ function nkMergePath(local, remote) {
   if (!remote) return local;
   const out = { nodes: Object.assign({}, remote.nodes || {}), xp: Math.max(local.xp || 0, remote.xp || 0),
     days: Array.from(new Set([].concat(local.days || [], remote.days || []))),
-    placement: local.placement || remote.placement || null };
+    placement: local.placement || remote.placement || null,
+    placements: Object.assign({}, remote.placements || {}),
+    dailyGoal: local.dailyGoal || remote.dailyGoal || 30,
+    dailyXp: Object.assign({}, remote.dailyXp || {}),
+    ictResults: [], level: local.level || remote.level || 5 };
+  for (const k in (local.placements || {})) {
+    const a = local.placements[k], b = out.placements[k];
+    if (!b || (a.passed && !b.passed) || (a.score || 0) > (b.score || 0)) out.placements[k] = a;
+  }
+  for (const d in (local.dailyXp || {})) {
+    out.dailyXp[d] = Math.max(out.dailyXp[d] || 0, local.dailyXp[d] || 0);
+  }
+  const seenIct = new Set();
+  out.ictResults = [].concat(local.ictResults || [], remote.ictResults || [])
+    .filter((r) => { if (seenIct.has(r.at)) return false; seenIct.add(r.at); return true; })
+    .sort((a, b) => b.at - a.at).slice(0, 20);
   for (const k in (local.nodes || {})) {
     const a = local.nodes[k], b = out.nodes[k];
-    if (!b || (a.stars || 0) > (b.stars || 0)) out.nodes[k] = a;
+    if (!b || (a.done && !b.done) || (a.stars || 0) > (b.stars || 0)) out.nodes[k] = a;
   }
   return out;
 }
+
 async function nkSyncProgressFromCloud() {
   if (!NK.fb || !NK.user) return;
   try {
@@ -4910,7 +5215,7 @@ const NK_FIRESTORE_RULES = [
 ].join("\n");
 
 async function nkLoadPanel() {
-  if (!NK.fb || !NK.isTeacher()) { NK.ui.panel = { access: [], requests: [] }; return; }
+  if (!NK.fb || !NK.isAdmin()) { NK.ui.panel = { access: [], requests: [] }; return; }
   NK.ui.panel = null; render();
   try {
     const [acc, req] = await Promise.all([
@@ -4933,11 +5238,7 @@ async function nkLoadPanel() {
 NK.panelHTML = function () {
   const isAdmin = NK.role === "admin";
   let out = '<section aria-label="' + nkL("Panel", "Panel", "管理") + '"><h2 style="font-size:1.375rem;font-weight:800">' +
-    nkL("Panel " + (isAdmin ? "admina" : "nauczyciela"), isAdmin ? "Admin panel" : "Teacher panel", isAdmin ? "管理者パネル" : "先生パネル") + "</h2>" +
-    '<p class="dim small" style="margin-top:.375rem">' + nkL(
-      "Zatwierdzone konta Google i prośby o dostęp. Klasy i PIN-y uczniów dojdą w etapie 3.",
-      "Approved Google accounts and access requests. Classes and student PINs will come in stage 3.",
-      "承認されたGoogleアカウントとアクセスのリクエスト。クラスと生徒PINは第3段階で追加されます。") + "</p>";
+    nkL("Panel admina", "Admin panel", "管理者パネル") + "</h2>";
   if (NK.ui.panelMsg) out += '<p class="small" role="status" style="margin-top:.75rem">' + esc(NK.ui.panelMsg) + "</p>";
   if (!NK.ui.panel) {
     out += '<p class="dim" style="margin-top:1.5rem">' + nkL("Wczytuję…", "Loading…", "読み込んでいます…") + '</p></section>';
@@ -4987,15 +5288,6 @@ NK.panelHTML = function () {
           : "") + "</tr>").join("") +
       "</tbody></table></div>";
   }
-  if (isAdmin) {
-    out += '<div class="card" style="margin-top:1.75rem"><h3 style="font-size:1rem;font-weight:700">' + nkL("Reguły Firestore", "Firestore rules", "Firestoreのルール") + '</h3>' +
-      '<p class="dim small" style="margin-top:.375rem">' + nkL(
-        "Wklej w Firebase Console → Firestore Database → Rules i opublikuj. Reguły wymuszają listę zatwierdzonych kont, własne postępy tylko dla właściciela i dane klas tylko dla nauczyciela/admina.",
-        "Paste into Firebase Console → Firestore Database → Rules and publish. The rules enforce the approved accounts list, own progress only for its owner, and class data only for teacher/admin.",
-        "Firebase Console → Firestore Database → Rules に貼って公開してください。ルールは承認されたアカウントのリスト、本人の進み具合は本人だけ、クラスのデータは先生/管理者だけを守ります。") + "</p>" +
-      '<textarea class="nk-rules" id="nk-rules" readonly style="margin-top:.75rem">' + esc(NK_FIRESTORE_RULES) + "</textarea>" +
-      '<div style="margin-top:.75rem"><button class="btn btn-indigo btn-sm" data-act="nk-rules-copy">' + nkL("Kopiuj reguły", "Copy the rules", "ルールをコピー") + '</button></div></div>';
-  }
   return out + "</section>";
 };
 async function nkPanelAction(act, v) {
@@ -5036,9 +5328,7 @@ async function nkPanelAction(act, v) {
 }
 
 
-/* ══ ETAP 2 — ŚCIEŻKA N5 ══
-   16 jednostek tematycznych × 5 kanji = wszystkie 80 kanji N5 z katalogu.
-   Jednostka: Nowe kanji → Słownictwo → Gramatyka → Pisanie → Quiz → Brama. */
+/* Jednostki N5: 16 × 5 kanji = 80 kanji N5 (zachowane id węzłów u1-…). */
 const NK_UNITS = [
   { title: "Liczby", titleEn: "Numbers", titleJa: "数字", kanji: "一二三四五", grammar: 94 },
   { title: "Liczby dalej", titleEn: "More numbers", titleJa: "数字の続き", kanji: "六七八九十", grammar: 57 },
@@ -5057,32 +5347,122 @@ const NK_UNITS = [
   { title: "Przyroda i rzeczy", titleEn: "Nature and things", titleJa: "自然と物", kanji: "山川本白名", grammar: 66 },
   { title: "Miasto i odpoczynek", titleEn: "City and rest", titleJa: "町と休み", kanji: "入休電車外", grammar: 76 },
 ];
-const NK_NODE_TYPES = [
-  { id: "kanji", label: "Nowe kanji", labelEn: "New kanji", labelJa: "新しい漢字", icon: "漢", xp: 10 },
-  { id: "vocab", label: "Słownictwo", labelEn: "Vocabulary", labelJa: "語彙", icon: "語", xp: 10 },
-  { id: "grammar", label: "Gramatyka", labelEn: "Grammar", labelJa: "文法", icon: "文", xp: 10 },
-  { id: "writing", label: "Pisanie", labelEn: "Writing", labelJa: "書く練習", icon: "書", xp: 15 },
-  { id: "quiz", label: "Quiz", labelEn: "Quiz", labelJa: "クイズ", icon: "問", xp: 20 },
-  { id: "gate", label: "Brama jednostki", labelEn: "Unit gate", labelJa: "ユニットの門", icon: "", xp: 30 },
-];
-function nkUnitTitle(u) { return APP_LANG === "ja" ? u.titleJa : APP_LANG === "en" ? u.titleEn : u.title; }
-function nkNodeLabel(t) { return APP_LANG === "ja" ? t.labelJa : APP_LANG === "en" ? t.labelEn : t.label; }
-function nkUnitLabel(unitIdx) {
-  return nkL("Jednostka " + (unitIdx + 1), "Unit " + (unitIdx + 1), "ユニット" + (unitIdx + 1));
+/* ICT: pytania i zadania B NIE są w publicznym HTML. Leżą w Firestore
+   users/{uid admina}/ict/content (reguły: tylko właściciel) i wczytują
+   się dopiero po zalogowaniu admina. Pierwszy raz: import JSON w ICT. */
+const NK_ICT_AREAS = ["用語","アプリ・ファイル","状況判断","機器・設定","学校の特性","情報モラル"];
+const NK_ICT_B_CRITERIA = ["正確さ：原因・手順が正しい","分かりやすさ：先生が次に何をすればよいか分かる","話し方：ゆっくり、丁寧に","条件分岐：「もし〜なら〜」と場合分けして説明","確認と代替案：問題確認とその場の対処の両方に触れる"];
+function nkIctQuestions() { return NK.ictData && NK.ictData.questions ? NK.ictData.questions : []; }
+function nkIctTasks() { return NK.ictData && NK.ictData.tasks ? NK.ictData.tasks : []; }
+async function nkLoadIct() {
+  if (!NK.isAdmin() || !NK.fb || !NK.user || NK.ictData) return;
+  try {
+    const doc = await NK.fb.db.collection("users").doc(NK.user.uid).collection("ict").doc("content").get();
+    if (doc.exists) {
+      const d = doc.data() || {};
+      const questions = JSON.parse(d.questionsJson || "[]");
+      const tasks = JSON.parse(d.tasksJson || "[]");
+      if (Array.isArray(questions) && questions.length === 35) {
+        NK.ictData = { questions: questions, tasks: Array.isArray(tasks) ? tasks : [] };
+      }
+    }
+  } catch (e) { /* brak dokumentu — pokaże się import */ }
+  if (tab === "ict") render();
 }
-function nkNodeId(unitIdx, typeId) { return "u" + (unitIdx + 1) + "-" + typeId; }
-function nkFlatNodes() {
+async function nkIctImport() {
+  if (!NK.isAdmin() || !NK.fb || !NK.user) return;
+  const ta = document.getElementById("nk-ict-import");
+  try {
+    const data = JSON.parse(ta ? ta.value : "");
+    if (!data || !Array.isArray(data.questions) || data.questions.length !== 35) throw new Error("format");
+    await NK.fb.db.collection("users").doc(NK.user.uid).collection("ict").doc("content").set({
+      questionsJson: JSON.stringify(data.questions),
+      tasksJson: JSON.stringify(data.tasks || []),
+      updatedAt: Date.now(),
+    });
+    NK.ictData = { questions: data.questions, tasks: data.tasks || [] };
+    NK.ui.ictMsg = nkL("Test ICT zapisany w Firestore.", "ICT test saved to Firestore.", "ICTテストを保存しました。");
+  } catch (e) {
+    NK.ui.ictMsg = nkL("Błąd importu — wklej cały JSON testu (35 pytań).", "Import error — paste the whole test JSON (35 questions).", "インポートエラー — JSON全体を貼ってください。");
+  }
+  render();
+}
+
+/* ══ ŚCIEŻKA N5→N1 + KANJI + ICT ══
+   Jednostka: Słownictwo → Gramatyka i partykuły → Kanji w zdaniach →
+   Czytanie → Słuchanie → Quiz → Brama torii. Węzeł zaliczony od 90%.
+   Brama: format JLPT, na czas, bez podpowiedzi, próg JLPT poziomu.
+   Przeskoczenie poziomu tylko egzaminem poziomującym (80%). */
+NK.ui.level = null;
+NK.ui.unitsShown = 12;
+NK.ict = null;
+NK.ictData = null;
+NK.timer = null;
+NK._units = {};
+const NK_LEVELS = [5, 4, 3, 2, 1];
+const NK_NODE_TYPES = [
+  { id: "vocab", label: "Słownictwo", labelEn: "Vocabulary", labelJa: "語彙", icon: "語", xp: 10 },
+  { id: "grammar", label: "Gramatyka i partykuły", labelEn: "Grammar & particles", labelJa: "文法と助詞", icon: "文", xp: 15 },
+  { id: "kanji", label: "Kanji w zdaniach", labelEn: "Kanji in sentences", labelJa: "文の中の漢字", icon: "漢", xp: 15 },
+  { id: "reading", label: "Czytanie", labelEn: "Reading", labelJa: "読解", icon: "読", xp: 15 },
+  { id: "listening", label: "Słuchanie", labelEn: "Listening", labelJa: "聴解", icon: "聞", xp: 15 },
+  { id: "quiz", label: "Quiz", labelEn: "Quiz", labelJa: "クイズ", icon: "問", xp: 20 },
+  { id: "gate", label: "Brama torii", labelEn: "Torii gate", labelJa: "鳥居の門", icon: "", xp: 30 },
+];
+function nkNodeLabel(t) { return APP_LANG === "ja" ? t.labelJa : APP_LANG === "en" ? t.labelEn : t.label; }
+function nkUnits(level) {
+  if (NK._units[level]) return NK._units[level];
+  let units;
+  if (level === 5) {
+    units = NK_UNITS.map((u, i) => ({ level: 5, idx: i, title: u.title, titleEn: u.titleEn, titleJa: u.titleJa, kanjiStr: u.kanji, grammar: u.grammar }));
+  } else {
+    const pool = KANJI.filter((e) => e.lvl === level);
+    units = [];
+    for (let i = 0; i < pool.length; i += 10) {
+      units.push({ level: level, idx: units.length, title: "", titleEn: "", titleJa: "",
+        kanjiStr: pool.slice(i, i + 10).map((e) => e.k).join(""), grammar: null });
+    }
+  }
+  NK._units[level] = units;
+  return units;
+}
+function nkUnitTitle(u) {
+  if (u.title) return APP_LANG === "ja" ? u.titleJa : APP_LANG === "en" ? u.titleEn : u.title;
+  return "JLPT N" + u.level;
+}
+function nkUnitLabel(unit) {
+  return nkL("Jednostka " + (unit.idx + 1), "Unit " + (unit.idx + 1), "ユニット" + (unit.idx + 1));
+}
+function nkNodeId(unit, typeId) {
+  return unit.level === 5 ? "u" + (unit.idx + 1) + "-" + typeId
+    : "n" + unit.level + "u" + (unit.idx + 1) + "-" + typeId;
+}
+function nkParseNodeId(id) {
+  let m = /^u(\d+)-(\w+)$/.exec(id);
+  if (m) return { level: 5, unitIdx: Number(m[1]) - 1, type: m[2] };
+  m = /^n(\d)u(\d+)-(\w+)$/.exec(id);
+  if (m) return { level: Number(m[1]), unitIdx: Number(m[2]) - 1, type: m[3] };
+  return null;
+}
+function nkFlatNodes(level) {
   const out = [];
-  NK_UNITS.forEach((u, ui) => NK_NODE_TYPES.forEach((t) => out.push({ unit: ui, type: t.id, id: nkNodeId(ui, t.id) })));
+  nkUnits(level).forEach((u) => NK_NODE_TYPES.forEach((t) =>
+    out.push({ unit: u, type: t.id, id: nkNodeId(u, t.id) })));
   return out;
 }
 function nkLoadPath() {
   if (NK.path) return NK.path;
-  let p = { nodes: {}, xp: 0, days: [], placement: null };
+  let p = { nodes: {}, xp: 0, days: [], placement: null, placements: {}, dailyGoal: 30, dailyXp: {}, ictResults: [], level: 5 };
   try {
     const raw = window.localStorage.getItem(NK_PATH_LS_KEY);
     if (raw) p = Object.assign(p, JSON.parse(raw));
   } catch (e) { /* stan tylko w pamięci */ }
+  if (!p.placements) p.placements = {};
+  if (p.placement && !p.placements[5]) {
+    p.placements[5] = { score: p.placement.score, total: p.placement.total, at: p.placement.at, passed: false, legacy: true };
+  }
+  if (!p.dailyXp) p.dailyXp = {};
+  if (!p.ictResults) p.ictResults = [];
   NK.path = p;
   return p;
 }
@@ -5091,19 +5471,46 @@ function nkSavePath(sync) {
   if (sync !== false) nkScheduleSync();
 }
 function nkNodeDone(id) { return !!(nkLoadPath().nodes[id] && nkLoadPath().nodes[id].done); }
-function nkNodeUnlocked(flatIdx) {
-  const flat = nkFlatNodes();
+function nkPlacementPassed(level) {
+  const pl = nkLoadPath().placements[level];
+  return !!(pl && pl.passed);
+}
+function nkLevelComplete(level) {
+  if (nkPlacementPassed(level)) return true;
+  return nkUnits(level).every((u) => nkNodeDone(nkNodeId(u, "gate")));
+}
+NK.levelComplete = nkLevelComplete;
+function nkLevelUnlocked(level) {
+  if (level === 5) return true;
+  const prev = level + 1;
+  return nkLevelComplete(prev) || nkPlacementPassed(level);
+}
+function nkNodeUnlocked(level, flatIdx) {
+  if (!nkLevelUnlocked(level)) return false;
+  const flat = nkFlatNodes(level);
   if (flatIdx <= 0) return true;
   return nkNodeDone(flat[flatIdx].id) || nkNodeDone(flat[flatIdx - 1].id);
 }
-function nkCurrentNodeId() {
-  const flat = nkFlatNodes();
+function nkCurrentNodeId(level) {
+  const flat = nkFlatNodes(level);
   for (let i = 0; i < flat.length; i++) {
-    if (!nkNodeDone(flat[i].id) && nkNodeUnlocked(i)) return flat[i].id;
+    if (!nkNodeDone(flat[i].id) && nkNodeUnlocked(level, i)) return flat[i].id;
   }
   return null;
 }
-function nkStarsFor(ratio) { return ratio >= 0.95 ? 3 : ratio >= 0.85 ? 2 : 1; }
+function nkDefaultLevel() {
+  const p = nkLoadPath();
+  if (p.level && NK_LEVELS.indexOf(p.level) >= 0 && nkLevelUnlocked(p.level)) return p.level;
+  for (const lvl of NK_LEVELS) if (!nkLevelComplete(lvl)) return lvl;
+  return 1;
+}
+function nkStarsFor(ratio) { return ratio >= 0.98 ? 3 : ratio >= 0.94 ? 2 : ratio >= 0.9 ? 1 : 0; }
+function nkAddDailyXp(n) {
+  const p = nkLoadPath();
+  const today = dayKey(new Date());
+  p.dailyXp[today] = (p.dailyXp[today] || 0) + n;
+  if (p.days.indexOf(today) < 0) p.days.push(today);
+}
 function nkCompleteNode(id, score, total, xpBase) {
   const p = nkLoadPath();
   const ratio = total > 0 ? score / total : 1;
@@ -5113,13 +5520,11 @@ function nkCompleteNode(id, score, total, xpBase) {
     done: true,
     stars: Math.max(prev ? prev.stars || 0 : 0, nkStarsFor(ratio)),
     score: Math.max(prev ? prev.score || 0 : 0, score),
-    total: total,
-    doneAt: Date.now(),
+    total: total, doneAt: Date.now(),
   };
   const gained = first ? xpBase : 2;
   p.xp = (p.xp || 0) + gained;
-  const today = dayKey(new Date());
-  if (p.days.indexOf(today) < 0) p.days.push(today);
+  nkAddDailyXp(gained);
   nkSavePath();
   return gained;
 }
@@ -5136,24 +5541,45 @@ function nkPathStreak() {
 }
 function nkDueCount() {
   return Object.values(store.kanji).filter(isDueRow).length +
-    Object.values(store.words).filter(isDueRow).length;
+    Object.values(store.words).filter(isDueRow).length +
+    store.mistakes.length;
 }
-function nkUnitEntries(unitIdx) {
-  return Array.from(NK_UNITS[unitIdx].kanji).map((k) => KANJI_BY_CHAR[k]).filter(Boolean);
+function nkUnitEntries(unit) {
+  return Array.from(unit.kanjiStr).map((k) => KANJI_BY_CHAR[k]).filter(Boolean);
 }
-function nkUnitWords(unitIdx) {
-  const chars = NK_UNITS[unitIdx].kanji;
-  const inUnit = (w) => Array.from(w).filter(isKanjiChar).every((c) => chars.indexOf(c) >= 0);
+function nkUnitWords(unit) {
+  const chars = unit.kanjiStr;
   const hasUnit = (w) => Array.from(w).some((c) => chars.indexOf(c) >= 0);
-  let pool = VOCAB.filter((v) => v.lvl === 5 && hasUnit(v.w));
+  const inUnit = (w) => Array.from(w).filter(isKanjiChar).every((c) => chars.indexOf(c) >= 0);
+  let pool = VOCAB.filter((v) => v.lvl === unit.level && hasUnit(v.w));
   pool.sort((a, b) => (inUnit(b.w) - inUnit(a.w)) || (a.w.length - b.w.length));
   const seen = new Set(); const out = [];
   for (const v of pool) {
     if (seen.has(v.w)) continue;
     seen.add(v.w); out.push(v);
-    if (out.length >= 8) break;
+    if (out.length >= 10) break;
+  }
+  if (out.length < 10) {
+    const lvlWords = VOCAB.filter((v) => v.lvl === unit.level);
+    let i = lvlWords.length ? (unit.idx * 10) % lvlWords.length : 0;
+    while (out.length < 10 && lvlWords.length) {
+      const v = lvlWords[i % lvlWords.length]; i++;
+      if (!seen.has(v.w)) { seen.add(v.w); out.push(v); }
+    }
   }
   return out;
+}
+function nkEnsureSrsKanji(k) {
+  if (!store.kanji[k]) {
+    store.kanji[k] = { status: "learning", correct: 0, wrong: 0, lastReviewedAt: Date.now(), srsStage: 0, dueAt: Date.now() + DAY_MS };
+  }
+}
+function nkMistakeCorrectKey(kind, key) {
+  const m = store.mistakes.find((x) => x.kind === kind && x.itemKey === key);
+  if (!m) return;
+  m.streak = (m.streak || 0) + 1;
+  if (m.streak >= 3) store.mistakes = store.mistakes.filter((x) => x.id !== m.id);
+  save();
 }
 function nkEnsoSVG(size) {
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
@@ -5178,235 +5604,420 @@ function nkLockSVG() {
     '<path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 }
 function nkStarsHTML(n) {
-  return '<span class="stars" aria-label="' + n + nkL(' gwiazdki', ' stars', 'つ星') + '">' +
+  return '<span class="stars" aria-label="' + n + nkL(" gwiazdki", " stars", "つ星") + '">' +
     "★".repeat(n) + '<span style="opacity:.35">' + "★".repeat(3 - n) + "</span></span>";
 }
-NK.pathCtaHTML = function () {
-  const p = nkLoadPath();
-  const current = nkCurrentNodeId();
-  const flat = nkFlatNodes();
-  const doneCount = flat.filter((n) => nkNodeDone(n.id)).length;
-  let nextLabel = nkL("Ścieżka N5 ukończona — gratulacje!", "N5 path complete — congratulations!", "N5の学習の道が終わりました — おめでとうございます！");
-  if (current) {
-    const node = flat.find((n) => n.id === current);
-    const type = NK_NODE_TYPES.find((t) => t.id === node.type);
-    nextLabel = nkL("Następny węzeł: ", "Next node: ", "次のノード：") + nkUnitLabel(node.unit) +
-      " „" + nkUnitTitle(NK_UNITS[node.unit]) + "” — " + nkNodeLabel(type);
-  }
-  return '<section class="card" style="margin-bottom:1rem" aria-label="' + nkL("Ścieżka N5", "N5 path", "N5の学習の道") + '">' +
-    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem;justify-content:space-between">' +
-    '<div class="nk-enso">' + nkEnsoSVG(52) + "<div>" +
-    '<h2 style="font-size:1.125rem;font-weight:800">' + nkL("Ścieżka N5", "N5 path", "N5の学習の道") + '</h2>' +
-    '<p class="small dim">' + esc(nextLabel) + "</p>" +
-    '<p class="small dim">' + nkL("Węzły: ", "Nodes: ", "ノード：") + doneCount + " / " + flat.length + " • XP: " + (p.xp || 0) +
-    nkL(" • seria dni: ", " • day streak: ", " • 連続日数：") + Math.max(computeStreak(), nkPathStreak()) + "</p></div></div>" +
-    '<button class="btn" data-act="nk-goto-path">' + nkL("Idź ścieżką", "Follow the path", "道を進む") + '</button></div></section>';
-};
+NK.pathCtaHTML = function () { return ""; };
+
 NK.pathHTML = function () {
   if (NK.session) return nkSessionHTML();
   const p = nkLoadPath();
-  const flat = nkFlatNodes();
-  const currentId = nkCurrentNodeId();
+  if (NK.ui.level === null) NK.ui.level = nkDefaultLevel();
+  const level = NK.ui.level;
+  const units = nkUnits(level);
+  const flat = nkFlatNodes(level);
+  const doneCount = flat.filter((n) => nkNodeDone(n.id)).length;
+  const currentId = nkCurrentNodeId(level);
   const due = nkDueCount();
+  const todayXp = p.dailyXp[dayKey(new Date())] || 0;
+  const goal = p.dailyGoal || 30;
+  const unlocked = nkLevelUnlocked(level);
+  const complete = nkLevelComplete(level);
+  const placement = p.placements[level];
   const offsets = [0, 58, 88, 58, 0, -58, -88, -58];
-  let out = '<section class="nk-path" aria-label="' + nkL("Ścieżka nauki N5", "N5 learning path", "N5の学習の道") + '">' +
-    '<div class="nk-path-head"><div class="nk-enso">' + nkEnsoSVG(64) + "<div>" +
-    '<h2 style="font-size:1.5rem;font-weight:800">' + nkL("Ścieżka N5", "N5 path", "N5の学習の道") + '</h2>' +
-    '<p class="small dim">' + nkL("16 jednostek • 80 kanji • " + flat.length + " węzłów",
-      "16 units • 80 kanji • " + flat.length + " nodes",
-      "16ユニット • 80字 • " + flat.length + "ノード") + "</p></div></div>" +
+  let out = '<section class="nk-path" aria-label="' + nkL("Ścieżka JLPT", "JLPT path", "JLPTの学習の道") + '">' +
+    '<div class="nk-path-head"><div class="nk-enso">' + nkEnsoSVG(56) + "<div>" +
+    '<h2 style="font-size:1.5rem;font-weight:800">' + nkL("Ścieżka", "Path", "学習の道") + " N5→N1</h2>" +
+    '<p class="small dim">JLPT N' + level + " • " + units.length + " " + nkL("jednostek", "units", "ユニット") +
+    " • " + doneCount + "/" + flat.length + " " + nkL("węzłów", "nodes", "ノード") + "</p></div></div>" +
     '<div class="nk-stats"><span class="nk-stat">XP ' + (p.xp || 0) + "</span>" +
-    '<span class="nk-stat">' + nkL("Seria dni: ", "Day streak: ", "連続日数：") + Math.max(computeStreak(), nkPathStreak()) + "</span></div></div>";
-  /* węzły specjalne: test poziomujący + powtórki SRS */
-  const placement = p.placement;
+    '<span class="nk-stat">' + nkL("Seria: ", "Streak: ", "連続：") + Math.max(computeStreak(), nkPathStreak()) + "</span>" +
+    '<span class="nk-stat">' + nkL("Cel dziś: ", "Today: ", "今日：") + todayXp + "/" + goal + " XP</span></div></div>" +
+    '<div class="progress" style="margin-top:.75rem" role="progressbar" aria-valuenow="' + Math.min(todayXp, goal) +
+    '" aria-valuemin="0" aria-valuemax="' + goal + '"><div style="width:' + Math.min(100, Math.round(todayXp / goal * 100)) + '%"></div></div>' +
+    '<div class="chips" style="margin-top:.75rem" role="group" aria-label="' + nkL("Dzienny cel XP", "Daily XP goal", "1日のXP目標") + '">' +
+    [10, 30, 50].map((g) => '<button class="chip" data-act="nk-goal" data-v="' + g + '" aria-pressed="' + (goal === g) + '">' + g + " XP</button>").join("") + "</div>" +
+    '<div class="chips" style="margin-top:1rem" role="group" aria-label="' + nkL("Poziom JLPT", "JLPT level", "JLPTレベル") + '">' +
+    NK_LEVELS.map((lvl) => {
+      const done = nkLevelComplete(lvl), open = nkLevelUnlocked(lvl);
+      return '<button class="chip" data-act="nk-level" data-v="' + lvl + '" aria-pressed="' + (level === lvl) + '">JLPT N' + lvl +
+        (done ? " ✓" : open ? "" : " 🔒") + "</button>";
+    }).join("") + "</div>";
+  /* węzły specjalne poziomu */
   out += '<div class="nk-top-nodes">' +
-    '<div class="nk-top-node"><button class="nk-node' + (placement ? " done" : " current") +
-    '" data-act="nk-node" data-v="placement" aria-label="' + nkL("Test poziomujący N5", "N5 placement test", "N5レベルチェック") + '">' +
-    '<span class="ic font-kanji">試</span><span class="lb">' + nkL("Test poziomujący", "Placement test", "判定テスト") + '</span>' +
-    (placement ? nkStarsHTML(nkStarsFor(placement.total ? placement.score / placement.total : 0)) : "") +
-    "</button>" +
-    '<span class="small dim">' + (placement
-      ? nkL("Wynik: ", "Score: ", "得点：") + placement.score + " / " + placement.total + nkL(" — możesz powtórzyć", " — you can repeat it", " — もう一度できます")
-      : nkL("Dobry wynik odblokowuje pierwsze jednostki", "A good score unlocks the first units", "良い得点で最初のユニットが開きます")) + "</span></div>" +
+    '<div class="nk-top-node"><button class="nk-node' + (placement && placement.passed ? " done" : " current") +
+    '" data-act="nk-node" data-v="placement-' + level + '" aria-label="' + nkL("Egzamin poziomujący N" + level, "Placement exam N" + level, "N" + level + "判定試験") + '">' +
+    '<span class="ic font-kanji">試</span><span class="lb">' + nkL("Poziomujący N" + level, "Placement N" + level, "判定 N" + level) + "</span>" +
+    "</button><span class=\"small dim\">" +
+    (placement ? nkL("Wynik: ", "Score: ", "得点：") + placement.score + "/" + placement.total + (placement.passed ? " ✓" : "")
+      : nkL("80% = pomijasz N" + level, "80% = skip N" + level, "80%でN" + level + "を飛ばす")) + "</span></div>" +
     '<div class="nk-top-node"><button class="nk-node' + (due > 0 ? " current" : " locked") +
     '" data-act="nk-node" data-v="srs" ' + (due > 0 ? "" : "disabled") +
-    ' aria-label="' + nkL("Powtórki SRS", "SRS reviews", "SRS復習") + '"><span class="ic font-kanji">復</span><span class="lb">' + nkL("Powtórki SRS", "SRS reviews", "SRS復習") + '</span></button>' +
-    '<span class="small dim">' + (due > 0 ? nkL("Do powtórki dziś: ", "To review today: ", "今日の復習：") + due : nkL("Brak powtórek na dziś", "No reviews for today", "今日の復習はありません")) + "</span></div>" +
+    ' aria-label="' + nkL("Powtórki SRS", "SRS reviews", "SRS復習") + '"><span class="ic font-kanji">復</span><span class="lb">' +
+    nkL("Powtórki SRS", "SRS reviews", "SRS復習") + '</span></button><span class="small dim">' +
+    (due > 0 ? nkL("Do powtórki: ", "To review: ", "復習：") + due : nkL("Brak powtórek", "No reviews", "復習なし")) + "</span></div>" +
+    '<div class="nk-top-node"><button class="nk-node gate' + (complete ? " current" : " locked") +
+    '" data-act="nk-mock" data-v="' + level + '" ' + (complete ? "" : "disabled") +
+    ' aria-label="' + nkL("Egzamin próbny N" + level, "Mock exam N" + level, "N" + level + "模擬試験") + '">' +
+    nkToriiSVG(40) + '<span class="lb">' + nkL("Egzamin próbny N" + level, "Mock exam N" + level, "模擬試験 N" + level) + '</span>' +
+    (complete ? "" : '<span class="lock">' + nkLockSVG() + "</span>") +
+    '</button><span class="small dim">' +
+    (complete ? nkL("Na czas, format JLPT", "Timed, JLPT format", "時間制限・JLPT形式")
+      : nkL("Po ukończeniu ścieżki N" + level, "After finishing N" + level + " path", "N" + level + "の道の後")) + "</span></div>" +
     "</div>";
-  NK_UNITS.forEach((unit, ui) => {
-    const unitDone = NK_NODE_TYPES.filter((t) => nkNodeDone(nkNodeId(ui, t.id))).length;
-    out += '<div class="nk-unit"><div class="nk-unit-head"><h3>' + nkUnitLabel(ui) + " • " +
-      esc(nkUnitTitle(unit)) + ' <span class="small dim">(' + unitDone + "/6)</span></h3>" +
-      '<p class="chars font-kanji">' + esc(unit.kanji) + '</p></div><div class="nk-road">';
+  if (!unlocked) {
+    out += '<p class="center" style="margin-top:1.5rem;font-weight:700">🔒 JLPT N' + level + " — " +
+      nkL("ukończ N" + (level + 1) + " albo zdaj egzamin poziomujący N" + level + " (80%)",
+        "finish N" + (level + 1) + " or pass the N" + level + " placement exam (80%)",
+        "N" + (level + 1) + "を終えるか、N" + level + "判定試験（80%）に合格") + "</p>";
+  }
+  const shownUnits = Math.min(units.length, NK.ui.unitsShown);
+  units.slice(0, shownUnits).forEach((unit) => {
+    const unitDone = NK_NODE_TYPES.filter((t) => nkNodeDone(nkNodeId(unit, t.id))).length;
+    out += '<div class="nk-unit"><div class="nk-unit-head"><h3>' + nkUnitLabel(unit) + " • " +
+      esc(nkUnitTitle(unit)) + ' <span class="small dim">(' + unitDone + "/" + NK_NODE_TYPES.length + ")</span></h3>" +
+      '<p class="chars font-kanji">' + esc(unit.kanjiStr) + '</p></div><div class="nk-road">';
     NK_NODE_TYPES.forEach((type, ti) => {
-      const id = nkNodeId(ui, type.id);
-      const flatIdx = ui * NK_NODE_TYPES.length + ti;
+      const id = nkNodeId(unit, type.id);
+      const flatIdx = unit.idx * NK_NODE_TYPES.length + ti;
       const done = nkNodeDone(id);
-      const unlocked = nkNodeUnlocked(flatIdx);
+      const open = nkNodeUnlocked(level, flatIdx);
       const isCurrent = id === currentId;
       const cls = "nk-node" + (type.id === "gate" ? " gate" : "") +
-        (done ? " done" : isCurrent ? " current" : unlocked ? "" : " locked");
+        (done ? " done" : isCurrent ? " current" : open ? "" : " locked");
       const icon = type.id === "gate" ? nkToriiSVG(44)
         : '<span class="ic font-kanji">' + type.icon + "</span>";
+      const stars = done ? (p.nodes[id].stars || 0) : 0;
       out += '<div class="nk-node-row"><button class="' + cls + '" style="transform:translateX(' +
         offsets[flatIdx % offsets.length] + 'px)" data-act="nk-node" data-v="' + id + '" ' +
-        (unlocked ? "" : "disabled") + ' aria-label="' + esc(nkUnitLabel(ui) + " " + nkUnitTitle(unit) +
-          " — " + nkNodeLabel(type) + (done ? nkL(", zaliczone", ", completed", "、完了") : unlocked ? "" : nkL(", zablokowane", ", locked", "、ロック中"))) + '">' +
+        (open ? "" : "disabled") + ' aria-label="' + esc(nkUnitLabel(unit) + " — " + nkNodeLabel(type) +
+          (done ? nkL(", zaliczone", ", completed", "、完了") : open ? "" : nkL(", zablokowane", ", locked", "、ロック中"))) + '">' +
         icon + '<span class="lb">' + esc(nkNodeLabel(type)) + "</span>" +
-        (unlocked ? "" : '<span class="lock">' + nkLockSVG() + "</span>") +
-        (done ? nkStarsHTML(p.nodes[id].stars || 1) : "") +
+        (open ? "" : '<span class="lock">' + nkLockSVG() + "</span>") +
+        (done ? nkStarsHTML(stars) : "") +
         "</button></div>";
     });
     out += "</div></div>";
   });
-  out += '<p class="center dim small" style="margin-top:2rem">' + nkL("Koniec ścieżki N5 ", "End of the N5 path ", "N5の学習の道の終わり ") +
-    '<span class="font-kanji">— お疲れ様!</span> ' + nkL("Poziomy N4–N1 dojdą w kolejnych etapach.", "Levels N4–N1 will come in later stages.", "N4–N1レベルは次の段階で追加されます。") + '</p></section>';
+  if (shownUnits < units.length) {
+    out += '<div class="center" style="margin-top:1.5rem"><button class="btn btn-ghost" data-act="nk-units-more">' +
+      nkL("Pokaż więcej jednostek", "Show more units", "もっと見る") + " (" + shownUnits + "/" + units.length + ")</button></div>";
+  }
+  out += "</section>";
   return out;
 };
 
-
-/* ── sesje węzłów ścieżki ── */
-function nkGrammarQuestion(unitIdx) {
-  const gi = NK_UNITS[unitIdx].grammar;
-  const ex = (GRAMMAR_EX_N5[gi] || [])[0];
-  if (!ex) return null;
-  const trIdx = lang() === "en" ? 2 : 1; /* tłumaczenie: PL albo EN (ja → EN) */
-  const others = shuffle(GRAMMAR_EX_N5.map((x, i) => i).filter((i) => i !== gi)).slice(0, 3)
-    .map((i) => (GRAMMAR_EX_N5[i] || [])[0]).filter(Boolean).map((x) => x[trIdx]);
-  return {
+/* ── budowanie pytań ── */
+function nkLevelKanji(level) { return KANJI.filter((e) => e.lvl === level); }
+function nkLevelWords(level) { return VOCAB.filter((v) => v.lvl === level); }
+function nkQKanji(entry, dir, pool) {
+  const q = questionForKanji(entry, dir, pool.length >= 4 ? pool : KANJI);
+  const t = T();
+  return { area: "vocab",
+    promptHTML: dir === "meaning" || dir === "reading"
+      ? '<span class="font-kanji" style="display:block;font-size:6rem;line-height:1.15">' + esc(q.prompt) + "</span>"
+      : dir === "rev-meaning"
+        ? '<span style="display:block;font-size:2rem;font-weight:600;line-height:1.3">' + esc(q.prompt) + "</span>"
+        : '<span class="font-kanji" style="display:block;font-size:2.5rem;line-height:1.3">' + esc(q.prompt) + "</span>",
+    caption: dir === "meaning" ? t.capMeaning : dir === "reading" ? t.capReading :
+      dir === "rev-meaning" ? t.capRevMeaning : t.capRevReading,
+    options: q.options, correct: q.correct, optionsJp: dir === "rev-meaning" || dir === "rev-reading",
+    kanjiKey: entry.k, dir: dir, promptText: q.prompt,
+    explain: entry.k + " — " + km(entry) + " (" + readingLabel(entry) + ")" };
+}
+function nkQWord(entry, pool) {
+  const q = questionForWord(entry, "meaning", pool.length >= 4 ? pool : VOCAB);
+  return { area: "vocab",
+    promptHTML: '<span class="font-kanji" style="display:block;font-size:3.25rem;line-height:1.5">' +
+      (store.furigana ? rubyWordHTML(entry.w, entry.k) : esc(entry.w)) + "</span>",
+    caption: T().capWordMeaning, options: q.options, correct: q.correct,
+    wordKey: vocabKey(entry), dir: "meaning", promptText: entry.w,
+    explain: entry.w + "（" + entry.k + "）— " + wm(entry) };
+}
+function nkGrammarPoints(unit) {
+  const list = nkGrammarList(unit.level);
+  if (!list.length) return [];
+  const base = unit.level === 5 && unit.grammar !== null ? unit.grammar : unit.idx * 3;
+  return [0, 1, 2].map((i) => {
+    const idx = (base + i) % list.length;
+    return { idx: idx, point: list[idx] };
+  });
+}
+function nkQGrammar(level, idx) {
+  const list = nkGrammarList(level);
+  const item = list[idx % list.length];
+  if (!item || !item[1]) return null;
+  const trIdx = lang() === "en" ? 3 : 2;
+  const others = shuffle(list.map((x, i) => i).filter((i) => i !== idx % list.length)).slice(0, 3)
+    .map((i) => list[i][trIdx]).filter(Boolean);
+  if (others.length < 3) return null;
+  return { area: "grammar",
     promptHTML: '<span class="font-kanji" style="display:block;font-size:1.75rem;line-height:1.9">' +
-      jpTextHTML(ex[0], store.furigana) + "</span>",
-    caption: nkL("Wybierz tłumaczenie zdania (gramatyka: ", "Choose the translation of the sentence (grammar: ", "文の訳を選んでください（文法：") + GRAMMAR_LIST_N5[gi] + ")",
-    options: shuffle([ex[trIdx]].concat(others)), correct: ex[trIdx],
-  };
+      jpTextHTML(item[1], store.furigana) + "</span>",
+    caption: nkL("Wybierz tłumaczenie (", "Choose the translation (", "訳を選んでください（") + item[0] + ")",
+    options: shuffle([item[trIdx]].concat(others)), correct: item[trIdx],
+    grammarKey: "nk-g" + level + "-" + (idx % list.length),
+    explain: item[0] + " — " + item[trIdx] };
 }
-function nkBuildQuestions(unitIdx, kind) {
-  const entries = nkUnitEntries(unitIdx);
-  const words = nkUnitWords(unitIdx);
-  const n5Kanji = KANJI.filter((e) => e.lvl === 5);
-  const n5Words = VOCAB.filter((v) => v.lvl === 5);
-  const dirs = ["meaning", "reading", "rev-meaning", "rev-reading"];
-  const kanjiQ = (entry, dir) => {
-    const q = questionForKanji(entry, dir, n5Kanji);
-    const t = T();
-    return {
-      promptHTML: dir === "meaning" || dir === "reading"
-        ? '<span class="font-kanji" style="display:block;font-size:6rem;line-height:1.15">' + esc(q.prompt) + "</span>"
-        : dir === "rev-meaning"
-          ? '<span style="display:block;font-size:2rem;font-weight:600;line-height:1.3">' + esc(q.prompt) + "</span>"
-          : '<span class="font-kanji" style="display:block;font-size:2.5rem;line-height:1.3">' + esc(q.prompt) + "</span>",
-      caption: dir === "meaning" ? t.capMeaning : dir === "reading" ? t.capReading :
-        dir === "rev-meaning" ? t.capRevMeaning : t.capRevReading,
-      options: q.options, correct: q.correct, optionsJp: dir === "rev-meaning" || dir === "rev-reading",
-      kanjiKey: entry.k, dir: dir, promptText: q.prompt,
-    };
-  };
-  const wordQ = (entry) => {
-    const q = questionForWord(entry, "meaning", n5Words);
-    return {
-      promptHTML: '<span class="font-kanji" style="display:block;font-size:3.25rem;line-height:1.5">' +
-        (store.furigana ? rubyWordHTML(entry.w, entry.k) : esc(entry.w)) + "</span>",
-      caption: T().capWordMeaning, options: q.options, correct: q.correct,
-      wordKey: vocabKey(entry), dir: "meaning", promptText: entry.w,
-    };
-  };
-  let qs = [];
-  if (kind === "quiz") {
-    qs = shuffle(entries).slice(0, 4).map((e, i) => kanjiQ(e, dirs[i % dirs.length]))
-      .concat(shuffle(words).slice(0, 3).map(wordQ))
-      .concat(shuffle(entries).slice(0, 2).map((e) => kanjiQ(e, "rev-meaning")));
-    const g = nkGrammarQuestion(unitIdx); if (g) qs.push(g);
-  } else if (kind === "gate") {
-    qs = entries.map((e, i) => kanjiQ(e, dirs[i % dirs.length]))
-      .concat(shuffle(words).slice(0, 4).map(wordQ))
-      .concat(shuffle(entries).slice(0, 2).map((e) => kanjiQ(e, "rev-reading")));
-    const g = nkGrammarQuestion(unitIdx); if (g) qs.push(g);
-  } else if (kind === "placement") {
-    const pool = [];
-    for (let ui = 0; ui < 8; ui++) pool.push.apply(pool, nkUnitEntries(ui));
-    const wordPool = [];
-    for (let ui = 0; ui < 8; ui++) wordPool.push.apply(wordPool, nkUnitWords(ui));
-    qs = shuffle(pool).slice(0, 10).map((e, i) => kanjiQ(e, dirs[i % dirs.length]))
-      .concat(shuffle(wordPool).slice(0, 5).map(wordQ));
+function nkQParticle(level, seed) {
+  const bank = NK_PARTICLES.filter((x) => x[0] === level);
+  if (!bank.length) return null;
+  const item = bank[((seed % bank.length) + bank.length) % bank.length];
+  return { area: "grammar",
+    promptHTML: '<span class="font-kanji" style="display:block;font-size:2rem;line-height:1.9">' + esc(item[1]) + "</span>",
+    caption: nkL("Wybierz właściwą formę", "Choose the correct form", "正しい形を選んでください"),
+    options: shuffle(item[3].slice()), correct: item[2], optionsJp: true,
+    grammarKey: "nk-p" + level + "-" + item[1],
+    explain: lang() === "en" ? item[5] : item[4] };
+}
+function nkQReading(entry, pool, blank) {
+  const t = T();
+  const sentOf = (e) => (lang() === "en" ? (e.sentEn || e.sentPl) : e.sentPl);
+  if (!entry.sent) return null;
+  if (blank) {
+    const segs = parseFurigana(entry.sent);
+    const word = entry.words.find((w) => segs.some((s) => s.text === w.w || s.text.includes(w.w)));
+    if (word) {
+      const blanked = segs.map((s) =>
+        s.text === word.w || s.text.includes(word.w) ? s.text.replace(word.w, "＿＿") : s.text).join("");
+      const distractors = shuffle(pool.filter((e) => e.k !== entry.k)
+        .flatMap((e) => e.words.slice(0, 1).map((w) => w.w)))
+        .filter((v, i, arr) => v !== word.w && arr.indexOf(v) === i).slice(0, 3);
+      if (blanked.includes("＿＿") && distractors.length === 3) {
+        return { area: "reading",
+          promptHTML: '<span class="font-kanji" style="display:block;font-size:1.75rem;line-height:1.9">' + esc(blanked) + "</span>",
+          caption: t.capReadingBlank(sentOf(entry)), options: shuffle([word.w].concat(distractors)),
+          correct: word.w, optionsJp: true, kanjiKey: entry.k, dir: "meaning", promptText: blanked,
+          explain: stripFurigana(entry.sent) + " — " + sentOf(entry) };
+      }
+    }
   }
-  return shuffle(qs);
+  const distractors = shuffle(pool.filter((e) => e.k !== entry.k)).map((e) => sentOf(e))
+    .filter((v, i, arr) => v !== sentOf(entry) && arr.indexOf(v) === i).slice(0, 3);
+  if (distractors.length < 3) return null;
+  return { area: "reading",
+    promptHTML: '<span class="font-kanji" style="display:block;font-size:1.75rem;line-height:1.9">' +
+      jpTextHTML(entry.sent, store.furigana) + "</span>",
+    caption: t.capReadingMeaning, options: shuffle([sentOf(entry)].concat(distractors)),
+    correct: sentOf(entry), kanjiKey: entry.k, dir: "meaning", promptText: stripFurigana(entry.sent),
+    explain: stripFurigana(entry.sent) + " — " + sentOf(entry) };
 }
+function nkQListening(entry, pool, isWord) {
+  const t = T();
+  if (isWord) {
+    const glossOf = (v) => (lang() === "en" ? (v.en || v.pl) : v.pl);
+    const distractors = shuffle(pool.filter((v) => vocabKey(v) !== vocabKey(entry))).map((v) => glossOf(v))
+      .filter((v, i, arr) => v !== glossOf(entry) && arr.indexOf(v) === i).slice(0, 3);
+    if (distractors.length < 3) return null;
+    return { area: "listening", promptHTML: "", caption: t.capListeningWord,
+      options: shuffle([glossOf(entry)].concat(distractors)), correct: glossOf(entry),
+      audioText: entry.w, wordKey: vocabKey(entry), dir: "meaning", promptText: entry.w,
+      explain: entry.w + "（" + entry.k + "）— " + glossOf(entry) };
+  }
+  const sentOf = (e) => (lang() === "en" ? (e.sentEn || e.sentPl) : e.sentPl);
+  if (!entry.sent) return null;
+  const distractors = shuffle(pool.filter((e) => e.k !== entry.k)).map((e) => sentOf(e))
+    .filter((v, i, arr) => v !== sentOf(entry) && arr.indexOf(v) === i).slice(0, 3);
+  if (distractors.length < 3) return null;
+  const jp = stripFurigana(entry.sent);
+  return { area: "listening", promptHTML: "", caption: t.capListeningSentence,
+    options: shuffle([sentOf(entry)].concat(distractors)), correct: sentOf(entry),
+    audioText: jp, kanjiKey: entry.k, dir: "meaning", promptText: jp,
+    explain: jp + " — " + sentOf(entry) };
+}
+function nkMixedQuestions(level, unit, counts) {
+  /* counts: {vocab, grammar, reading, listening} */
+  const entries = unit ? nkUnitEntries(unit) : shuffle(nkLevelKanji(level)).slice(0, 12);
+  const words = unit ? nkUnitWords(unit) : shuffle(nkLevelWords(level)).slice(0, 12);
+  const kPool = nkLevelKanji(level), wPool = nkLevelWords(level);
+  const dirs = ["meaning", "reading", "rev-meaning", "rev-reading"];
+  const qs = [];
+  const push = (q) => { if (q) qs.push(q); };
+  for (let i = 0; i < (counts.vocab || 0); i++) {
+    if (i % 2 === 0) push(nkQKanji(entries[i % entries.length], dirs[i % dirs.length], kPool));
+    else push(nkQWord(words[i % words.length], wPool));
+  }
+  const gBase = unit ? (unit.level === 5 && unit.grammar !== null ? unit.grammar : unit.idx * 3)
+    : Math.floor(Math.random() * 20);
+  for (let i = 0; i < (counts.grammar || 0); i++) {
+    if (i % 2 === 0) push(nkQGrammar(level, gBase + i));
+    else push(nkQParticle(level, (unit ? unit.idx * 3 : 0) + i));
+  }
+  for (let i = 0; i < (counts.reading || 0); i++) {
+    push(nkQReading(entries[(i * 2) % entries.length], kPool, i % 2 === 1));
+  }
+  for (let i = 0; i < (counts.listening || 0); i++) {
+    if (i % 2 === 0) push(nkQListening(entries[i % entries.length], kPool, false));
+    else push(nkQListening(words[i % words.length], wPool, true));
+  }
+  return qs;
+}
+function nkBuildNodeQuestions(unit, kind) {
+  const entries = nkUnitEntries(unit);
+  const words = nkUnitWords(unit);
+  const kPool = nkLevelKanji(unit.level), wPool = nkLevelWords(unit.level);
+  const dirs = ["meaning", "reading", "rev-meaning", "rev-reading"];
+  let qs = [];
+  if (kind === "grammar") {
+    const points = nkGrammarPoints(unit);
+    points.forEach((pt) => { const q = nkQGrammar(unit.level, pt.idx); if (q) qs.push(q); });
+    for (let i = 0; i < 4; i++) { const q = nkQGrammar(unit.level, points[0].idx + 3 + i); if (q) qs.push(q); }
+    for (let i = 0; i < 3; i++) { const q = nkQParticle(unit.level, unit.idx * 3 + i); if (q) qs.push(q); }
+  } else if (kind === "kanji") {
+    entries.forEach((e, i) => qs.push(nkQKanji(e, dirs[i % dirs.length], kPool)));
+    entries.slice(0, Math.max(0, 10 - entries.length)).forEach((e, i) =>
+      qs.push(nkQKanji(e, dirs[(i + 1) % dirs.length], kPool)));
+    while (qs.length < 10) qs.push(nkQKanji(entries[qs.length % entries.length], "rev-reading", kPool));
+    qs = qs.slice(0, 10);
+  } else if (kind === "reading") {
+    qs = nkMixedQuestions(unit.level, unit, { reading: 10 });
+  } else if (kind === "listening") {
+    qs = nkMixedQuestions(unit.level, unit, { listening: 10 });
+  } else if (kind === "quiz") {
+    qs = nkMixedQuestions(unit.level, unit, { vocab: 4, grammar: 2, reading: 2, listening: 2 });
+  } else if (kind === "gate") {
+    qs = nkMixedQuestions(unit.level, unit, { vocab: 5, grammar: 4, reading: 3, listening: 3 });
+  }
+  return shuffle(qs.filter(Boolean));
+}
+
+/* ── sesje ── */
 function nkStartSession(nodeId) {
-  if (nodeId === "placement") {
-    NK.session = { kind: "placement", title: nkL("Test poziomujący N5", "N5 placement test", "N5レベルチェック"), questions: nkBuildQuestions(0, "placement"),
-      idx: 0, picked: null, score: 0, phase: "run" };
+  nkStopTimers();
+  if (nodeId.indexOf("placement-") === 0) {
+    const level = Number(nodeId.slice("placement-".length));
+    NK.session = { kind: "placement", level: level, examMode: true, minutes: 30,
+      title: nkL("Egzamin poziomujący N" + level, "Placement exam N" + level, "N" + level + "判定試験"),
+      questions: shuffle(nkMixedQuestions(level, null, { vocab: 10, grammar: 8, reading: 6, listening: 6 })),
+      idx: 0, picked: null, answers: [], score: 0, phase: "run", deadline: Date.now() + 30 * 60000 };
   } else if (nodeId === "srs") {
     const dueKanji = KANJI.filter((e) => isDueRow(store.kanji[e.k])).slice(0, 10)
       .map((e) => ({ type: "kanji", entry: e }));
     const dueWords = VOCAB.filter((v) => isDueRow(store.words[vocabKey(v)])).slice(0, 10)
       .map((v) => ({ type: "word", entry: v }));
     const items = shuffle(dueKanji.concat(dueWords)).slice(0, 10);
-    if (items.length === 0) return;
-    NK.session = { kind: "srs", title: nkL("Powtórki SRS", "SRS reviews", "SRS復習"), items: items, idx: 0, revealed: false, score: 0, phase: "run" };
-  } else {
-    const m = /^u(\d+)-(\w+)$/.exec(nodeId);
-    if (!m) return;
-    const unitIdx = Number(m[1]) - 1, typeId = m[2];
-    const flatIdx = nkFlatNodes().findIndex((n) => n.id === nodeId);
-    if (!nkNodeUnlocked(flatIdx)) return;
-    const type = NK_NODE_TYPES.find((t) => t.id === typeId);
-    const base = { kind: typeId, nodeId: nodeId, unit: unitIdx,
-      title: nkUnitLabel(unitIdx) + " „" + nkUnitTitle(NK_UNITS[unitIdx]) + "” — " + nkNodeLabel(type),
-      xp: type.xp, idx: 0, score: 0, phase: "run", picked: null, revealed: false };
-    if (typeId === "kanji") base.items = nkUnitEntries(unitIdx);
-    else if (typeId === "vocab") base.items = nkUnitWords(unitIdx);
-    else if (typeId === "grammar") {
-      base.grammarIdx = NK_UNITS[unitIdx].grammar;
-      base.questions = [nkGrammarQuestion(unitIdx)].filter(Boolean);
-      base.phase = "learn";
-    } else if (typeId === "writing") {
-      base.items = nkUnitEntries(unitIdx);
-      base.strokes = []; base.compared = false; base.animPos = 0; base.animFrame = null; base.drawing = false;
-    } else if (typeId === "quiz" || typeId === "gate") {
-      base.questions = nkBuildQuestions(unitIdx, typeId);
+    if (items.length === 0) {
+      if (store.mistakes.length > 0) { tab = "quiz"; S.quiz.screen = "mistakes"; render(); }
+      return;
     }
+    NK.session = { kind: "srs", title: nkL("Powtórki SRS", "SRS reviews", "SRS復習"),
+      items: items, idx: 0, revealed: false, score: 0, phase: "run" };
+  } else {
+    const parsed = nkParseNodeId(nodeId);
+    if (!parsed) return;
+    const unit = nkUnits(parsed.level)[parsed.unitIdx];
+    if (!unit) return;
+    const flatIdx = parsed.unitIdx * NK_NODE_TYPES.length +
+      NK_NODE_TYPES.findIndex((t) => t.id === parsed.type);
+    if (!nkNodeUnlocked(parsed.level, flatIdx) && !nkNodeDone(nodeId)) return;
+    const type = NK_NODE_TYPES.find((t) => t.id === parsed.type);
+    const base = { kind: parsed.type, nodeId: nodeId, unit: unit, level: parsed.level,
+      title: "N" + parsed.level + " • " + nkUnitLabel(unit) + " — " + nkNodeLabel(type),
+      xp: type.xp, idx: 0, score: 0, phase: "run", picked: null, revealed: false, answers: [] };
+    if (parsed.type === "vocab") base.items = nkUnitWords(unit);
+    else if (parsed.type === "grammar") { base.phase = "learn"; base.questions = nkBuildNodeQuestions(unit, "grammar"); }
+    else if (parsed.type === "kanji") { base.phase = "learn"; base.items = nkUnitEntries(unit); base.questions = nkBuildNodeQuestions(unit, "kanji"); }
+    else if (parsed.type === "gate") {
+      base.examMode = true; base.minutes = 15; base.deadline = Date.now() + 15 * 60000;
+      base.questions = nkBuildNodeQuestions(unit, "gate");
+    } else base.questions = nkBuildNodeQuestions(unit, parsed.type);
     NK.session = base;
   }
   NK.ui.scrollCurrent = false;
   window.scrollTo(0, 0);
   render();
 }
-function nkFinishSession(passed, score, total) {
+function nkAreaStats(s) {
+  const stats = {};
+  s.questions.forEach((q, i) => {
+    if (!stats[q.area]) stats[q.area] = { correct: 0, total: 0 };
+    stats[q.area].total++;
+    if (s.answers[i] === q.correct) stats[q.area].correct++;
+  });
+  return stats;
+}
+function nkFinishSession() {
   const s = NK.session;
-  s.phase = "result"; s.passed = passed; s.finalScore = score; s.finalTotal = total; s.xpGained = 0;
-  if (s.kind === "placement") {
+  nkStopTimers();
+  s.phase = "result"; s.xpGained = 0; s.unitReset = false;
+  if (s.kind === "srs") {
+    s.finalScore = s.score; s.finalTotal = s.items.length; s.passed = true;
     const p = nkLoadPath();
-    const ratio = total > 0 ? score / total : 0;
-    const skipUnits = ratio >= 0.8 ? 4 : ratio >= 0.6 ? 2 : 0;
-    s.skipUnits = skipUnits;
-    if (!p.placement || score > p.placement.score) {
-      p.placement = { score: score, total: total, at: Date.now() };
+    p.xp = (p.xp || 0) + 10; s.xpGained = 10; nkAddDailyXp(10); nkSavePath();
+    render(); return;
+  }
+  if (s.kind === "vocab") {
+    s.finalScore = s.score; s.finalTotal = s.items.length;
+    s.passed = s.finalTotal > 0 && s.finalScore / s.finalTotal >= 0.9;
+    if (s.passed) s.xpGained = nkCompleteNode(s.nodeId, s.finalScore, s.finalTotal, s.xp);
+    render(); return;
+  }
+  /* sesje pytaniowe */
+  s.finalTotal = s.questions.length;
+  s.finalScore = s.questions.filter((q, i) => s.answers[i] === q.correct).length;
+  const ratio = s.finalTotal > 0 ? s.finalScore / s.finalTotal : 0;
+  s.areaStats = nkAreaStats(s);
+  if (s.examMode) {
+    /* błędy do SRS i na listę błędów; poprawne liczą się do serii 3 */
+    s.questions.forEach((q, i) => {
+      const correct = s.answers[i] === q.correct;
+      if (q.kanjiKey) {
+        if (correct) nkMistakeCorrectKey("kanji", q.kanjiKey);
+        else { reviewKanji(q.kanjiKey, false); recordMistake("kanji", q.kanjiKey, q.dir || "meaning", q.promptText || "", s.answers[i] || "—", q.correct); }
+      } else if (q.wordKey) {
+        if (correct) nkMistakeCorrectKey("word", q.wordKey);
+        else { reviewWord(q.wordKey, false); recordMistake("word", q.wordKey, q.dir || "meaning", q.promptText || "", s.answers[i] || "—", q.correct); }
+      } else if (q.grammarKey) recordGrammar(q.grammarKey, correct);
+    });
+  }
+  if (s.kind === "placement") {
+    s.passed = ratio >= 0.8;
+    const p = nkLoadPath();
+    const prev = p.placements[s.level];
+    if (!prev || s.finalScore > prev.score || s.passed) {
+      p.placements[s.level] = { score: s.finalScore, total: s.finalTotal, at: Date.now(), passed: s.passed || !!(prev && prev.passed) };
     }
-    for (let ui = 0; ui < skipUnits; ui++) {
-      NK_NODE_TYPES.forEach((t) => {
-        const id = nkNodeId(ui, t.id);
-        if (!nkNodeDone(id)) p.nodes[id] = { done: true, stars: 1, score: 0, total: 0, doneAt: Date.now(), placement: true };
+    if (s.passed) {
+      nkFlatNodes(s.level).forEach((n) => {
+        if (!nkNodeDone(n.id)) p.nodes[n.id] = { done: true, stars: 0, score: 0, total: 0, doneAt: Date.now(), placement: true };
       });
+      nkLevelKanji(s.level).forEach((e) => nkEnsureSrsKanji(e.k));
+      save();
+      nkAddDailyXp(0);
     }
-    const today = dayKey(new Date());
-    if (p.days.indexOf(today) < 0) p.days.push(today);
     nkSavePath();
-  } else if (s.kind === "srs") {
-    if (passed) {
+  } else if (s.kind === "gate") {
+    const spec = EXAM_SPECS[s.level];
+    const areasOk = Object.values(s.areaStats).every((a) => a.total === 0 || a.correct / a.total >= 19 / 60);
+    s.passed = ratio >= spec.passMark / 180 && areasOk;
+    s.thresholdLabel = nkL("Próg JLPT N" + s.level + ": " + spec.passMark + "/180, min. 19/60 w obszarze",
+      "JLPT N" + s.level + " pass: " + spec.passMark + "/180, min. 19/60 per area",
+      "JLPT N" + s.level + "合格：" + spec.passMark + "/180、各分野19/60以上");
+    if (s.passed) {
+      s.xpGained = nkCompleteNode(s.nodeId, s.finalScore, s.finalTotal, s.xp);
+    } else if (!nkNodeDone(s.nodeId)) {
+      /* niezdana brama = powtórka całej jednostki */
       const p = nkLoadPath();
-      p.xp = (p.xp || 0) + 10; s.xpGained = 10;
-      const today = dayKey(new Date());
-      if (p.days.indexOf(today) < 0) p.days.push(today);
+      NK_NODE_TYPES.forEach((t) => {
+        if (t.id === "gate") return;
+        const id = nkNodeId(s.unit, t.id);
+        if (p.nodes[id]) p.nodes[id] = { done: false, stars: 0, score: p.nodes[id].score || 0, total: p.nodes[id].total || 0, doneAt: null };
+      });
+      s.unitReset = true;
       nkSavePath();
     }
-  } else if (passed) {
-    s.xpGained = nkCompleteNode(s.nodeId, score, total, s.xp);
+  } else {
+    s.passed = ratio >= 0.9;
+    s.thresholdLabel = nkL("Zaliczenie: 90%", "Pass: 90%", "合格：90%");
+    if (s.passed) s.xpGained = nkCompleteNode(s.nodeId, s.finalScore, s.finalTotal, s.xp);
   }
   render();
 }
 function nkSessionHeadHTML(s, progressNow, progressTotal) {
-  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem">' +
-    '<button class="pill" data-act="nk-session-exit">← ' + nkL("Ścieżka", "Path", "学習の道") + '</button>' +
+  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap">' +
+    '<button class="pill" data-act="nk-session-exit">← ' + nkL("Ścieżka", "Path", "学習の道") + "</button>" +
+    (s.examMode && s.phase === "run"
+      ? '<span id="nk-timer" style="font-weight:700" role="timer">⏱ --:--</span>' : "") +
     '<span class="small dim" style="text-align:right">' + esc(s.title) + "</span></div>" +
     (progressTotal > 0
       ? '<div class="progress" style="margin-top:.75rem" role="progressbar" aria-valuenow="' + progressNow +
@@ -5414,85 +6025,119 @@ function nkSessionHeadHTML(s, progressNow, progressTotal) {
         Math.round((progressNow / progressTotal) * 100) + '%"></div></div>'
       : "");
 }
+function nkAreaLabel(area) {
+  return area === "vocab" ? nkL("Słownictwo", "Vocabulary", "語彙") :
+    area === "grammar" ? nkL("Gramatyka", "Grammar", "文法") :
+    area === "reading" ? nkL("Czytanie", "Reading", "読解") : nkL("Słuchanie", "Listening", "聴解");
+}
 function nkResultHTML(s) {
   const ratio = s.finalTotal > 0 ? s.finalScore / s.finalTotal : 1;
   let msg;
   if (s.kind === "placement") {
-    msg = s.skipUnits > 0
-      ? nkL("Świetnie! Odblokowane i zaliczone pierwsze " + s.skipUnits + " jednostki — idziesz dalej ścieżką.",
-          "Great! The first " + s.skipUnits + " units are unlocked and completed — you continue along the path.",
-          "すごい！最初の" + s.skipUnits + "ユニットが開いて完了しました — 道を進みましょう。")
-      : nkL("Zaczynasz od pierwszej jednostki — tak jest najlepiej.",
-          "You start from the first unit — that is best.",
-          "最初のユニットから始めます — それが一番です。");
+    msg = s.passed
+      ? nkL("Poziom N" + s.level + " zaliczony egzaminem. Znaki trafiły do powtórek SRS.",
+          "Level N" + s.level + " passed by exam. Kanji went to SRS reviews.",
+          "N" + s.level + "合格。漢字はSRS復習へ。")
+      : nkL("Do zaliczenia potrzeba 80%. Idź ścieżką N" + s.level + ".",
+          "You need 80% to pass. Follow the N" + s.level + " path.",
+          "合格には80%が必要です。N" + s.level + "の道を進んでください。");
+  } else if (s.kind === "gate" && !s.passed) {
+    msg = nkL("Brama niezdana.", "Gate not passed.", "門は不合格です。") +
+      (s.unitReset ? " " + nkL("Powtórz całą jednostkę.", "Repeat the whole unit.", "ユニット全体を繰り返してください。") : "");
   } else if (!s.passed) {
-    msg = nkL("Do zaliczenia potrzeba 80%. Spróbuj jeszcze raz — pytania będą inne.", "You need 80% to pass. Try again — the questions will be different.", "合格には80%が必要です。もう一度試してください — 問題は変わります。");
+    msg = nkL("Do zaliczenia potrzeba 90%. Następny węzeł jest zamknięty.",
+      "You need 90% to pass. The next node stays locked.",
+      "合格には90%が必要です。次のノードはロック中です。");
   } else {
-    msg = ratio >= 0.95 ? nkL("Znakomicie!", "Excellent!", "素晴らしい！") : ratio >= 0.85 ? nkL("Bardzo dobrze!", "Very good!", "とても良いです！") : nkL("Zaliczone!", "Passed!", "合格！");
+    msg = ratio >= 0.98 ? nkL("Znakomicie!", "Excellent!", "素晴らしい！") :
+      ratio >= 0.9 ? nkL("Zaliczone!", "Passed!", "合格！") : nkL("Brama otwarta!", "Gate open!", "門が開きました！");
   }
-  return '<div class="nk-session">' + nkSessionHeadHTML(s, 0, 0) +
+  let out = '<div class="nk-session">' + nkSessionHeadHTML(s, 0, 0) +
     '<div class="card-lg" style="margin-top:1.25rem">' +
     (s.kind === "gate" && s.passed ? '<div style="color:var(--accent)">' + nkToriiSVG(72) + "</div>" : "") +
     '<p class="nk-stars-big" aria-hidden="true">' +
     (s.passed ? "★".repeat(nkStarsFor(ratio)) + '<span style="opacity:.3">' + "★".repeat(3 - nkStarsFor(ratio)) + "</span>" : "☆☆☆") +
     "</p>" +
-    '<p style="font-size:1.875rem;font-weight:800;margin-top:.5rem">' + s.finalScore + " / " + s.finalTotal + "</p>" +
-    '<p class="dim" style="margin-top:.5rem">' + esc(msg) + "</p>" +
-    (s.xpGained ? '<p style="margin-top:.75rem;font-weight:700">+' + s.xpGained + " XP</p>" : "") +
-    '<button class="btn btn-block" data-act="nk-session-exit" style="margin-top:1.5rem;min-height:3.25rem">' + nkL("Wróć na ścieżkę", "Back to the path", "学習の道に戻る") + '</button>' +
+    '<p style="font-size:1.875rem;font-weight:800;margin-top:.5rem">' + s.finalScore + " / " + s.finalTotal +
+    ' <span class="small dim">(' + Math.round(ratio * 100) + "%)</span></p>" +
+    (s.thresholdLabel ? '<p class="small dim" style="margin-top:.25rem">' + esc(s.thresholdLabel) + "</p>" : "") +
+    '<p class="dim" style="margin-top:.5rem">' + esc(msg) + "</p>";
+  if (s.areaStats) {
+    out += '<ul style="list-style:none;margin:1rem 0 0;padding:0;text-align:left;display:flex;flex-direction:column;gap:.375rem" class="small">' +
+      Object.keys(s.areaStats).map((area) => {
+        const a = s.areaStats[area];
+        const weak = a.total > 0 && a.correct / a.total < 0.9;
+        return '<li style="display:flex;justify-content:space-between;gap:.75rem"><span>' + esc(nkAreaLabel(area)) +
+          '</span><span style="font-weight:600' + (weak ? ";color:var(--accent)" : "") + '">' + a.correct + "/" + a.total + "</span></li>";
+      }).join("") + "</ul>";
+  }
+  out += (s.xpGained ? '<p style="margin-top:.75rem;font-weight:700">+' + s.xpGained + " XP</p>" : "") +
+    '<button class="btn btn-block" data-act="nk-session-exit" style="margin-top:1.5rem;min-height:3.25rem">' +
+    nkL("Wróć na ścieżkę", "Back to the path", "学習の道に戻る") + "</button>" +
     (s.kind !== "srs"
       ? '<button class="btn btn-ghost btn-block" data-act="nk-session-retry" style="margin-top:.75rem;min-height:3.25rem">' +
-        (s.passed ? nkL("Powtórz węzeł", "Repeat the node", "ノードを繰り返す") : nkL("Spróbuj ponownie", "Try again", "もう一度試す")) + "</button>"
+        (s.passed ? nkL("Powtórz", "Repeat", "繰り返す") : nkL("Spróbuj ponownie", "Try again", "もう一度試す")) + "</button>"
       : "") +
     "</div></div>";
+  return out;
 }
 function nkQuestionHTML(s) {
   const q = s.questions[s.idx];
   if (!q) return "";
-  const revealed = s.picked !== null;
+  const revealed = !s.examMode && s.picked !== null;
   let out = '<div class="nk-session">' + nkSessionHeadHTML(s, s.idx, s.questions.length) +
     '<p class="small dim" style="margin-top:.75rem">' + nkL("Pytanie ", "Question ", "問題 ") + (s.idx + 1) + " / " + s.questions.length +
-    nkL(" • wynik: ", " • score: ", " • 得点：") + s.score + "</p>" +
-    '<div class="card-lg" style="margin-top:1rem">' + q.promptHTML +
+    " • " + esc(nkAreaLabel(q.area)) +
+    (s.examMode ? "" : nkL(" • wynik: ", " • score: ", " • 得点：") + s.score) + "</p>" +
+    '<div class="card-lg" style="margin-top:1rem">' +
+    (q.audioText
+      ? '<button class="btn btn-indigo" data-act="nk-q-play" style="border-radius:999px;padding:1rem 1.5rem;font-size:1.125rem;min-height:3.5rem">🔊 ' +
+        nkL("Odtwórz", "Play", "再生") + "</button>"
+      : q.promptHTML) +
     '<p class="dim" style="margin-top:1rem">' + esc(q.caption) + "</p></div>" +
     '<div class="opts">' + q.options.map((option, i) => {
       const isPicked = s.picked === option, isCorrect = option === q.correct;
       const cls = "opt" + (q.optionsJp ? " jp-sm" : "") +
-        (revealed && isCorrect ? " ok" : revealed && isPicked ? " bad" : "");
-      return '<button class="' + cls + '" data-act="nk-q-pick" data-v="' + i + '" ' +
+        (revealed && isCorrect ? " ok" : revealed && isPicked ? " bad" : s.examMode && isPicked ? " sel" : "");
+      return '<button class="' + cls + '" data-act="nk-q-pick" data-v="' + i + '" aria-pressed="' + isPicked + '" ' +
         (revealed ? "disabled" : "") + ">" + esc(option) +
         (revealed && isCorrect ? " ✓" : revealed && isPicked ? " ✗" : "") + "</button>";
     }).join("") + "</div>";
   if (revealed) {
-    out += '<div style="margin-top:1.25rem"><p class="center">' +
-      (s.picked === q.correct ? nkL("Dobrze!", "Correct!", "正解！") : nkL("Poprawna odpowiedź: ", "Correct answer: ", "正解：") + esc(q.correct)) + "</p>" +
+    out += '<div class="feedback ' + (s.picked === q.correct ? "ok" : "bad") + '" role="status">' +
+      "<p style=\"font-weight:600\">" +
+      (s.picked === q.correct ? nkL("Dobrze!", "Correct!", "正解！")
+        : nkL("Poprawna odpowiedź: ", "Correct answer: ", "正解：") + esc(q.correct)) + "</p>" +
+      (q.explain ? '<p style="margin-top:.25rem">' + esc(q.explain) + "</p>" : "") + "</div>" +
       '<button class="btn btn-block" data-act="nk-q-next" style="margin-top:1rem;min-height:3.25rem">' +
-      (s.idx + 1 < s.questions.length ? nkL("Następne pytanie", "Next question", "次の問題") : nkL("Zobacz wynik", "See the result", "結果を見る")) + "</button></div>";
+      (s.idx + 1 < s.questions.length ? nkL("Następne pytanie", "Next question", "次の問題") : nkL("Zobacz wynik", "See the result", "結果を見る")) + "</button>";
+  } else if (s.examMode) {
+    out += '<button class="btn btn-block" data-act="nk-q-next" style="margin-top:1.25rem;min-height:3.25rem" ' +
+      (s.picked === null ? "disabled" : "") + ">" +
+      (s.idx + 1 < s.questions.length ? nkL("Następne pytanie", "Next question", "次の問題") : nkL("Zakończ", "Finish", "終了")) + "</button>";
   }
   return out + "</div>";
 }
 function nkSessionHTML() {
   const s = NK.session;
   if (s.phase === "result") return nkResultHTML(s);
-  if (s.kind === "quiz" || s.kind === "gate" || s.kind === "placement" ||
-      (s.kind === "grammar" && s.phase === "run")) {
-    return nkQuestionHTML(s);
-  }
+  if (s.phase === "run" && s.questions) return nkQuestionHTML(s);
   if (s.kind === "grammar" && s.phase === "learn") {
-    const gi = s.grammarIdx;
-    const ex = (GRAMMAR_EX_N5[gi] || [])[0];
+    const points = nkGrammarPoints(s.unit);
     return '<div class="nk-session">' + nkSessionHeadHTML(s, 0, 1) +
       '<div class="card-lg" style="margin-top:1.25rem;text-align:left">' +
-      '<p class="small dim">' + nkL("Punkt gramatyki N5", "N5 grammar point", "N5の文法") + '</p>' +
-      '<p class="font-kanji" style="font-size:2rem;font-weight:700;margin-top:.375rem">' + esc(GRAMMAR_LIST_N5[gi]) + "</p>" +
-      (ex ? '<div style="background:var(--bg);border-radius:.75rem;padding:1rem;margin-top:1.25rem">' +
-        '<span class="font-kanji" style="display:block;font-size:1.5rem;line-height:1.9">' +
-        jpTextHTML(ex[0], store.furigana) + "</span>" +
-        '<p style="margin-top:.375rem">' + esc(lang() === "en" ? ex[2] : ex[1]) + "</p></div>" : "") +
-      '<button class="btn btn-block" data-act="nk-grammar-check" style="margin-top:1.5rem;min-height:3.25rem">' + nkL("Sprawdź się", "Test yourself", "チェックする") + '</button>' +
+      '<p class="small dim">' + nkL("Gramatyka N" + s.level + " • partykuły w pytaniach", "Grammar N" + s.level + " • particles in questions", "N" + s.level + "文法・助詞") + "</p>" +
+      points.map((pt) =>
+        '<div style="background:var(--bg);border-radius:.75rem;padding:1rem;margin-top:1rem">' +
+        '<p class="font-kanji" style="font-size:1.5rem;font-weight:700">' + esc(pt.point[0]) + "</p>" +
+        '<span class="font-kanji" style="display:block;margin-top:.375rem;font-size:1.25rem;line-height:1.9">' +
+        jpTextHTML(pt.point[1], store.furigana) + "</span>" +
+        '<p class="small dim" style="margin-top:.25rem">' + esc(lang() === "en" ? pt.point[3] : pt.point[2]) + "</p></div>").join("") +
+      '<button class="btn btn-block" data-act="nk-grammar-check" style="margin-top:1.5rem;min-height:3.25rem">' +
+      nkL("Sprawdź się (90%)", "Test yourself (90%)", "チェックする（90%）") + "</button>" +
       "</div></div>";
   }
-  if (s.kind === "kanji") {
+  if (s.kind === "kanji" && s.phase === "learn") {
     const e = s.items[s.idx];
     return '<div class="nk-session">' + nkSessionHeadHTML(s, s.idx, s.items.length) +
       '<div class="card-lg" style="margin-top:1.25rem">' +
@@ -5500,11 +6145,10 @@ function nkSessionHTML() {
       '<p class="font-kanji" style="font-size:7.5rem;line-height:1.15">' + esc(e.k) + "</p>" +
       '<p style="font-size:1.5rem;font-weight:700">' + esc(km(e)) + "</p>" +
       '<p class="font-kanji" style="margin-top:.5rem;font-size:1.125rem">' + esc(readingLabel(e)) + "</p>" +
-      '<div style="margin-top:1.25rem;text-align:left"><p class="small dim" style="margin-bottom:.5rem">' + nkL("Przykładowe wyrazy", "Example words", "例の言葉") + '</p>' +
-      wordListHTML(e) + "</div>" +
+      '<div style="margin-top:1.25rem;text-align:left">' + wordListHTML(e) + "</div>" +
       '<div style="margin-top:1rem;text-align:left">' + exampleSentenceHTML(e) + "</div>" +
       '<button class="btn btn-block" data-act="nk-card-next" style="margin-top:1.5rem;min-height:3.25rem">' +
-      (s.idx + 1 < s.items.length ? nkL("Następny znak", "Next kanji", "次の漢字") : nkL("Zakończ węzeł", "Finish the node", "ノードを終える")) + "</button></div></div>";
+      (s.idx + 1 < s.items.length ? nkL("Następny znak", "Next kanji", "次の漢字") : nkL("Quiz (90%)", "Quiz (90%)", "クイズ（90%）")) + "</button></div></div>";
   }
   if (s.kind === "vocab" || s.kind === "srs") {
     const item = s.items[s.idx];
@@ -5521,137 +6165,211 @@ function nkSessionHTML() {
         '<p class="font-kanji" style="margin-top:.375rem">' + esc(readingLabel(entry)) + "</p>";
     return '<div class="nk-session">' + nkSessionHeadHTML(s, s.idx, s.items.length) +
       '<div class="card-lg" style="margin-top:1.25rem">' +
-      '<p class="small dim">' + (s.idx + 1) + " / " + s.items.length + "</p>" + front +
+      '<p class="small dim">' + (s.idx + 1) + " / " + s.items.length +
+      (s.kind === "vocab" ? " • " + nkL("zaliczenie 90%", "pass 90%", "合格90%") : "") + "</p>" + front +
       (s.revealed ? back
-        : '<p class="small dim" style="margin-top:1rem">' + nkL("Przypomnij sobie znaczenie i czytanie", "Recall the meaning and the reading", "意味と読み方を思い出してください") + '</p>') +
+        : '<p class="small dim" style="margin-top:1rem">' + nkL("Przypomnij sobie znaczenie i czytanie", "Recall the meaning and the reading", "意味と読み方を思い出してください") + "</p>") +
       "</div>" +
       (s.revealed
         ? '<div class="grid2" style="margin-top:1.25rem">' +
-          '<button class="btn btn-soft" data-act="nk-card-answer" data-v="0" style="min-height:3.25rem">' + nkL("Nie wiem", "I don't know", "知らない") + '</button>' +
-          '<button class="btn btn-indigo" data-act="nk-card-answer" data-v="1" style="min-height:3.25rem">' + nkL("Wiem", "I know", "知っている") + '</button></div>'
-        : '<button class="btn btn-block" data-act="nk-card-reveal" style="margin-top:1.25rem;min-height:3.25rem">' + nkL("Pokaż odpowiedź", "Show the answer", "答えを見る") + '</button>') +
+          '<button class="btn btn-soft" data-act="nk-card-answer" data-v="0" style="min-height:3.25rem">' + nkL("Nie wiem", "I don't know", "知らない") + "</button>" +
+          '<button class="btn btn-indigo" data-act="nk-card-answer" data-v="1" style="min-height:3.25rem">' + nkL("Wiem", "I know", "知っている") + "</button></div>"
+        : '<button class="btn btn-block" data-act="nk-card-reveal" style="margin-top:1.25rem;min-height:3.25rem">' + nkL("Pokaż odpowiedź", "Show the answer", "答えを見る") + "</button>") +
       "</div>";
   }
-  if (s.kind === "writing") return nkWritingHTML(s);
   return "";
 }
-function nkWritingHTML(s) {
-  const e = s.items[s.idx];
-  const paths = STROKES[e.k] || [];
-  return '<div class="nk-session">' + nkSessionHeadHTML(s, s.idx, s.items.length) +
-    '<div class="nk-write-wrap" style="margin-top:1rem">' +
-    '<div class="nk-write-side" style="text-align:center">' +
-    '<p style="font-size:1.25rem;font-weight:700">' + esc(km(e)) + "</p>" +
-    '<p class="font-kanji small dim">' + esc(readingLabel(e)) + "</p>" +
-    '<p class="small dim" style="margin-top:.375rem">' + nkL("Znak ", "Kanji ", "漢字 ") + (s.idx + 1) + " / " + s.items.length +
-    nkL(" • kreski: ", " • strokes: ", " • 画数：") + s.strokes.length + " / " + paths.length + "</p></div>" +
-    '<div class="nk-write-box">' +
-    (s.compared ? '<span class="nk-write-ghost font-kanji" aria-hidden="true">' + esc(e.k) + "</span>" : "") +
-    '<svg viewBox="0 0 109 109" aria-hidden="true" style="pointer-events:none;position:absolute;inset:0;width:100%;height:100%">' +
-    paths.map((d, i) => {
-      const p = Math.max(0, Math.min(1, s.animPos - i));
-      if (p <= 0) return "";
-      return '<path d="' + d + '" pathLength="1" stroke-dasharray="1" stroke-dashoffset="' + (1 - p) +
-        '" fill="none" stroke="var(--indigo)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>';
-    }).join("") + "</svg>" +
-    '<canvas id="nk-write-canvas" width="640" height="640" role="img" aria-label="' + nkL("Pole pisania znaku ", "Writing area for kanji ", "漢字を書くエリア ") +
-    esc(e.k) + '"></canvas></div>' +
-    '<div class="nk-write-side" style="width:100%;max-width:26rem">' +
-    (s.compared
-      ? '<p class="center small" style="font-weight:600">' + nkL("Porównaj ze wzorem. Jak poszło?", "Compare with the template. How did it go?", "お手本と比べてどうでしたか？") + '</p>' +
-        '<div class="grid2" style="margin-top:.75rem">' +
-        '<button class="btn btn-soft" data-act="nk-write-assess" data-v="0" style="min-height:3.25rem">' + nkL("Do poprawy", "Needs work", "もう少し練習") + '</button>' +
-        '<button class="btn btn-indigo" data-act="nk-write-assess" data-v="1" style="min-height:3.25rem">' + nkL("Dobrze", "Good", "よく書けた") + '</button></div>'
-      : '<div class="grid2">' +
-        '<button class="btn btn-indigo" data-act="nk-write-strokes" style="min-height:3rem">' + nkL("Kolejność kresek", "Stroke order", "書き順") + '</button>' +
-        '<button class="btn btn-ghost" data-act="nk-write-clear" ' + (s.strokes.length === 0 ? "disabled" : "") +
-        ' style="min-height:3rem">' + nkL("Wyczyść", "Clear", "消す") + '</button></div>' +
-        '<button class="btn btn-block" data-act="nk-write-compare" ' + (s.strokes.length === 0 ? "disabled" : "") +
-        ' style="margin-top:.75rem;min-height:3.25rem">' + nkL("Sprawdź", "Check", "チェックする") + '</button>') +
-    "</div></div></div>";
-}
-function nkRedrawWriting() {
-  const s = NK.session;
-  const canvas = document.getElementById("nk-write-canvas");
-  if (!canvas || !s || s.kind !== "writing") return;
-  const ctx = canvas.getContext("2d");
-  const cs = getComputedStyle(document.documentElement);
-  ctx.clearRect(0, 0, 640, 640);
-  ctx.strokeStyle = cs.getPropertyValue("--border").trim() || "#e7dfd2";
-  ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
-  ctx.beginPath();
-  ctx.moveTo(320, 0); ctx.lineTo(320, 640);
-  ctx.moveTo(0, 320); ctx.lineTo(640, 320);
-  ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = cs.getPropertyValue("--text").trim() || "#1c1917";
-  ctx.lineWidth = 13; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  for (const stroke of s.strokes) {
-    if (stroke.length === 0) continue;
-    ctx.beginPath();
-    ctx.moveTo(stroke[0].x, stroke[0].y);
-    if (stroke.length === 1) ctx.lineTo(stroke[0].x + 0.1, stroke[0].y + 0.1);
-    for (const p of stroke.slice(1)) ctx.lineTo(p.x, p.y);
-    ctx.stroke();
+
+/* ── zakładka KANJI ── */
+NK.kanjiHTML = function () {
+  const due = nkDueCount();
+  let out = '<section aria-label="KANJI"><h2 style="font-size:1.5rem;font-weight:800">KANJI <span class="font-kanji">漢字</span></h2>' +
+    '<div class="nk-stats" style="margin-top:.75rem">' +
+    '<span class="nk-stat">' + nkL("Powtórki SRS: ", "SRS reviews: ", "SRS復習：") + due + "</span>" +
+    '<span class="nk-stat">' + nkL("Błędy: ", "Mistakes: ", "間違い：") + store.mistakes.length + "</span>" +
+    '<span class="nk-stat">' + nkL("Znam: ", "Known: ", "覚えた：") + knownKanjiCount() + "/" + KANJI.length + "</span></div>";
+  if (due > 0) {
+    out += '<button class="btn btn-block" data-act="nk-node" data-v="srs" style="margin-top:1rem;min-height:3.25rem">' +
+      nkL("Powtórki SRS", "SRS reviews", "SRS復習") + " (" + due + ")</button>";
   }
+  out += NK_LEVELS.map((level) => {
+    const pool = nkLevelKanji(level);
+    const known = pool.filter((e) => store.kanji[e.k] && store.kanji[e.k].status === "known").length;
+    const lvlDue = pool.filter((e) => isDueRow(store.kanji[e.k])).length;
+    const pct = pool.length ? Math.round(known / pool.length * 100) : 0;
+    const btn = (kind, label) =>
+      '<button class="chip" data-act="nk-kanji-go" data-v="' + kind + ":n" + level + '">' + esc(label) + "</button>";
+    return '<div class="card" style="margin-top:1rem"><div style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap">' +
+      '<h3 style="font-size:1.125rem;font-weight:800">JLPT N' + level + "</h3>" +
+      '<span class="small dim">' + known + "/" + pool.length + " (" + pct + "%)" +
+      (lvlDue ? " • SRS " + lvlDue : "") + "</span></div>" +
+      '<div class="progress" style="margin-top:.625rem"><div style="width:' + pct + '%"></div></div>' +
+      '<p class="chars font-kanji dim" style="margin-top:.625rem;font-size:1.25rem;letter-spacing:.3em">' +
+      esc(pool.slice(0, 10).map((e) => e.k).join("")) + "…</p>" +
+      '<div class="chips" style="margin-top:.75rem">' +
+      btn("fiszki", nkL("Fiszki", "Flashcards", "カード")) +
+      btn("quiz", nkL("Quiz", "Quiz", "クイズ")) +
+      btn("pisanie", nkL("Pisanie palcem", "Finger writing", "指で書く")) +
+      btn("lista", nkL("Lista", "List", "一覧")) +
+      "</div></div>";
+  }).join("");
+  out += '<div style="margin-top:1.5rem">' + todayHTML() + "</div></section>";
+  return out;
+};
+
+/* ── zakładka ICT (tylko admin) ── */
+NK.ictHTML = function () {
+  if (!NK.isAdmin()) return "";
+  const s = NK.ict;
+  if (s && s.phase === "run") {
+    const q = nkIctQuestions()[s.idx];
+    const answered = s.answers.filter((a) => a !== null && a !== undefined).length;
+    return '<section aria-label="ICT"><div style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:center">' +
+      '<button class="pill" data-act="nk-ict-exit">← ICT</button>' +
+      '<span id="nk-timer" style="font-weight:700" role="timer">⏱ --:--</span>' +
+      '<span class="small dim">' + (s.idx + 1) + "/35 • " + esc(NK_ICT_AREAS[q[0] - 1]) + "</span></div>" +
+      '<div class="progress" style="margin-top:.75rem"><div style="width:' + Math.round(answered / 35 * 100) + '%"></div></div>' +
+      '<div class="card-lg" style="margin-top:1rem;text-align:left"><p class="font-kanji" style="font-size:1.375rem;line-height:1.8">' + esc(q[1]) + "</p></div>" +
+      '<div class="opts">' + q[2].map((option, i) =>
+        '<button class="opt' + (s.answers[s.idx] === i ? " sel" : "") + '" data-act="nk-ict-pick" data-v="' + i +
+        '" aria-pressed="' + (s.answers[s.idx] === i) + '"><span class="font-kanji">' + esc(option) + "</span></button>").join("") + "</div>" +
+      '<div class="grid2" style="margin-top:1.25rem">' +
+      '<button class="btn btn-ghost" data-act="nk-ict-prev" ' + (s.idx === 0 ? "disabled" : "") + ' style="min-height:3.25rem">← ' + nkL("Wstecz", "Back", "戻る") + "</button>" +
+      (s.idx + 1 < 35
+        ? '<button class="btn" data-act="nk-ict-next" style="min-height:3.25rem">' + nkL("Dalej", "Next", "次へ") + " →</button>"
+        : '<button class="btn" data-act="nk-ict-finish" style="min-height:3.25rem">' + nkL("Zakończ test", "Finish test", "終了") + "</button>") +
+      "</div>" +
+      (s.idx + 1 < 35
+        ? '<button class="btn btn-ghost btn-block" data-act="nk-ict-finish" style="margin-top:.75rem;min-height:3rem">' +
+          nkL("Zakończ teraz", "Finish now", "今終了") + " (" + answered + "/35)</button>" : "") +
+      "</section>";
+  }
+  if (s && s.phase === "result") {
+    const areaRows = NK_ICT_AREAS.map((name, ai) => {
+      const qs = nkIctQuestions().map((q, i) => ({ q: q, i: i })).filter((x) => x.q[0] === ai + 1);
+      const correct = qs.filter((x) => s.answers[x.i] === x.q[3]).length;
+      return '<li style="display:flex;justify-content:space-between;gap:.75rem"><span class="font-kanji">' + esc(name) +
+        '</span><span style="font-weight:600">' + correct + "/" + qs.length + "</span></li>";
+    }).join("");
+    return '<section aria-label="ICT"><div class="card-lg">' +
+      '<p class="font-kanji" style="font-size:3rem">' + (s.passed ? "合格!" : "頑張って!") + "</p>" +
+      '<p style="font-size:1.875rem;font-weight:800;margin-top:.5rem">' + s.points + " / 100</p>" +
+      '<p class="dim" style="margin-top:.375rem">' + s.correct + "/35 • " + nkL("próg 65/100", "pass 65/100", "合格65/100") + "</p>" +
+      '<ul style="list-style:none;margin:1.25rem 0 0;padding:0;text-align:left;display:flex;flex-direction:column;gap:.375rem" class="small">' + areaRows + "</ul>" +
+      '<button class="btn btn-block" data-act="nk-ict-exit" style="margin-top:1.5rem;min-height:3.25rem">ICT</button>' +
+      '<button class="btn btn-ghost btn-block" data-act="nk-ict-start" style="margin-top:.75rem;min-height:3.25rem">' +
+      nkL("Jeszcze raz", "Again", "もう一度") + "</button></div>" +
+      '<h3 style="font-size:1rem;font-weight:800;margin-top:1.75rem">' + nkL("Wyjaśnienia", "Explanations", "解説") + "</h3>" +
+      '<ul style="list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.75rem">' +
+      nkIctQuestions().map((q, i) => {
+        const ok = s.answers[i] === q[3];
+        return '<li class="card"><p class="small dim">' + (i + 1) + ". " + esc(NK_ICT_AREAS[q[0] - 1]) + " " + (ok ? "✓" : "✗") + "</p>" +
+          '<p class="font-kanji" style="margin-top:.25rem;line-height:1.8">' + esc(q[1]) + "</p>" +
+          '<p class="small" style="margin-top:.5rem">' + nkL("Twoja: ", "Yours: ", "あなたの答え：") +
+          '<strong style="color:' + (ok ? "var(--indigo)" : "var(--accent)") + '">' +
+          esc(s.answers[i] === null || s.answers[i] === undefined ? "—" : q[2][s.answers[i]]) + "</strong> • " +
+          nkL("Poprawna: ", "Correct: ", "正解：") + "<strong>" + esc(q[2][q[3]]) + "</strong></p>" +
+          '<p class="small dim" style="margin-top:.25rem">' + esc(q[4]) + "</p></li>";
+      }).join("") + "</ul></section>";
+  }
+  const results = nkLoadPath().ictResults || [];
+  if (!NK.ictData) {
+    return '<section aria-label="ICT"><h2 style="font-size:1.5rem;font-weight:800">ICT <span class="font-kanji">支援員</span></h2>' +
+      '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.125rem;font-weight:800">' +
+      nkL("Import testu ICT (raz)", "Import the ICT test (once)", "ICTテストのインポート（一度だけ）") + "</h3>" +
+      '<p class="small dim" style="margin-top:.375rem">' +
+      nkL("Pytania zapiszą się w Twoim Firestore — nie ma ich w publicznym HTML.",
+        "Questions will be stored in your Firestore — they are not in the public HTML.",
+        "問題はFirestoreに保存されます — 公開HTMLにはありません。") + "</p>" +
+      (NK.ui.ictMsg ? '<p class="small" role="status" style="margin-top:.75rem">' + esc(NK.ui.ictMsg) + "</p>" : "") +
+      '<label class="flabel" for="nk-ict-import" style="margin-top:.75rem">JSON</label>' +
+      '<textarea class="nk-rules" id="nk-ict-import" style="margin-top:.375rem" placeholder="{&quot;questions&quot;:[…35…],&quot;tasks&quot;:[…]}"></textarea>' +
+      '<button class="btn btn-block" data-act="nk-ict-import" style="margin-top:1rem;min-height:3.25rem">' +
+      nkL("Zapisz w Firestore", "Save to Firestore", "Firestoreに保存") + "</button></div></section>";
+  }
+  return '<section aria-label="ICT"><h2 style="font-size:1.5rem;font-weight:800">ICT <span class="font-kanji">支援員</span></h2>' +
+    (NK.ui.ictMsg ? '<p class="small" role="status" style="margin-top:.5rem">' + esc(NK.ui.ictMsg) + "</p>" : "") +
+    '<div class="card" style="margin-top:1rem"><h3 style="font-size:1.125rem;font-weight:800">' +
+    nkL("Test próbny A", "Mock test A", "模擬試験A") + '</h3><p class="small dim" style="margin-top:.375rem">35 ' +
+    nkL("pytań • 90 minut • próg 65/100", "questions • 90 minutes • pass 65/100", "問・90分・合格65/100") + "</p>" +
+    '<p class="small dim font-kanji" style="margin-top:.375rem">' + NK_ICT_AREAS.join(" • ") + "</p>" +
+    '<button class="btn btn-block" data-act="nk-ict-start" style="margin-top:1rem;min-height:3.25rem">' +
+    nkL("Start testu A", "Start test A", "試験Aを始める") + "</button></div>" +
+    (results.length
+      ? '<div class="card" style="margin-top:1rem"><h3 style="font-size:1rem;font-weight:800">' + nkL("Wyniki", "Results", "結果") + "</h3>" +
+        '<ul class="divide" style="margin-top:.5rem">' + results.slice(0, 10).map((r) =>
+          '<li style="display:flex;justify-content:space-between;gap:.75rem;padding:.5rem 0"><span class="small dim">' +
+          esc(new Date(r.at).toLocaleDateString("pl-PL")) + '</span><span style="font-weight:700">' + r.points + "/100 " +
+          (r.passed ? "✓" : "✗") + "</span></li>").join("") + "</ul></div>"
+      : "") +
+    '<h3 style="font-size:1.125rem;font-weight:800;margin-top:1.75rem">' +
+    nkL("Zadania B — film (5 dni)", "Tasks B — video (5 days)", "課題B — 動画（5日）") + "</h3>" +
+    '<div class="card" style="margin-top:.75rem"><h4 style="font-size:.9375rem;font-weight:800">' +
+    nkL("Kryteria oceny", "Assessment criteria", "評価基準") + "</h4>" +
+    '<ul style="margin:.625rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem" class="small">' +
+    NK_ICT_B_CRITERIA.map((c) => "<li>" + esc(c) + "</li>").join("") + "</ul></div>" +
+    nkIctTasks().map((t) =>
+      '<div class="card" style="margin-top:.75rem"><h4 style="font-size:.9375rem;font-weight:800">' + esc(t.title) + "</h4>" +
+      '<p class="small" style="margin-top:.375rem;line-height:1.7">' + esc(t.task) + "</p></div>").join("") +
+    "</section>";
+};
+function nkIctFinish() {
+  const s = NK.ict;
+  if (!s) return;
+  nkStopTimers();
+  s.correct = nkIctQuestions().filter((q, i) => s.answers[i] === q[3]).length;
+  s.points = Math.round(s.correct / 35 * 100);
+  s.passed = s.points >= 65;
+  s.phase = "result";
+  const p = nkLoadPath();
+  p.ictResults = [{ at: Date.now(), correct: s.correct, points: s.points, passed: s.passed }]
+    .concat(p.ictResults || []).slice(0, 20);
+  nkSavePath();
+  window.scrollTo(0, 0);
+  render();
 }
-function nkInitWritingCanvas() {
-  const s = NK.session;
-  const canvas = document.getElementById("nk-write-canvas");
-  if (!canvas || !s || s.kind !== "writing") return;
-  nkRedrawWriting();
-  const toPoint = (ev) => {
-    const rect = canvas.getBoundingClientRect();
-    return { x: ((ev.clientX - rect.left) / rect.width) * 640, y: ((ev.clientY - rect.top) / rect.height) * 640 };
-  };
-  canvas.addEventListener("pointerdown", (ev) => {
-    ev.preventDefault();
-    if (s.compared) return;
-    if (s.animPos > 0) {
-      s.animPos = 0;
-      if (s.animFrame) { cancelAnimationFrame(s.animFrame); s.animFrame = null; }
-      const svg = canvas.parentElement ? canvas.parentElement.querySelector("svg") : null;
-      if (svg) svg.innerHTML = "";
-    }
-    try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
-    s.drawing = true;
-    s.strokes.push([toPoint(ev)]);
-    nkRedrawWriting();
-  });
-  canvas.addEventListener("pointermove", (ev) => {
-    if (!s.drawing) return;
-    s.strokes[s.strokes.length - 1].push(toPoint(ev));
-    nkRedrawWriting();
-  });
-  const up = () => { if (s.drawing) { s.drawing = false; render(); } };
-  canvas.addEventListener("pointerup", up);
-  canvas.addEventListener("pointercancel", up);
+
+/* ── timery bramy / poziomującego / ICT ── */
+function nkStopTimers() {
+  if (NK.timer) { clearInterval(NK.timer); NK.timer = null; }
 }
-function nkPlayStrokes() {
-  const s = NK.session;
-  const total = (STROKES[s.items[s.idx].k] || []).length;
-  if (total === 0) return;
-  if (s.animFrame) cancelAnimationFrame(s.animFrame);
-  const startedAt = performance.now();
-  const tick = (now) => {
-    s.animPos = Math.min(total, (now - startedAt) / 550);
-    render();
-    if (s.animPos < total) s.animFrame = requestAnimationFrame(tick);
-    else s.animFrame = null;
-  };
-  s.animFrame = requestAnimationFrame(tick);
+NK.stopTimers = nkStopTimers;
+function nkFmtTime(ms) {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  return "⏱ " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
 }
 NK.afterRender = function () {
-  const writingActive =
-    (tab === "pisanie" && S.writing && S.writing.current && !S.writing.compared) ||
-    (tab === "sciezka" && NK.session && NK.session.kind === "writing" && !NK.session.compared);
+  const writingActive = tab === "pisanie" && S.writing && S.writing.current && !S.writing.compared;
   document.body.classList.toggle("nk-writing", !!writingActive);
-  if (tab === "sciezka" && NK.session && NK.session.kind === "writing") nkInitWritingCanvas();
+  nkStopTimers();
+  const deadline = (NK.session && NK.session.examMode && NK.session.phase === "run") ? NK.session.deadline
+    : (NK.ict && NK.ict.phase === "run") ? NK.ict.deadline : null;
+  if (deadline) {
+    const tick = () => {
+      const el = document.getElementById("nk-timer");
+      const left = deadline - Date.now();
+      if (el) {
+        el.textContent = nkFmtTime(left);
+        el.style.color = left < 60000 ? "var(--accent)" : "";
+      }
+      if (left <= 0) {
+        nkStopTimers();
+        if (NK.ict && NK.ict.phase === "run" && tab === "ict") nkIctFinish();
+        else if (NK.session && NK.session.phase === "run") {
+          if (NK.session.picked !== null && NK.session.answers.length === NK.session.idx) {
+            NK.session.answers[NK.session.idx] = NK.session.picked;
+          }
+          nkFinishSession();
+        }
+      }
+    };
+    tick();
+    NK.timer = setInterval(tick, 1000);
+  }
   if (tab === "sciezka" && !NK.session && NK.ui.scrollCurrent) {
     NK.ui.scrollCurrent = false;
-    const flat = nkFlatNodes();
-    const idx = flat.findIndex((n) => n.id === nkCurrentNodeId());
     const el = document.querySelector(".nk-road .nk-node.current");
-    if (el && idx >= NK_NODE_TYPES.length) el.scrollIntoView({ block: "center" });
+    if (el) el.scrollIntoView({ block: "center" });
   }
 };
 
@@ -5663,6 +6381,10 @@ document.addEventListener("click", (ev) => {
   const act = el.getAttribute("data-act");
   if (!act || act.indexOf("nk-") !== 0) return;
   const v = el.getAttribute("data-v");
+  const guestActs = ["nk-login-open", "nk-pin-open", "nk-auth-close", "nk-google", "nk-signout",
+    "nk-request", "nk-guest-grade", "nk-guest-tab", "nk-guest-quiz", "nk-guest-write", "nk-guest-list"];
+  if (!NK.isApproved() && guestActs.indexOf(act) < 0) return;
+  if ((act.indexOf("nk-ict") === 0 || act.indexOf("nk-acc") === 0 || act.indexOf("nk-req") === 0) && !NK.isAdmin()) return;
   const s = NK.session;
   switch (act) {
     case "nk-login-open":
@@ -5674,7 +6396,7 @@ document.addEventListener("click", (ev) => {
     case "nk-google":
       nkGoogleSignIn(); return;
     case "nk-signout":
-      NK.session = null;
+      NK.session = null; NK.ict = null; NK.ictData = null; nkStopTimers();
       if (NK.fb) NK.fb.auth.signOut();
       NK.user = null; NK.role = null; NK.status = "guest"; tab = "start"; render(); return;
     case "nk-request":
@@ -5687,24 +6409,59 @@ document.addEventListener("click", (ev) => {
     case "nk-guest-list": setTab("lista"); return;
     case "nk-goto-path":
       tab = "sciezka"; NK.ui.scrollCurrent = true; window.scrollTo(0, 0); render(); return;
+    case "nk-level": {
+      NK.ui.level = Number(v);
+      nkLoadPath().level = NK.ui.level; nkSavePath();
+      const cur = nkCurrentNodeId(NK.ui.level);
+      const parsed = cur ? nkParseNodeId(cur) : null;
+      NK.ui.unitsShown = Math.max(12, parsed ? parsed.unitIdx + 3 : 12);
+      NK.session = null; window.scrollTo(0, 0); render(); return;
+    }
+    case "nk-units-more":
+      NK.ui.unitsShown += 12; render(); return;
+    case "nk-goal":
+      nkLoadPath().dailyGoal = Number(v); nkSavePath(); render(); return;
     case "nk-node":
       if (NK.isApproved()) nkStartSession(v);
       return;
+    case "nk-mock": {
+      const level = Number(v);
+      if (!nkLevelComplete(level)) return;
+      const ex = examState();
+      ex.level = level; ex.mode = "exam";
+      examStartBuilt();
+      tab = "test"; window.scrollTo(0, 0); render(); return;
+    }
+    case "nk-goto-weak": {
+      const parts = String(v).split(":");
+      const area = parts[0], level = Number(parts[1]);
+      const typeId = area === "vocab" ? "vocab" : area === "grammar" ? "grammar" :
+        area === "reading" ? "reading" : "listening";
+      const unit = nkUnits(level)[0];
+      NK.ui.level = level; tab = "sciezka";
+      nkStartSession(nkNodeId(unit, typeId));
+      return;
+    }
+    case "nk-kanji-go": {
+      const parts = String(v).split(":");
+      const kind = parts[0], filter = parts[1];
+      if (kind === "fiszki") { S.flash.filter = filter; S.flash.started = false; setTab("fiszki"); }
+      else if (kind === "quiz") { S.quiz.level = filter; S.quiz.questions = null; S.quiz.screen = "main"; setTab("quiz"); }
+      else if (kind === "pisanie") { writingState().cat = filter; writingState().current = null; setTab("pisanie"); }
+      else if (kind === "lista") { S.list.filter = filter; setTab("lista"); }
+      return;
+    }
     case "nk-session-exit":
-      if (s && s.animFrame) cancelAnimationFrame(s.animFrame);
-      NK.session = null; NK.ui.scrollCurrent = true; render(); return;
+      nkStopTimers(); NK.session = null; NK.ui.scrollCurrent = true; render(); return;
     case "nk-session-retry": {
-      const nodeId = s.kind === "placement" ? "placement" : s.nodeId;
+      const nodeId = s.kind === "placement" ? "placement-" + s.level : s.nodeId;
       NK.session = null;
       if (nodeId) nkStartSession(nodeId);
       return;
     }
-    case "nk-card-next": { /* węzeł Nowe kanji */
-      const e = s.items[s.idx];
-      if (!store.kanji[e.k]) reviewKanji(e.k, true);
-      s.score++;
+    case "nk-card-next": { /* kanji: nauka → quiz */
       if (s.idx + 1 < s.items.length) { s.idx++; render(); }
-      else nkFinishSession(true, s.score, s.items.length);
+      else { s.phase = "run"; s.idx = 0; s.picked = null; s.answers = []; s.score = 0; render(); }
       return;
     }
     case "nk-card-reveal":
@@ -5712,80 +6469,83 @@ document.addEventListener("click", (ev) => {
     case "nk-card-answer": { /* słownictwo / SRS */
       const known = v === "1";
       const item = s.items[s.idx];
-      if (s.kind === "vocab") reviewWord(vocabKey(item), known);
-      else if (item.type === "kanji") reviewKanji(item.entry.k, known);
-      else reviewWord(vocabKey(item.entry), known);
+      if (s.kind === "vocab") {
+        reviewWord(vocabKey(item), known);
+        if (known) nkMistakeCorrectKey("word", vocabKey(item));
+        else recordMistake("word", vocabKey(item), "meaning", item.w, "—", wm(item));
+      } else if (item.type === "kanji") {
+        reviewKanji(item.entry.k, known);
+        if (known) nkMistakeCorrectKey("kanji", item.entry.k);
+      } else {
+        reviewWord(vocabKey(item.entry), known);
+        if (known) nkMistakeCorrectKey("word", vocabKey(item.entry));
+      }
       if (known) s.score++;
       s.revealed = false;
       if (s.idx + 1 < s.items.length) { s.idx++; render(); }
-      else if (s.kind === "srs") nkFinishSession(true, s.score, s.items.length);
-      else nkFinishSession(true, s.score, s.items.length);
+      else nkFinishSession();
       return;
     }
     case "nk-grammar-check":
-      s.phase = "run"; s.idx = 0; s.picked = null; render(); return;
+      s.phase = "run"; s.idx = 0; s.picked = null; s.answers = []; s.score = 0; render(); return;
+    case "nk-q-play": {
+      const q = s.questions[s.idx];
+      if (q && q.audioText) speakJapanese(q.audioText);
+      return;
+    }
     case "nk-q-pick": {
       const q = s.questions[s.idx];
-      if (!q || s.picked !== null) return;
+      if (!q) return;
       const option = q.options[Number(v)];
+      if (s.examMode) { s.picked = option; render(); return; }
+      if (s.picked !== null) return;
       const correct = option === q.correct;
       s.picked = option;
+      s.answers[s.idx] = option;
       if (correct) s.score++;
       if (q.kanjiKey) {
         reviewKanji(q.kanjiKey, correct);
-        if (!correct) recordMistake("kanji", q.kanjiKey, q.dir, q.promptText, option, q.correct);
+        if (correct) nkMistakeCorrectKey("kanji", q.kanjiKey);
+        else recordMistake("kanji", q.kanjiKey, q.dir || "meaning", q.promptText || "", option, q.correct);
       } else if (q.wordKey) {
         reviewWord(q.wordKey, correct);
-        if (!correct) recordMistake("word", q.wordKey, q.dir, q.promptText, option, q.correct);
-      }
+        if (correct) nkMistakeCorrectKey("word", q.wordKey);
+        else recordMistake("word", q.wordKey, q.dir || "meaning", q.promptText || "", option, q.correct);
+      } else if (q.grammarKey) recordGrammar(q.grammarKey, correct);
       render(); return;
     }
     case "nk-q-next": {
+      if (s.examMode) {
+        if (s.picked === null) return;
+        s.answers[s.idx] = s.picked;
+      }
       s.picked = null;
       if (s.idx + 1 < s.questions.length) { s.idx++; render(); }
-      else {
-        const total = s.questions.length;
-        const ratio = total > 0 ? s.score / total : 0;
-        if (s.kind === "grammar") {
-          recordGrammar("path-u" + (s.unit + 1), s.score === total);
-          nkFinishSession(true, s.score, total);
-        } else if (s.kind === "placement") {
-          nkFinishSession(true, s.score, total);
-        } else {
-          nkFinishSession(ratio >= 0.8, s.score, total);
-        }
-      }
+      else nkFinishSession();
       return;
     }
-    case "nk-write-strokes":
-      nkPlayStrokes(); return;
-    case "nk-write-clear":
-      s.strokes = []; render(); return;
-    case "nk-write-compare":
-      s.compared = true; render(); return;
-    case "nk-write-assess": {
-      const good = v === "1";
-      const e = s.items[s.idx];
-      reviewKanji(e.k, good);
-      if (good) s.score++;
-      s.strokes = []; s.compared = false; s.animPos = 0;
-      if (s.idx + 1 < s.items.length) { s.idx++; render(); }
-      else nkFinishSession(true, s.score, s.items.length);
+    case "nk-ict-import":
+      nkIctImport(); return;
+    case "nk-ict-start":
+      if (!NK.ictData) return;
+      NK.ict = { phase: "run", idx: 0, answers: new Array(35).fill(null), deadline: Date.now() + 90 * 60000 };
+      window.scrollTo(0, 0); render(); return;
+    case "nk-ict-pick":
+      if (NK.ict && NK.ict.phase === "run") { NK.ict.answers[NK.ict.idx] = Number(v); render(); }
       return;
-    }
+    case "nk-ict-prev":
+      if (NK.ict && NK.ict.idx > 0) { NK.ict.idx--; render(); }
+      return;
+    case "nk-ict-next":
+      if (NK.ict && NK.ict.idx + 1 < 35) { NK.ict.idx++; window.scrollTo(0, 0); render(); }
+      return;
+    case "nk-ict-finish":
+      nkIctFinish(); return;
+    case "nk-ict-exit":
+      nkStopTimers(); NK.ict = null; window.scrollTo(0, 0); render(); return;
     case "nk-acc-add": case "nk-acc-save": case "nk-acc-toggle":
     case "nk-req-approve": case "nk-req-reject":
       nkPanelAction(act, v); return;
-    case "nk-rules-copy": {
-      const ta = document.getElementById("nk-rules");
-      const done = () => { NK.ui.panelMsg = nkL("Reguły skopiowane — wklej je w Firebase Console → Firestore → Rules.", "Rules copied — paste them in Firebase Console → Firestore → Rules.", "ルールをコピーしました — Firebase Console → Firestore → Rules に貼ってください。"); render(); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(NK_FIRESTORE_RULES).then(done, () => {
-          if (ta) { ta.focus(); ta.select(); }
-        });
-      } else if (ta) { ta.focus(); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} }
-      return;
-    }
   }
 });
 
