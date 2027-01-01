@@ -329,8 +329,9 @@ nav.subtabs{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.375rem}
 nav.subtabs button{border-radius:999px;padding:.5rem .875rem;font-size:.875rem;font-weight:600;
   background:var(--surface);border:1px solid var(--border);min-height:2.5rem;color:var(--text)}
 nav.subtabs button[aria-pressed="true"]{background:var(--indigo);color:#fff}
-nav.tabs.main{grid-template-columns:repeat(3,1fr)}
-@media (min-width:640px){nav.tabs.main{grid-template-columns:repeat(auto-fit,minmax(6rem,1fr))}}
+nav.tabs.main{display:flex;flex-wrap:wrap}
+nav.tabs.main button{flex:1 1 30%}
+@media (min-width:640px){nav.tabs.main button{flex:1 1 0}}
 
 </style>
 </head>
@@ -362,6 +363,7 @@ const STR_PL = {
   tabSentences: "Zdania",
   tabQuiz: "Quiz",
   tabTest: "Test JLPT",
+  tabTests: "Testy",
   tabWriting: "Pisanie",
   tabList: "Lista kanji",
   tabProgress: "Postępy",
@@ -392,7 +394,6 @@ const STR_PL = {
   partDetailsAria: (g, name) => `Zobacz szczegóły elementu ${g}${name ? `: ${name}` : ""}`,
   similarAria: (ch, m) => `Zobacz podobny znak ${ch}: ${m}`,
   jlptGroupAria: "Poziom JLPT",
-  schoolGroupAria: "Poziom szkolny w Japonii",
   toReview: "Do powtórki",
   flashcardsAria: "Fiszki",
   noReviewKanji: "Nie masz jeszcze znaków oznaczonych do powtórki. Przejrzyj fiszki albo zrób quiz — znaki, których nie znasz, trafią tutaj.",
@@ -411,7 +412,7 @@ const STR_PL = {
   anotherSet: "Jeszcze jeden zestaw",
   countCardsLabel: "Liczba fiszek",
   countQuestionsLabel: "Liczba pytań",
-  countAll: "Wszystkie",
+  countAll: "Cały zestaw",
   endSession: "Zakończ",
   prevPage: "Poprzednia",
   nextPage: "Następna",
@@ -441,14 +442,8 @@ const STR_PL = {
   mistakesLink: (n) => `Błędy do przejrzenia (${n})`,
   mistakesHeading: "Błędy do przejrzenia",
   practiceMistakes: "Ćwicz błędy",
-  schoolLegend: "Tryb szkolny",
-  schoolGradeLegend: "Klasa",
-  schoolStart: "Rozpocznij test szkolny",
-  schoolPool: (n) => `W puli klasy: ${n} pozycji.`,
-  capSchoolReading: "Jak czyta się podkreślony wyraz?",
-  capSchoolWriting: "Który zapis pasuje do podkreślonego czytania?",
   modeIdioms: "Idiomy i przysłowia",
-  idiomCatAll: "Wszystkie",
+  idiomCatAll: "Razem",
   idiomCatKanyoku: "Idiomy 慣用句",
   idiomCatKotowaza: "Przysłowia ことわざ",
   idiomCatYoji: "Czteroznakowce 四字熟語",
@@ -505,7 +500,6 @@ const STR_PL = {
   modeWordList: "Lista słów",
   modeGrammar: "Gramatyka",
   vocabLevelAria: "Poziom słownictwa",
-  allWords: "Wszystkie",
   toConsolidate: "Do utrwalenia",
   noReviewWords: "Nie masz jeszcze słów do utrwalenia. Przejrzyj fiszki albo zrób quiz — słowa, których nie znasz, trafią tutaj.",
   vocabDeckInfo: (n, pool) => `Zestaw liczy ${n} losowych słów z wybranej puli (w puli: ${pool}).`,
@@ -662,11 +656,8 @@ const STR_PL = {
   quizModeMixed: "quiz mieszany",
   quizModeGrammar: "ćwiczenia gramatyczne",
   quizModeExam: (level) => `test próbny JLPT${level ? ` N${level}` : ""}`,
-  allKanji: "Wszystkie znaki",
-  groupingAria: "Grupowanie znaków",
+  allKanji: "Kanji JLPT",
   dotsNote: "Czerwony punkt — znany, niebieski — w nauce. Stuknij znak, aby zobaczyć szczegóły.",
-  outsideJlptGroup: "Poza listą JLPT",
-  outsideSchoolGroup: "Poza programem szkolnym",
   gridAria: (k, m, st) => `Kanji ${k}: ${m}${st === "known" ? ", znany" : st === "learning" ? ", w nauce" : ""}`,
   resetConfirmText: "Na pewno usunąć wszystkie postępy (kanji, słownictwo i gramatyka), harmonogramy SRS oraz historię quizów i testów? Tego nie da się cofnąć.",
   resetYes: "Tak, usuń wszystko",
@@ -679,6 +670,7 @@ const STR_EN = {
   tabSentences: "Sentences",
   tabQuiz: "Quiz",
   tabTest: "JLPT Test",
+  tabTests: "Tests",
   tabWriting: "Writing",
   tabList: "Kanji list",
   tabProgress: "Progress",
@@ -709,7 +701,6 @@ const STR_EN = {
   partDetailsAria: (g, name) => `See details of the component ${g}${name ? `: ${name}` : ""}`,
   similarAria: (ch, m) => `See the similar kanji ${ch}: ${m}`,
   jlptGroupAria: "JLPT level",
-  schoolGroupAria: "School level in Japan",
   toReview: "To review",
   flashcardsAria: "Flashcards",
   noReviewKanji: "You have no kanji marked for review yet. Go through flashcards or take a quiz — kanji you don't know will land here.",
@@ -728,7 +719,7 @@ const STR_EN = {
   anotherSet: "One more set",
   countCardsLabel: "Number of flashcards",
   countQuestionsLabel: "Number of questions",
-  countAll: "All",
+  countAll: "Whole set",
   endSession: "End",
   prevPage: "Previous",
   nextPage: "Next",
@@ -758,14 +749,8 @@ const STR_EN = {
   mistakesLink: (n) => `Mistakes to review (${n})`,
   mistakesHeading: "Mistakes to review",
   practiceMistakes: "Practice mistakes",
-  schoolLegend: "School mode",
-  schoolGradeLegend: "Grade",
-  schoolStart: "Start the school test",
-  schoolPool: (n) => `In this grade's pool: ${n} items.`,
-  capSchoolReading: "How is the underlined word read?",
-  capSchoolWriting: "Which spelling matches the underlined reading?",
   modeIdioms: "Idioms & proverbs",
-  idiomCatAll: "All",
+  idiomCatAll: "All types",
   idiomCatKanyoku: "Idioms 慣用句",
   idiomCatKotowaza: "Proverbs ことわざ",
   idiomCatYoji: "Four-character 四字熟語",
@@ -822,7 +807,6 @@ const STR_EN = {
   modeWordList: "Word list",
   modeGrammar: "Grammar",
   vocabLevelAria: "Vocabulary level",
-  allWords: "All",
   toConsolidate: "To consolidate",
   noReviewWords: "You have no words to consolidate yet. Go through flashcards or take a quiz — words you don't know will land here.",
   vocabDeckInfo: (n, pool) => `The set has ${n} random words from the selected pool (${pool} in the pool).`,
@@ -979,11 +963,8 @@ const STR_EN = {
   quizModeMixed: "mixed quiz",
   quizModeGrammar: "grammar exercises",
   quizModeExam: (level) => `JLPT mock test${level ? ` N${level}` : ""}`,
-  allKanji: "All kanji",
-  groupingAria: "Grouping of kanji",
+  allKanji: "JLPT kanji",
   dotsNote: "Red dot — known, blue — learning. Tap a kanji to see its details.",
-  outsideJlptGroup: "Not on a JLPT list",
-  outsideSchoolGroup: "Outside the school curriculum",
   gridAria: (k, m, st) => `Kanji ${k}: ${m}${st === "known" ? ", known" : st === "learning" ? ", learning" : ""}`,
   resetConfirmText: "Really delete all progress (kanji, vocabulary and grammar), the SRS schedules and the quiz and test history? This cannot be undone.",
   resetYes: "Yes, delete everything",
@@ -996,6 +977,7 @@ const STR_JA = {
   tabSentences: "文",
   tabQuiz: "クイズ",
   tabTest: "JLPTテスト",
+  tabTests: "テスト",
   tabWriting: "書く練習",
   tabList: "漢字一覧",
   tabProgress: "進み具合",
@@ -1026,7 +1008,6 @@ const STR_JA = {
   partDetailsAria: (g, name) => "部品 " + g + " の詳細を見る" + (name ? "：" + name : ""),
   similarAria: (ch, m) => `似ている漢字 ${ch} を見る：${m}`,
   jlptGroupAria: "JLPTレベル",
-  schoolGroupAria: "日本の学校の学年",
   toReview: "復習",
   flashcardsAria: "カード",
   noReviewKanji: "復習に選ばれた漢字はまだありません。カードやクイズをすると、知らない漢字がここに入ります。",
@@ -1045,7 +1026,7 @@ const STR_JA = {
   anotherSet: "もう1セット",
   countCardsLabel: "カードの数",
   countQuestionsLabel: "問題の数",
-  countAll: "全部",
+  countAll: "全セット",
   endSession: "終わる",
   prevPage: "前へ",
   nextPage: "次へ",
@@ -1075,14 +1056,8 @@ const STR_JA = {
   mistakesLink: (n) => `見直す間違い（${n}）`,
   mistakesHeading: "見直す間違い",
   practiceMistakes: "間違いを練習する",
-  schoolLegend: "学校モード",
-  schoolGradeLegend: "学年",
-  schoolStart: "学校テストを始める",
-  schoolPool: (n) => `この学年の範囲：${n} 問。`,
-  capSchoolReading: "下線の言葉の読み方は？",
-  capSchoolWriting: "下線の読み方に合う書き方はどれ？",
   modeIdioms: "慣用句・ことわざ",
-  idiomCatAll: "全部",
+  idiomCatAll: "まとめて",
   idiomCatKanyoku: "慣用句",
   idiomCatKotowaza: "ことわざ",
   idiomCatYoji: "四字熟語",
@@ -1139,7 +1114,6 @@ const STR_JA = {
   modeWordList: "言葉の一覧",
   modeGrammar: "文法",
   vocabLevelAria: "語彙のレベル",
-  allWords: "全部",
   toConsolidate: "復習",
   noReviewWords: "復習する言葉はまだありません。カードやクイズをすると、知らない言葉がここに入ります。",
   vocabDeckInfo: (n, pool) => `選んだ範囲からランダムに ${n} 語のセットです（全体：${pool}）。`,
@@ -1296,11 +1270,8 @@ const STR_JA = {
   quizModeMixed: "ミックスクイズ",
   quizModeGrammar: "文法の練習",
   quizModeExam: (level) => `JLPT模擬テスト${level ? ` N${level}` : ""}`,
-  allKanji: "全部の漢字",
-  groupingAria: "漢字のグループ分け",
+  allKanji: "JLPTの漢字",
   dotsNote: "赤い点 — 覚えた、青い点 — 学習中。漢字をタップすると詳細が見られます。",
-  outsideJlptGroup: "JLPTリスト外",
-  outsideSchoolGroup: "学校の範囲外",
   gridAria: (k, m, st) => `漢字 ${k}：${m}${st === "known" ? "、覚えた" : st === "learning" ? "、学習中" : ""}`,
   resetConfirmText: "本当に全部の進み具合（漢字・語彙・文法）、SRSの予定、クイズとテストの履歴を消しますか？戻せません。",
   resetYes: "はい、全部消す",
@@ -1317,7 +1288,7 @@ const GRAMMAR_EN = DATA.GRAMMAR_EN, TOPIC_EN = DATA.TOPIC_EN;
 const FILL_EN = DATA.FILL_EN, ORDER_EN = DATA.ORDER_EN, VERB_EN = DATA.VERB_EN;
 const WORD_EN_EXTRA = DATA.WORD_EN_EXTRA, AUTHORED = DATA.AUTHORED;
 const GRAMMAR_EX_N5 = DATA.GRAMMAR_EX_N5, GRAMMAR_EX_N4 = DATA.GRAMMAR_EX_N4;
-const IDIOMS = DATA.IDIOMS, SCHOOL = DATA.SCHOOL;
+const IDIOMS = DATA.IDIOMS; /* DATA.SCHOOL zostaje w katalogu, tryb szkolny usunięty */
 /* Gramatyka N3–N1: [wzór, przykład JP, PL, EN] */
 const NK_GRAMMAR_N3 = [
 ["〜について","日本の歴史について調べています。","Badam historię Japonii.","I am researching Japanese history."],
@@ -1540,34 +1511,17 @@ const NK_PARTICLES = [
 ];
 
 const STR = { pl: STR_PL, en: STR_EN, ja: STR_JA };
+/* Kategorie nauki: wyłącznie poziomy JLPT N5–N1. Klasa szkoły
+   (小学校X年 / 中学校) zostaje tylko jako etykieta przy znaku. */
 const JLPT_CATEGORIES = [
-  { id: "all", label: "Wszystkie", labelEn: "All", labelJa: "全部" },
   { id: "n5", label: "JLPT N5", labelEn: "JLPT N5", labelJa: "JLPT N5" },
   { id: "n4", label: "JLPT N4", labelEn: "JLPT N4", labelJa: "JLPT N4" },
   { id: "n3", label: "JLPT N3", labelEn: "JLPT N3", labelJa: "JLPT N3" },
   { id: "n2", label: "JLPT N2", labelEn: "JLPT N2", labelJa: "JLPT N2" },
-  { id: "n1", label: "JLPT N1", labelEn: "JLPT N1", labelJa: "JLPT N1" },
-  { id: "none", label: "Poza listą JLPT", labelEn: "Not on a JLPT list", labelJa: "JLPTリスト外" }
-];
-const SCHOOL_CATEGORIES = [
-  { id: "g1", label: "小1" },
-  { id: "g2", label: "小2" },
-  { id: "g3", label: "小3" },
-  { id: "g4", label: "小4" },
-  { id: "g5", label: "小5" },
-  { id: "g6", label: "小6" },
-  { id: "chu", label: "中学校" }
+  { id: "n1", label: "JLPT N1", labelEn: "JLPT N1", labelJa: "JLPT N1" }
 ];
 function inCategory(e, c) {
-  if (c === "all")
-    return true;
-  if (c === "chu")
-    return e.grade === 7;
-  if (c === "none")
-    return e.lvl === null;
-  if (c.startsWith("n"))
-    return e.lvl === Number(c[1]);
-  return e.grade === Number(c[1]);
+  return typeof c === "string" && /^n[1-5]$/.test(c) && e.lvl === Number(c[1]);
 }
 function gradeLabel(grade) {
   if (grade === undefined)
@@ -2048,15 +2002,15 @@ function computeStreak() {
   return streak;
 }
 function buildSrsKanjiDeck(dailyNew, introduced) {
-  const due = KANJI.filter((e) => isDueRow(store.kanji[e.k]));
+  const due = dueJlptKanji();
   const allowance = Math.max(0, dailyNew - introduced);
-  const fresh = KANJI.filter((e) => !store.kanji[e.k]).slice(0, allowance);
+  const fresh = KANJI.filter((e) => isJlptKanji(e) && !store.kanji[e.k]).slice(0, allowance);
   return [...shuffle(due), ...fresh];
 }
 function buildSrsWordDeck(dailyNew, introduced) {
-  const due = VOCAB.filter((v) => isDueRow(store.words[vocabKey(v)]));
+  const due = dueJlptWords();
   const allowance = Math.max(0, dailyNew - introduced);
-  const fresh = VOCAB.filter((v) => !store.words[vocabKey(v)]).slice(0, allowance);
+  const fresh = VOCAB.filter((v) => isJlptWord(v) && !store.words[vocabKey(v)]).slice(0, allowance);
   return [...shuffle(due), ...fresh];
 }
 function speakJapanese(text) {
@@ -2098,6 +2052,40 @@ function sectionLabel(id) {
 }
 const KANJI_BY_CHAR = {};
 for (const e of KANJI) KANJI_BY_CHAR[e.k] = e;
+const VOCAB_BY_KEY = {};
+for (const v of VOCAB) VOCAB_BY_KEY[vocabKey(v)] = v;
+
+/* ── porządek JLPT ──
+   Nauka, powtórki SRS i błędy biorą tylko materiał JLPT (poziomy N5–N1).
+   Wcześniejsze postępy spoza JLPT zostają w danych — po prostu się
+   nie pokazują; nic nie jest kasowane. */
+function isJlptKanji(e) { return !!e && e.lvl >= 1 && e.lvl <= 5; }
+function isJlptWord(v) { return !!v && v.lvl >= 1 && v.lvl <= 5; }
+function jlptMistakes() {
+  return store.mistakes.filter((m) => m.kind === "kanji"
+    ? isJlptKanji(KANJI_BY_CHAR[m.itemKey])
+    : isJlptWord(VOCAB_BY_KEY[m.itemKey]));
+}
+function dueJlptKanji() {
+  return KANJI.filter((e) => isJlptKanji(e) && isDueRow(store.kanji[e.k]));
+}
+function dueJlptWords() {
+  return VOCAB.filter((v) => isJlptWord(v) && isDueRow(store.words[vocabKey(v)]));
+}
+function jlptDueCount() {
+  return dueJlptKanji().length + dueJlptWords().length + jlptMistakes().length;
+}
+/* Domyślny poziom widoków nauki = aktualny poziom ucznia ze ścieżki. */
+function currentPathLevel() {
+  return window.NK && NK.currentPathLevel ? NK.currentPathLevel() : 5;
+}
+function currentLevelFilter() { return "n" + currentPathLevel(); }
+function ensureLevelFilter(obj, key, allowReview) {
+  const v = obj[key];
+  if (!/^n[1-5]$/.test(v || "") && !(allowReview && v === "review"))
+    obj[key] = currentLevelFilter();
+  return obj[key];
+}
 const WORD_EN = new Map();
 for (const v of VOCAB) {
   if (!WORD_EN.has(v.w)) WORD_EN.set(v.w, v.en);
@@ -2140,9 +2128,7 @@ function exampleSentenceHTML(entry) {
 }
 function levelBadgeHTML(entry) {
   let out = '<span style="display:inline-flex;flex-wrap:wrap;gap:.25rem">';
-  if (window.NK && !NK.isApproved()) {
-    /* gość widzi tylko klasę 学校 */
-  } else if (entry.lvl === null || entry.lvl === undefined) {
+  if (entry.lvl === null || entry.lvl === undefined) {
     out += '<span class="badge badge-plain">' + esc(T().notOnJlpt) + "</span>";
   } else {
     out += '<span class="badge ' + (entry.lvl >= 4 ? "badge-acc" : "badge-ind") + '">JLPT N' + entry.lvl + "</span>";
@@ -2154,27 +2140,19 @@ function levelBadgeHTML(entry) {
 
 /* ── kategorie ── */
 function poolForFilter(filter) {
-  if (filter === "review") return KANJI.filter((e) => store.kanji[e.k] && store.kanji[e.k].status === "learning" &&
-    !(window.NK && !NK.isApproved() && e.grade === undefined));
+  if (filter === "review") return KANJI.filter((e) => isJlptKanji(e) &&
+    store.kanji[e.k] && store.kanji[e.k].status === "learning");
   return KANJI.filter((e) => inCategory(e, filter));
 }
 function categoryChipsHTML(value, includeReview) {
   const t = T();
-  const guest = window.NK && !NK.isApproved();
-  const chip = (id, label, jp) =>
+  const chip = (id, label) =>
     '<button class="chip" data-act="chip" data-v="' + id + '" aria-pressed="' + (value === id) + '">' +
     esc(label) + (id === "review" && includeReview
       ? '<span style="margin-left:.25rem;opacity:.8">(' + poolForFilter("review").length + ")</span>" : "") + "</button>";
-  let out = '<div style="display:flex;flex-direction:column;gap:.5rem">' +
-    (guest ? "" :
-    '<div class="chips" role="group" aria-label="' + esc(t.jlptGroupAria) + '">' +
+  return '<div class="chips" role="group" aria-label="' + esc(t.jlptGroupAria) + '">' +
     JLPT_CATEGORIES.map((c) => chip(c.id, uiLang() === "ja" ? c.labelJa : lang() === "en" ? c.labelEn : c.label)).join("") +
-    (includeReview ? chip("review", t.toReview) : "") + "</div>") +
-    '<div class="chips" role="group" aria-label="' + esc(t.schoolGroupAria) + '" style="align-items:center">' +
-    '<span class="font-kanji small dim">学校:</span>' +
-    SCHOOL_CATEGORIES.map((c) => chip(c.id, c.label, true)).join("") +
-    (guest && includeReview ? chip("review", t.toReview) : "") + "</div></div>";
-  return out;
+    (includeReview ? chip("review", t.toReview) : "") + "</div>";
 }
 
 /* ── szczegóły kanji (modal) ── */
@@ -2184,7 +2162,6 @@ function detailHTML() {
   if (!detailChar) return "";
   const entry = KANJI_BY_CHAR[detailChar];
   if (!entry) return "";
-  if (window.NK && !NK.isApproved() && entry.grade === undefined) return "";
   const t = T();
   let parts = "";
   const p = PARTS[entry.k];
@@ -2224,10 +2201,6 @@ function detailHTML() {
         similar.map((ch) => {
           const target = KANJI_BY_CHAR[ch];
           if (!target) return "";
-          if (window.NK && !NK.isApproved() && target.grade === undefined) {
-            return '<span class="part-chip"><span class="font-kanji" style="font-size:1.875rem;line-height:1">' +
-              esc(ch) + '</span><span style="font-size:.75rem" class="dim">' + esc(km(target)) + "</span></span>";
-          }
           return '<button class="part-chip" data-act="detail-open" data-v="' + esc(ch) + '" aria-label="' +
             esc(t.similarAria(ch, km(target))) + '"><span class="font-kanji" style="font-size:1.875rem;line-height:1">' +
             esc(ch) + '</span><span style="font-size:.75rem" class="dim">' + esc(km(target)) + "</span></button>";
@@ -2258,14 +2231,14 @@ function detailHTML() {
 /* ══ stan aplikacji ══ */
 let tab = "start";
 const S = {
-  flash: { filter: "all", deck: [], started: false, idx: 0, flipped: false, known: 0, unknown: 0, count: 20 },
-  quiz: { direction: "meaning", level: "all", questions: null, idx: 0, picked: null, score: 0, wrong: [], saved: false,
+  flash: { filter: null, deck: [], started: false, idx: 0, flipped: false, known: 0, unknown: 0, count: 20 },
+  quiz: { direction: "meaning", level: null, questions: null, idx: 0, picked: null, score: 0, wrong: [], saved: false,
     count: 10, practiceCount: "all",
-    screen: "main", practice: null, schoolGrade: 3, schoolRun: null, sIdx: 0, sPicked: null, sScore: 0, sWrong: [], sSaved: false },
+    screen: "main", practice: null },
   today: { draft: null, savedMsg: false },
   vocab: null, sent: null, writing: null, exam: null,
-  list: { filter: "all", query: "" },
-  progress: { groupBy: "jlpt", confirmReset: false },
+  list: { filter: null, query: "" },
+  progress: { confirmReset: false },
   grammar: { kind: "fill", run: null, idx: 0, picked: null, placed: [], checked: null, score: 0, saved: false, chunks: [] },
 };
 const QUIZ_LEN = 10;
@@ -2309,15 +2282,16 @@ function headerHTML() {
     (jp ? '<span class="font-kanji">' + (label ? " " : "") + jp + "</span>" : "") +
     '<span class="st">: ' + (value ? t.toggleOn : t.toggleOff) + "</span></button>";
   const isAdmin = window.NK && NK.isAdmin();
-  const pathGroup = ["sciezka", "slownictwo", "zdania", "test"];
+  /* Zakładki tylko JLPT: Ścieżka / KANJI / Testy; ICT i Panel tylko admin. */
+  const pathGroup = ["sciezka", "slownictwo", "zdania"];
   const kanjiGroup = ["kanji", "fiszki", "quiz", "pisanie", "lista", "postepy"];
   const mainTabs = [
-    ["sciezka", t.tabPath, "道"], ["kanji", "KANJI", "漢字"],
+    ["sciezka", t.tabPath, "道"], ["kanji", "KANJI", "漢字"], ["test", t.tabTests, "試"],
   ].concat(isAdmin ? [["ict", "ICT", "支援員"], ["panel", t.tabPanel, "管理"]] : []);
   const group = pathGroup.indexOf(tab) >= 0 || tab === "start" ? "path"
     : kanjiGroup.indexOf(tab) >= 0 ? "kanji" : tab;
   const subTabs = group === "path"
-    ? [["sciezka", t.tabPath], ["slownictwo", t.tabVocab], ["zdania", t.tabSentences], ["test", t.tabTest]]
+    ? [["sciezka", t.tabPath], ["slownictwo", t.tabVocab], ["zdania", t.tabSentences]]
     : group === "kanji"
       ? [["kanji", "KANJI"], ["fiszki", t.tabFlashcards], ["quiz", t.tabQuiz],
          ["pisanie", t.tabWriting], ["lista", t.tabList], ["postepy", t.tabProgress]]
@@ -2415,7 +2389,8 @@ function afterRender() {
 function todayHTML() {
   const t = T();
   const dailyNew = store.dailyNew;
-  const kRows = Object.values(store.kanji), wRows = Object.values(store.words);
+  const kRows = KANJI.filter(isJlptKanji).map((e) => store.kanji[e.k]).filter(Boolean);
+  const wRows = VOCAB.filter(isJlptWord).map((v) => store.words[vocabKey(v)]).filter(Boolean);
   const newK = introducedToday(kRows), newW = introducedToday(wRows);
   const row = (label, due, overdue, introduced, deckSize, act, cta) =>
     '<div class="today-row"><div><p style="font-weight:600">' + esc(label) + '</p>' +
@@ -2456,6 +2431,7 @@ function startFlashDeck(deck) {
 }
 function flashcardsHTML() {
   const t = T(); const f = S.flash;
+  ensureLevelFilter(f, "filter", true);
   const pool = poolForFilter(f.filter);
   let out = '<section aria-label="' + esc(t.flashcardsAria) + '">' +
     '<div data-chips="flash">' + categoryChipsHTML(f.filter, true) + "</div>";
@@ -2571,7 +2547,7 @@ function buildPracticeQuestions(mistakes) {
       if (!entry) continue;
       const dir = (m.dir === "reading" || m.dir === "rev-meaning" || m.dir === "rev-reading") ? m.dir : "meaning";
       const sameLevel = KANJI.filter((e) => e.lvl === entry.lvl);
-      const q = questionForKanji(entry, dir, sameLevel.length >= 4 ? sameLevel : KANJI);
+      const q = questionForKanji(entry, dir, sameLevel.length >= 4 ? sameLevel : KANJI.filter(isJlptKanji));
       out.push({ mistakeId: m.id, kind: "kanji", itemKey: m.itemKey, prompt: q.prompt,
         promptStyle: dir === "meaning" || dir === "reading" ? "kanji" : dir === "rev-meaning" ? "text" : "jp",
         caption: dir === "meaning" ? t.capMeaning : dir === "reading" ? t.capReading :
@@ -2637,7 +2613,7 @@ function practiceSessionHTML(st, scope) {
   if (!cur) {
     return '<div class="center"><p style="margin-top:1rem;font-size:1.875rem;font-weight:700">' +
       st.score + " / " + st.questions.length + "</p>" +
-      '<p class="dim" style="margin-top:.5rem">' + esc(t.mistakesLeft(store.mistakes.length)) + "</p>" +
+      '<p class="dim" style="margin-top:.5rem">' + esc(t.mistakesLeft(jlptMistakes().length)) + "</p>" +
       '<button class="btn btn-block" data-act="' + scope + '-practice-exit" style="margin-top:1.75rem;min-height:3.25rem">' +
       esc(t.backLabel) + "</button></div>";
   }
@@ -2674,17 +2650,18 @@ function mistakeExplain(m) {
 }
 function mistakesListHTML() {
   const t = T();
+  const mistakes = jlptMistakes();
   let out = '<div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem">' +
     '<h3 style="font-size:1rem;font-weight:600">' + esc(t.mistakesHeading) + "</h3>" +
     '<button class="chip" data-act="quiz-mistakes-close">' + esc(t.backLabel) + "</button></div>";
-  if (store.mistakes.length === 0) {
+  if (mistakes.length === 0) {
     return out + '<p class="center dim" style="margin-top:2rem">' + esc(t.noMistakes) + "</p>";
   }
   out += countPickerHTML(t.countQuestionsLabel, S.quiz.practiceCount, "quiz-practice-count", true) +
     '<button class="btn btn-block" data-act="quiz-practice-start" style="margin-top:1.25rem;min-height:3.25rem">' +
     esc(t.practiceMistakes) + "</button>" +
     '<ul class="divide" style="margin-top:.5rem">' +
-    store.mistakes.map((m) => {
+    mistakes.map((m) => {
       const explain = mistakeExplain(m);
       const entry = m.kind === "kanji" ? KANJI_BY_CHAR[m.itemKey] : undefined;
       const promptEl = m.dir === "rev-meaning"
@@ -2703,87 +2680,9 @@ function mistakesListHTML() {
   return out;
 }
 
-/* ── tryb szkolny (ちびむすドリル, happylilac.net) ── */
-function schoolGradeLabel(grade) { return grade === 7 ? "中学校" : "小" + grade; }
-function buildSchoolQuestions(pool, items) {
-  const picked = shuffle(items || pool).slice(0, QUIZ_LEN);
-  return picked.map((item) => {
-    const kind = Math.random() < 0.5 ? "yomi" : "kaki";
-    const label = (it) => (kind === "yomi" ? it.r : it.w);
-    const correct = label(item);
-    const distractors = shuffle(pool.filter((it) => it.w !== item.w)).map(label)
-      .filter((v, i, arr) => v !== correct && arr.indexOf(v) === i).slice(0, 3);
-    return { item, kind, correct, options: shuffle([correct, ...distractors]) };
-  });
-}
-/** Zdanie z oznaczonym wyrazem docelowym (podkreślenie jak na arkuszu).
- *  Furigana nad wyrazem docelowym się nie pokazuje — zdradzałaby odpowiedź. */
-function schoolPromptHTML(q) {
-  const item = q.item;
-  if (!item.s) {
-    return '<p class="font-kanji" style="margin-top:.5rem;font-size:3.75rem;line-height:1.4">' +
-      esc(q.kind === "yomi" ? item.w : item.r) + "</p>";
-  }
-  const shown = q.kind === "yomi" ? item.s : item.s.replace(item.w, item.r);
-  const target = q.kind === "yomi" ? item.w : item.r;
-  const at = shown.indexOf(target);
-  const before = at >= 0 ? shown.slice(0, at) : shown;
-  const after = at >= 0 ? shown.slice(at + target.length) : "";
-  return '<p class="font-kanji" style="margin-top:.5rem;font-size:2.25rem;line-height:1.6">' + esc(before) +
-    '<span style="text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:6px">' +
-    esc(target) + "</span>" + esc(after) + "</p>";
-}
-function schoolSessionHTML() {
-  const t = T(); const q = S.quiz;
-  const run = q.schoolRun; const cur = run[q.sIdx];
-  if (!cur) {
-    if (!q.sSaved) { q.sSaved = true; saveQuizSession(q.sScore, run.length, "school", null); }
-    const n = run.length;
-    let out = '<div class="center"><p class="font-kanji" style="font-size:3rem">' +
-      (q.sScore === n ? "満点!" : q.sScore >= n * 0.7 ? "よくできました!" : "頑張って!") + "</p>" +
-      '<p style="margin-top:1rem;font-size:1.875rem;font-weight:700">' + q.sScore + " / " + n + "</p>" +
-      '<p class="dim" style="margin-top:.5rem">' + esc(t.schoolLegend) +
-      ' <span class="font-kanji">・ ' + schoolGradeLabel(q.schoolGrade) + "</span></p>";
-    if (q.sWrong.length > 0) {
-      out += '<div style="margin-top:1.5rem;text-align:left"><h3 style="font-size:.875rem;font-weight:600">' +
-        esc(t.reviewAfterQuiz) + '</h3><ul class="divide" style="margin-top:.5rem">' +
-        q.sWrong.map((item) =>
-          '<li style="display:flex;align-items:baseline;gap:1rem;padding:.75rem 0">' +
-          '<span class="font-kanji" style="font-size:1.875rem">' + esc(item.w) + "</span>" +
-          '<span class="font-kanji dim">' + esc(item.r) + "</span></li>").join("") + "</ul>" +
-        '<button class="btn btn-indigo btn-block" data-act="quiz-school-replay" style="margin-top:1.25rem;min-height:3.25rem">' +
-        esc(t.practiceMistakes) + "</button></div>";
-    }
-    out += '<button class="btn btn-block" data-act="quiz-school-exit" style="margin-top:1.75rem;min-height:3.25rem">' +
-      esc(t.newQuiz) + "</button></div>";
-    return out;
-  }
-  const revealed = q.sPicked !== null;
-  let out = '<div style="display:flex;justify-content:space-between" class="small dim"><span>' +
-    esc(t.questionOf(q.sIdx + 1, run.length)) + "</span><span>" + esc(t.schoolLegend) +
-    ' <span class="font-kanji">・ ' + schoolGradeLabel(q.schoolGrade) + "</span> ・ " + esc(t.scoreLabel(q.sScore)) + "</span></div>" +
-    '<div class="card-lg" style="margin-top:1.5rem">' + schoolPromptHTML(cur) +
-    '<p class="dim" style="margin-top:1rem">' + esc(cur.kind === "yomi" ? t.capSchoolReading : t.capSchoolWriting) + "</p></div>" +
-    '<div class="opts">' + cur.options.map((option, i) => {
-      const isPicked = q.sPicked === option, isCorrect = option === cur.correct;
-      const cls = "opt" + (cur.kind === "kaki" ? " jp" : " jp-sm") +
-        (revealed && isCorrect ? " ok" : revealed && isPicked ? " bad" : "");
-      return '<button class="' + cls + '" data-act="quiz-school-pick" data-v="' + i + '" ' +
-        (revealed ? "disabled" : "") + ">" + esc(option) +
-        (revealed && isCorrect ? " ✓" : revealed && isPicked ? " ✗" : "") + "</button>";
-    }).join("") + "</div>";
-  if (revealed) {
-    const right = q.sPicked === cur.correct;
-    out += '<div style="margin-top:1.25rem"><p class="center">' +
-      (right ? esc(t.correctBang) : esc(t.correctAnswerIs(cur.correct))) +
-      '<span class="font-kanji">' + esc(cur.item.w) + "（" + esc(cur.item.r) + "）</span></p>" +
-      '<button class="btn btn-block" data-act="quiz-school-next" style="margin-top:1rem;min-height:3.25rem">' +
-      esc(q.sIdx + 1 < run.length ? t.nextQuestion : t.seeResult) + "</button></div>";
-  }
-  return out;
-}
 function quizHTML() {
   const t = T(); const q = S.quiz;
+  ensureLevelFilter(q, "level", false);
   let out = '<section aria-label="' + esc(t.quizAria) + '">';
   if (q.practice) {
     return out + practiceSessionHTML(q.practice, "quiz") + "</section>";
@@ -2791,24 +2690,9 @@ function quizHTML() {
   if (q.screen === "mistakes") {
     return out + mistakesListHTML() + "</section>";
   }
-  if (q.schoolRun) {
-    return out + schoolSessionHTML() + "</section>";
-  }
-  if (window.NK && !NK.isApproved()) {
-    out += '<fieldset><legend>' + esc(t.schoolLegend) +
-      ' <span class="font-kanji">・ 漢字テスト</span></legend>' +
-      '<div class="chips" role="group" aria-label="' + esc(t.schoolGradeLegend) + '" style="margin-top:.5rem">' +
-      [1, 2, 3, 4, 5, 6, 7].map((g) =>
-        '<button class="chip font-kanji" data-act="quiz-school-grade" data-v="' + g + '" aria-pressed="' +
-        (q.schoolGrade === g) + '">' + schoolGradeLabel(g) + "</button>").join("") + "</div>" +
-      '<p class="small dim" style="margin-top:.5rem">' + esc(t.schoolPool((SCHOOL[q.schoolGrade] || []).length)) + "</p></fieldset>" +
-      '<button class="btn btn-indigo btn-block" data-act="quiz-school-start" style="margin-top:1.25rem;min-height:3.25rem">' +
-      esc(t.schoolStart) + "</button>";
-    return out + "</section>";
-  }
   out += '<button class="btn btn-ghost btn-block" data-act="quiz-mistakes-open" ' +
     'style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;text-align:left">' +
-    "<span>" + esc(t.mistakesLink(store.mistakes.length)) + '</span><span aria-hidden="true">→</span></button>';
+    "<span>" + esc(t.mistakesLink(jlptMistakes().length)) + '</span><span aria-hidden="true">→</span></button>';
   if (!q.questions) {
     const poolSize = KANJI.filter((e) => inCategory(e, q.level)).length;
     out += '<fieldset><legend>' + esc(t.directionLegend) + '</legend><div class="chips" style="margin-top:.5rem">' +
@@ -2820,16 +2704,7 @@ function quizHTML() {
       '<p class="small dim" style="margin-top:.5rem">' + esc(t.poolCountKanji(poolSize)) + "</p></fieldset>" +
       countPickerHTML(t.countQuestionsLabel, q.count, "quiz-count", false) +
       '<button class="btn btn-block" data-act="quiz-start" style="margin-top:1.75rem;min-height:3.25rem" ' +
-      (poolSize === 0 ? "disabled" : "") + ">" + esc(t.startQuiz) + "</button>" +
-      '<fieldset style="margin-top:2.25rem"><legend>' + esc(t.schoolLegend) +
-      ' <span class="font-kanji">・ 漢字テスト</span></legend>' +
-      '<div class="chips" role="group" aria-label="' + esc(t.schoolGradeLegend) + '" style="margin-top:.5rem">' +
-      [1, 2, 3, 4, 5, 6, 7].map((g) =>
-        '<button class="chip font-kanji" data-act="quiz-school-grade" data-v="' + g + '" aria-pressed="' +
-        (q.schoolGrade === g) + '">' + schoolGradeLabel(g) + "</button>").join("") + "</div>" +
-      '<p class="small dim" style="margin-top:.5rem">' + esc(t.schoolPool((SCHOOL[q.schoolGrade] || []).length)) + "</p></fieldset>" +
-      '<button class="btn btn-indigo btn-block" data-act="quiz-school-start" style="margin-top:1.25rem;min-height:3.25rem">' +
-      esc(t.schoolStart) + "</button>";
+      (poolSize === 0 ? "disabled" : "") + ">" + esc(t.startQuiz) + "</button>";
   } else {
     const current = q.questions[q.idx];
     if (current) {
@@ -2890,7 +2765,7 @@ function quizHTML() {
             '<span class="font-kanji small dim" style="display:block">' + esc(readingLabel(e)) + "</span></span></button></li>").join("") +
           "</ul></div>";
       }
-      const canPractice = q.wrong.length > 0 && store.mistakes.length > 0;
+      const canPractice = q.wrong.length > 0 && jlptMistakes().length > 0;
       if (canPractice) {
         out += '<button class="btn btn-indigo btn-block" data-act="quiz-practice-start" style="margin-top:1.75rem;min-height:3.25rem">' +
           esc(t.practiceMistakes) + "</button>";
@@ -2906,7 +2781,7 @@ function quizHTML() {
 /* ══ Pisanie ══ */
 const CANVAS = 640;
 function writingState() {
-  if (!S.writing) S.writing = { cat: "n5", current: null, showGhost: true, memory: true,
+  if (!S.writing) S.writing = { cat: currentLevelFilter(), current: null, showGhost: true, memory: true,
     compared: false, assessed: null, strokes: [], animPos: 0, strokesShown: false, animFrame: null, drawing: false };
   return S.writing;
 }
@@ -2922,6 +2797,7 @@ function writingPick(entry) {
 }
 function writingHTML() {
   const t = T(); const w = writingState();
+  ensureLevelFilter(w, "cat", false);
   const pool = writingPool();
   let out = '<section aria-label="' + esc(t.writingAria) + '">' +
     '<div data-chips="writing">' + categoryChipsHTML(w.cat, false) + "</div>";
@@ -3232,7 +3108,7 @@ function grammarExercisesHTML() {
 
 /* ══ Słownictwo ══ */
 function vocabState() {
-  if (!S.vocab) S.vocab = { mode: "fiszki", filter: "all", query: "", grammarLevel: 5, grammarQuery: "",
+  if (!S.vocab) S.vocab = { mode: "fiszki", filter: currentLevelFilter(), query: "", grammarLevel: currentPathLevel(), grammarQuery: "",
     deck: [], started: false, idx: 0, flipped: false, known: 0, unknown: 0, deckCount: 20,
     direction: "meaning", questions: null, qIdx: 0, picked: null, score: 0, wrong: [], saved: false,
     quizCount: 10, practiceCount: "all", listPage: 0,
@@ -3241,9 +3117,9 @@ function vocabState() {
   return S.vocab;
 }
 function vocabPool(filter) {
-  if (filter === "review") return VOCAB.filter((v) => store.words[vocabKey(v)] && store.words[vocabKey(v)].status === "learning");
-  if (filter === "all") return VOCAB;
-  return VOCAB.filter((v) => v.lvl === Number(filter[1]));
+  if (filter === "review") return VOCAB.filter((v) => isJlptWord(v) &&
+    store.words[vocabKey(v)] && store.words[vocabKey(v)].status === "learning");
+  return VOCAB.filter((v) => isJlptWord(v) && v.lvl === Number(String(filter)[1]));
 }
 function vocabStartQuiz() {
   const vs = vocabState();
@@ -3269,6 +3145,7 @@ function vocabStartQuiz() {
 }
 function vocabHTML() {
   const t = T(); const vs = vocabState();
+  ensureLevelFilter(vs, "filter", true);
   if (vs.practice) {
     return '<section aria-label="' + esc(t.vocabAria) + '">' + practiceSessionHTML(vs.practice, "vocab") + "</section>";
   }
@@ -3288,7 +3165,7 @@ function vocabHTML() {
     modeBtn("idiomy", t.modeIdioms) + "</div>";
   if (vs.mode !== "gramatyka" && vs.mode !== "idiomy") {
     out += '<div class="chips" role="group" aria-label="' + esc(t.vocabLevelAria) + '" style="margin-top:1rem">' +
-      filterChip("all", t.allWords) + filterChip("n5", "JLPT N5") + filterChip("n4", "JLPT N4") +
+      filterChip("n5", "JLPT N5") + filterChip("n4", "JLPT N4") +
       filterChip("n3", "JLPT N3") + filterChip("n2", "JLPT N2") + filterChip("n1", "JLPT N1") +
       filterChip("review", t.toConsolidate) + "</div>";
   }
@@ -3407,7 +3284,7 @@ function vocabHTML() {
             (!store.furigana ? '<span class="font-kanji small dim">' + esc(v.k) + "</span>" : "") +
             "<span>" + esc(wm(v)) + "</span></li>").join("") + "</ul></div>";
       }
-      const canPractice = vs.wrong.length > 0 && store.mistakes.some((m) => m.kind === "word");
+      const canPractice = vs.wrong.length > 0 && jlptMistakes().some((m) => m.kind === "word");
       if (canPractice) {
         out += countPickerHTML(t.countQuestionsLabel, vs.practiceCount, "vocab-practice-count", true) +
           '<button class="btn btn-indigo btn-block" data-act="vocab-practice-start" style="margin-top:1.25rem;min-height:3.25rem">' +
@@ -3595,7 +3472,7 @@ function idiomsHTML() {
 
 /* ══ Zdania ══ */
 function sentencesState() {
-  if (!S.sent) S.sent = { mode: "fiszki", cat: "n5", deck: [], started: false, idx: 0, flipped: false,
+  if (!S.sent) S.sent = { mode: "fiszki", cat: currentLevelFilter(), deck: [], started: false, idx: 0, flipped: false,
     questions: null, qIdx: 0, picked: null, score: 0 };
   return S.sent;
 }
@@ -3611,7 +3488,7 @@ function buildCloze(pool, count) {
         ? { text: s.text.replace(word.w, "＿＿"), blank: true }
         : { text: s.text, reading: s.reading });
     if (!segments.some((s) => s.blank)) continue;
-    const distractors = shuffle(KANJI.filter((e) => e.k !== entry.k)
+    const distractors = shuffle(KANJI.filter((e) => isJlptKanji(e) && e.k !== entry.k)
       .flatMap((e) => e.words.slice(0, 1).map((w) => w.w)))
       .filter((v, i, arr) => v !== word.w && arr.indexOf(v) === i).slice(0, 3);
     if (distractors.length < 3) continue;
@@ -3621,6 +3498,7 @@ function buildCloze(pool, count) {
 }
 function sentencesHTML() {
   const t = T(); const ss = sentencesState();
+  ensureLevelFilter(ss, "cat", false);
   const pool = KANJI.filter((e) => inCategory(e, ss.cat) && e.sent);
   const modeBtn = (id, label) =>
     '<button class="chip-indigo" data-act="sent-mode" data-v="' + id + '" aria-pressed="' + (ss.mode === id) + '">' + esc(label) + "</button>";
@@ -3911,7 +3789,7 @@ function buildExamSection(spec, level) {
   return out;
 }
 function examState() {
-  if (!S.exam) S.exam = { level: 5, mode: "training", phase: "setup", sections: [], answers: [],
+  if (!S.exam) S.exam = { level: currentPathLevel(), mode: "training", phase: "setup", sections: [], answers: [],
     secIdx: 0, qIdx: 0, selected: null, checked: false, timeLeft: 0, played: new Set(),
     sentToSrs: false, poolTest: null, saved: false, timerId: null, expired: false, autoplayKey: null,
     practice: null };
@@ -4000,7 +3878,7 @@ function examPracticeHTML() {
   if (!cur) {
     return '<div class="center"><p style="margin-top:1rem;font-size:1.875rem;font-weight:700">' +
       pr.score + " / " + pr.items.length + "</p>" +
-      '<p class="dim" style="margin-top:.5rem">' + esc(t.mistakesLeft(store.mistakes.length)) + "</p>" +
+      '<p class="dim" style="margin-top:.5rem">' + esc(t.mistakesLeft(jlptMistakes().length)) + "</p>" +
       '<button class="btn btn-block" data-act="exam-practice-exit" style="margin-top:1.75rem;min-height:3.25rem">' +
       esc(t.backLabel) + "</button></div>";
   }
@@ -4260,6 +4138,7 @@ function examAfterRender() {
 /* ══ Lista kanji ══ */
 function listHTML() {
   const t = T(); const L = S.list;
+  ensureLevelFilter(L, "filter", true);
   const q = L.query.trim().toLowerCase();
   const entries = poolForFilter(L.filter).filter((e) =>
     q === "" || e.k.includes(q) || e.pl.toLowerCase().includes(q) || e.en.toLowerCase().includes(q) ||
@@ -4290,30 +4169,34 @@ function listHTML() {
 /* ══ Postępy ══ */
 function progressHTML() {
   const t = T(); const P = S.progress;
-  const guest = window.NK && !NK.isApproved();
-  const schoolTotal = KANJI.filter((e) => e.grade !== undefined).length;
-  const kRows = Object.values(store.kanji), wRows = Object.values(store.words);
+  /* Postępy tylko JLPT: wcześniejsze wyniki szkolne zostają w danych,
+     ale się nie pokazują. */
+  const jlptEntries = KANJI.filter(isJlptKanji);
+  const jlptTotal = jlptEntries.length;
+  const kRows = jlptEntries.map((e) => store.kanji[e.k]).filter(Boolean);
+  const wRows = VOCAB.filter(isJlptWord).map((v) => store.words[vocabKey(v)]).filter(Boolean);
   const gRows = Object.values(store.grammar);
+  const quizzes = store.quizzes.filter((q) => q.mode !== "school");
   const known = kRows.filter((p) => p.status === "known").length;
   const learning = kRows.filter((p) => p.status === "learning").length;
-  const untouched = KANJI.length - kRows.length;
+  const untouched = jlptTotal - kRows.length;
   const streak = computeStreak();
   const totalAnswers = kRows.reduce((s, p) => s + p.correct + p.wrong, 0);
   const totalCorrect = kRows.reduce((s, p) => s + p.correct, 0);
   const accuracy = totalAnswers > 0 ? Math.round((totalCorrect / totalAnswers) * 100) : null;
-  const bestQuiz = store.quizzes.length > 0 ? Math.max(...store.quizzes.map((q) => q.score / q.total)) : null;
+  const bestQuiz = quizzes.length > 0 ? Math.max(...quizzes.map((q) => q.score / q.total)) : null;
   const knownWords = wRows.filter((w) => w.status === "known").length;
   const learningWords = wRows.filter((w) => w.status === "learning").length;
-  const srsDueCount = kRows.filter(isDueRow).length + wRows.filter(isDueRow).length;
+  const srsDueCount = dueJlptKanji().length + dueJlptWords().length;
   const grammarCorrect = gRows.reduce((s, g) => s + g.correct, 0);
   const grammarTotal = gRows.reduce((s, g) => s + g.correct + g.wrong, 0);
   const grammarAccuracy = grammarTotal > 0 ? Math.round((grammarCorrect / grammarTotal) * 100) : null;
-  const hasAny = kRows.length > 0 || wRows.length > 0 || gRows.length > 0 || store.quizzes.length > 0;
+  const hasAny = kRows.length > 0 || wRows.length > 0 || gRows.length > 0 || quizzes.length > 0;
   const quizModeLabel = (q) =>
     q.mode === "meaning" ? t.quizModeMeaning : q.mode === "reading" ? t.quizModeReading :
     q.mode === "vocab" ? t.quizModeVocab : q.mode === "reverse" ? t.quizModeReverse :
     q.mode === "mixed" ? t.quizModeMixed : q.mode === "grammar" ? t.quizModeGrammar :
-    q.mode === "exam" ? t.quizModeExam(q.level) : q.mode === "school" ? t.schoolLegend : q.mode;
+    q.mode === "exam" ? t.quizModeExam(q.level) : q.mode;
   const statCard = (label, value, sub) =>
     '<div class="card"><p style="font-size:1.875rem;font-weight:700">' + esc(value) + "</p>" +
     '<p class="small" style="margin-top:.25rem;font-weight:500">' + esc(label) + "</p>" +
@@ -4326,15 +4209,9 @@ function progressHTML() {
         (st ? '<span class="dot" style="right:.25rem;top:.25rem;background:' +
           (st === "known" ? "var(--accent)" : "var(--indigo)") + '"></span>' : "") + "</button>";
     }).join("") + "</div>";
-  const jlptGroups = [
-    ...[5, 4, 3, 2, 1].map((lvl) => ({ title: "JLPT N" + lvl, jp: false, entries: KANJI.filter((e) => e.lvl === lvl) })),
-    { title: t.outsideJlptGroup, jp: false, entries: KANJI.filter((e) => e.lvl === null) },
-  ].filter((g) => g.entries.length > 0);
-  const schoolGroups = [
-    ...[1, 2, 3, 4, 5, 6].map((g) => ({ title: "小学校" + g + "年", jp: true, entries: KANJI.filter((e) => e.grade === g) })),
-    { title: "中学校", jp: true, entries: KANJI.filter((e) => e.grade === 7) },
-    { title: t.outsideSchoolGroup, jp: false, entries: KANJI.filter((e) => e.grade === undefined) },
-  ].filter((g) => g.entries.length > 0);
+  const groups = [5, 4, 3, 2, 1].map((lvl) =>
+    ({ title: "JLPT N" + lvl, entries: KANJI.filter((e) => e.lvl === lvl) }))
+    .filter((g) => g.entries.length > 0);
   let out = '<section aria-label="' + esc(t.progressAria) + '">';
   if (!hasAny) {
     out += '<div class="center" style="padding:2rem 0"><p class="font-kanji" style="font-size:3.75rem">始</p>' +
@@ -4342,30 +4219,28 @@ function progressHTML() {
   } else {
     out += '<div class="card" style="padding:1.25rem"><div style="display:flex;align-items:baseline;justify-content:space-between">' +
       '<p class="small dim" style="font-weight:500">' + esc(t.masteredKanji) + '</p><p class="small dim">' +
-      esc(t.ofCount(known, guest ? schoolTotal : KANJI.length)) + "</p></div>" +
+      esc(t.ofCount(known, jlptTotal)) + "</p></div>" +
       '<div class="progress tall" style="margin-top:.75rem" role="progressbar" aria-valuenow="' + known +
-      '" aria-valuemin="0" aria-valuemax="' + (guest ? schoolTotal : KANJI.length) + '" aria-label="' + esc(t.masteredKanji) +
-      '"><div style="width:' + (known / (guest ? schoolTotal : KANJI.length)) * 100 + '%"></div></div>' +
+      '" aria-valuemin="0" aria-valuemax="' + jlptTotal + '" aria-label="' + esc(t.masteredKanji) +
+      '"><div style="width:' + (known / jlptTotal) * 100 + '%"></div></div>' +
       '<p class="small dim" style="margin-top:.75rem">' + esc(t.progressInLine(learning, untouched)) + "</p></div>" +
       '<div class="stat-grid" style="margin-top:1rem">' +
       statCard(t.statStreak, streak > 0 ? String(streak) : "—", streak > 0 ? t.keepGoing : undefined) +
       statCard(t.statAccuracy, accuracy !== null ? accuracy + "%" : "—", t.statAccuracySub(totalCorrect, totalAnswers)) +
-      statCard(t.statQuizzes, String(store.quizzes.length),
+      statCard(t.statQuizzes, String(quizzes.length),
         bestQuiz !== null ? t.bestScoreSub(Math.round(bestQuiz * 100)) : undefined) +
-      statCard(t.statKnownKanji, String(known), t.inCatalogSub(guest ? schoolTotal : KANJI.length)) +
-      (guest ? "" :
+      statCard(t.statKnownKanji, String(known), t.inCatalogSub(jlptTotal)) +
       statCard(t.statKnownWords, String(knownWords), t.onListsSub(VOCAB.length)) +
-      statCard(t.statWordsReview, String(learningWords), learningWords > 0 ? t.wordsReviewSubYes : t.noneKeepGoing)) +
-      statCard(t.statSrsDue, String(guest ? kRows.filter(isDueRow).length : srsDueCount),
-        (guest ? kRows.filter(isDueRow).length : srsDueCount) > 0 ? t.srsDueSubYes : t.srsDueSubNo) +
-      (guest ? "" :
+      statCard(t.statWordsReview, String(learningWords), learningWords > 0 ? t.wordsReviewSubYes : t.noneKeepGoing) +
+      statCard(t.statSrsDue, String(srsDueCount),
+        srsDueCount > 0 ? t.srsDueSubYes : t.srsDueSubNo) +
       statCard(t.statGrammar, grammarAccuracy !== null ? grammarAccuracy + "%" : "—",
-        grammarTotal > 0 ? t.statGrammarSub(grammarCorrect, grammarTotal) : t.statGrammarSubNo)) +
+        grammarTotal > 0 ? t.statGrammarSub(grammarCorrect, grammarTotal) : t.statGrammarSubNo) +
       "</div>";
-    if (store.quizzes.length > 0) {
+    if (quizzes.length > 0) {
       out += '<div style="margin-top:1.75rem"><h3 style="font-size:1rem;font-weight:600">' + esc(t.quizHistory) +
         '</h3><ul class="divide" style="margin-top:.5rem">' +
-        store.quizzes.filter((q) => !guest || q.mode === "school").slice(0, 8).map((q) =>
+        quizzes.slice(0, 8).map((q) =>
           '<li style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 0">' +
           '<span class="small dim">' +
           new Date(q.createdAt).toLocaleDateString(uiLang() === "ja" ? "ja-JP" : lang() === "en" ? "en-GB" : "pl-PL", { day: "numeric", month: "long" }) +
@@ -4373,21 +4248,12 @@ function progressHTML() {
         "</ul></div>";
     }
   }
-  const groups = guest ? schoolGroups.filter((g) => g.jp) : P.groupBy === "jlpt" ? jlptGroups : schoolGroups;
-  out += '<div style="margin-top:2rem"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem">' +
+  out += '<div style="margin-top:2rem">' +
     '<h3 style="font-size:1rem;font-weight:600">' + esc(t.allKanji) + "</h3>" +
-    (guest ? "" : '<div role="group" aria-label="' + esc(t.groupingAria) +
-    '" style="display:flex;gap:.25rem;border-radius:.75rem;padding:.25rem;background:var(--surface);border:1px solid var(--border)">' +
-    '<button data-act="progress-group" data-v="jlpt" aria-pressed="' + (P.groupBy === "jlpt") +
-    '" style="border-radius:.5rem;padding:.375rem .75rem;font-size:.875rem;font-weight:500;min-height:2.25rem;' +
-    (P.groupBy === "jlpt" ? "background:var(--accent);color:#fff" : "") + '">JLPT</button>' +
-    '<button class="font-kanji" data-act="progress-group" data-v="school" aria-pressed="' + (P.groupBy === "school") +
-    '" style="border-radius:.5rem;padding:.375rem .75rem;font-size:.875rem;font-weight:500;min-height:2.25rem;' +
-    (P.groupBy === "school" ? "background:var(--accent);color:#fff" : "") + '">学校</button></div>') + "</div>" +
     '<p class="small dim" style="margin-top:.25rem">' + esc(t.dotsNote) + "</p>" +
     groups.map((g) =>
-      '<div style="margin-top:1.25rem"><h4 class="small dim' + (g.jp ? " font-kanji" : "") +
-      '" style="font-weight:600">' + esc(g.title) + " (" + g.entries.length + ")</h4>" + kanjiGrid(g.entries) + "</div>").join("") +
+      '<div style="margin-top:1.25rem"><h4 class="small dim" style="font-weight:600">' +
+      esc(g.title) + " (" + g.entries.length + ")</h4>" + kanjiGrid(g.entries) + "</div>").join("") +
     "</div>";
   if (hasAny) {
     out += '<div style="margin-top:2.5rem;border-top:1px solid var(--border);padding-top:1.25rem">';
@@ -4456,9 +4322,10 @@ document.addEventListener("click", (ev) => {
     case "detail-close": detailChar = null; render(); return;
     case "download": downloadSelf(); return;
     case "chip": {
+      if (!/^n[1-5]$/.test(v || "") && v !== "review") return;
       if (chipsScope === "flash") { S.flash.filter = v; S.flash.started = false; }
       else if (chipsScope === "quiz") { if (v !== "review") S.quiz.level = v; }
-      else if (chipsScope === "writing") { if (v !== "review") { writingState().cat = v; } }
+      else if (chipsScope === "writing") { if (v !== "review") { writingState().cat = v; writingState().current = null; } }
       else if (chipsScope === "sent") { if (v !== "review") { const ss = sentencesState(); ss.cat = v; ss.started = false; ss.questions = null; } }
       else if (chipsScope === "list") { S.list.filter = v; }
       render(); return;
@@ -4541,7 +4408,7 @@ document.addEventListener("click", (ev) => {
     case "quiz-mistakes-close": S.quiz.screen = "main"; render(); return;
     case "quiz-practice-count": S.quiz.practiceCount = v === "all" ? "all" : Number(v); render(); return;
     case "quiz-practice-start": {
-      const qs = applyCount(buildPracticeQuestions(store.mistakes), S.quiz.practiceCount);
+      const qs = applyCount(buildPracticeQuestions(jlptMistakes()), S.quiz.practiceCount);
       if (qs.length > 0) S.quiz.practice = { questions: qs, idx: 0, picked: null, score: 0 };
       render(); return;
     }
@@ -4561,30 +4428,6 @@ document.addEventListener("click", (ev) => {
       render(); return;
     }
     case "quiz-practice-exit": S.quiz.practice = null; S.quiz.screen = "mistakes"; render(); return;
-    /* Tryb szkolny */
-    case "quiz-school-grade": S.quiz.schoolGrade = Number(v); render(); return;
-    case "quiz-school-start": {
-      const q = S.quiz;
-      q.schoolRun = buildSchoolQuestions(SCHOOL[q.schoolGrade] || []);
-      q.sIdx = 0; q.sPicked = null; q.sScore = 0; q.sWrong = []; q.sSaved = false;
-      render(); return;
-    }
-    case "quiz-school-pick": {
-      const q = S.quiz; const cur = q.schoolRun[q.sIdx];
-      if (!cur || q.sPicked !== null) return;
-      const option = cur.options[Number(v)];
-      q.sPicked = option;
-      if (option === cur.correct) q.sScore++; else q.sWrong.push(cur.item);
-      render(); return;
-    }
-    case "quiz-school-next": { const q = S.quiz; q.sPicked = null; q.sIdx++; render(); return; }
-    case "quiz-school-replay": {
-      const q = S.quiz;
-      q.schoolRun = buildSchoolQuestions(SCHOOL[q.schoolGrade] || [], q.sWrong);
-      q.sIdx = 0; q.sPicked = null; q.sScore = 0; q.sWrong = []; q.sSaved = false;
-      render(); return;
-    }
-    case "quiz-school-exit": S.quiz.schoolRun = null; render(); return;
     /* Pisanie */
     case "write-pick": writingPick(KANJI_BY_CHAR[v]); render(); return;
     case "write-random": {
@@ -4660,6 +4503,7 @@ document.addEventListener("click", (ev) => {
     /* Słownictwo */
     case "vocab-mode": vocabState().mode = v; render(); return;
     case "vocab-filter": {
+      if (!/^n[1-5]$/.test(v || "") && v !== "review") return;
       const vs = vocabState();
       vs.filter = v; vs.started = false; vs.questions = null; vs.listPage = 0;
       render(); return;
@@ -4719,7 +4563,7 @@ document.addEventListener("click", (ev) => {
     case "vocab-practice-count": vocabState().practiceCount = v === "all" ? "all" : Number(v); render(); return;
     case "vocab-practice-start": {
       const vs = vocabState();
-      const qs = applyCount(buildPracticeQuestions(store.mistakes.filter((m) => m.kind === "word")), vs.practiceCount);
+      const qs = applyCount(buildPracticeQuestions(jlptMistakes().filter((m) => m.kind === "word")), vs.practiceCount);
       if (qs.length > 0) vs.practice = { questions: qs, idx: 0, picked: null, score: 0 };
       render(); return;
     }
@@ -4902,7 +4746,6 @@ document.addEventListener("click", (ev) => {
     }
     case "exam-practice-exit": examState().practice = null; render(); return;
     /* Postępy */
-    case "progress-group": S.progress.groupBy = v; render(); return;
     case "progress-reset": S.progress.confirmReset = true; render(); return;
     case "progress-reset-no": S.progress.confirmReset = false; render(); return;
     case "progress-reset-yes": {
@@ -5004,6 +4847,7 @@ NK.authBarHTML = function () {
     esc((NK.user && (NK.user.name || NK.user.email)) || "") +
     ' <span style="opacity:.75">(' + esc(NK.roleLabel()) + ")</span></span>" +
     '<span class="spacer"></span>' +
+    '<a class="pill" style="text-decoration:none" href="https://dariuszt007.github.io/kanji-school/" target="_blank" rel="noreferrer">Kanji <span class="font-kanji">小学校</span> ↗</a>' +
     '<button class="pill" data-act="nk-signout">' + nkL("Wyloguj się", "Sign out", "ログアウト") + "</button></div>";
 };
 
@@ -5689,6 +5533,10 @@ function nkDefaultLevel() {
   for (const lvl of NK_LEVELS) if (!nkLevelComplete(lvl)) return lvl;
   return 1;
 }
+NK.currentPathLevel = function () {
+  if (NK.ui.level === null) NK.ui.level = nkDefaultLevel();
+  return NK.ui.level;
+};
 function nkStarsFor(ratio) { return ratio >= 0.98 ? 3 : ratio >= 0.94 ? 2 : ratio >= 0.9 ? 1 : 0; }
 function nkAddDailyXp(n) {
   const p = nkLoadPath();
@@ -5724,11 +5572,7 @@ function nkPathStreak() {
   while (days.has(dayKey(cursor))) { streak++; cursor.setDate(cursor.getDate() - 1); }
   return streak;
 }
-function nkDueCount() {
-  return Object.values(store.kanji).filter(isDueRow).length +
-    Object.values(store.words).filter(isDueRow).length +
-    store.mistakes.length;
-}
+function nkDueCount() { return jlptDueCount(); }
 function nkUnitEntries(unit) {
   return Array.from(unit.kanjiStr).map((k) => KANJI_BY_CHAR[k]).filter(Boolean);
 }
@@ -5797,8 +5641,7 @@ NK.pathCtaHTML = function () { return ""; };
 NK.pathHTML = function () {
   if (NK.session) return nkSessionHTML();
   const p = nkLoadPath();
-  if (NK.ui.level === null) NK.ui.level = nkDefaultLevel();
-  const level = NK.ui.level;
+  const level = NK.currentPathLevel();
   const units = nkUnits(level);
   const flat = nkFlatNodes(level);
   const doneCount = flat.filter((n) => nkNodeDone(n.id)).length;
@@ -6076,13 +5919,13 @@ function nkStartSession(nodeId) {
       questions: shuffle(nkMixedQuestions(level, null, { vocab: 10, grammar: 8, reading: 6, listening: 6 })),
       idx: 0, picked: null, answers: [], score: 0, phase: "run", deadline: Date.now() + 30 * 60000 };
   } else if (nodeId === "srs") {
-    const dueKanji = KANJI.filter((e) => isDueRow(store.kanji[e.k])).slice(0, 10)
+    const dueKanji = dueJlptKanji().slice(0, 10)
       .map((e) => ({ type: "kanji", entry: e }));
-    const dueWords = VOCAB.filter((v) => isDueRow(store.words[vocabKey(v)])).slice(0, 10)
+    const dueWords = dueJlptWords().slice(0, 10)
       .map((v) => ({ type: "word", entry: v }));
     const items = shuffle(dueKanji.concat(dueWords)).slice(0, 10);
     if (items.length === 0) {
-      if (store.mistakes.length > 0) { tab = "quiz"; S.quiz.screen = "mistakes"; render(); }
+      if (jlptMistakes().length > 0) { tab = "quiz"; S.quiz.screen = "mistakes"; render(); }
       return;
     }
     NK.session = { kind: "srs", title: nkL("Powtórki SRS", "SRS reviews", "SRS復習"),
@@ -6371,7 +6214,7 @@ NK.kanjiHTML = function () {
   let out = '<section aria-label="KANJI"><h2 style="font-size:1.5rem;font-weight:800">KANJI <span class="font-kanji">漢字</span></h2>' +
     '<div class="nk-stats" style="margin-top:.75rem">' +
     '<span class="nk-stat">' + nkL("Powtórki SRS: ", "SRS reviews: ", "SRS復習：") + due + "</span>" +
-    '<span class="nk-stat">' + nkL("Błędy: ", "Mistakes: ", "間違い：") + store.mistakes.length + "</span>" +
+    '<span class="nk-stat">' + nkL("Błędy: ", "Mistakes: ", "間違い：") + jlptMistakes().length + "</span>" +
     '<span class="nk-stat">' + nkL("Znam: ", "Known: ", "覚えた：") + knownKanjiCount() + "/" + KANJI.length + "</span></div>";
   if (due > 0) {
     out += '<button class="btn btn-block" data-act="nk-node" data-v="srs" style="margin-top:1rem;min-height:3.25rem">' +
