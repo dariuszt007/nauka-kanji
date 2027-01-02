@@ -363,7 +363,7 @@ body.nk-starting #app{min-height:100vh;min-height:100dvh;background-color:#f8f2e
   padding-right:clamp(.25rem,6vw,4rem);margin:-.4rem 0}
 .nk-owl{width:clamp(7.5rem,30vw,10.5rem);height:auto;display:block;pointer-events:none}
 .nk-continue{position:sticky;bottom:calc(.55rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  z-index:6;margin-top:1.4rem;text-align:center;background:rgba(247,240,221,.92);
+  z-index:6;margin-top:1.4rem;text-align:center;background:#f7f0dd;opacity:1;
   border-radius:1.3rem;padding:.55rem .55rem .65rem;box-shadow:0 -4px 18px rgba(120,90,40,.14)}
 .nk-continue .btn{width:100%;min-height:3.9rem;font-size:1.15rem;font-weight:800;border-radius:1.1rem;
   line-height:1.5;background:linear-gradient(180deg,#3cb85c,#1f9d4d);color:#fff;border-radius:1.45rem;
@@ -459,6 +459,32 @@ body.nk-starting #app{min-height:100vh;min-height:100dvh;background-color:#f8f2e
   .nk-unit-banner .in{max-width:72%}
   .nk-unit-banner .art{max-width:76%}
   .nk-path-head .nk-path-title{font-size:.95rem}
+}
+/* Ścieżka na iPhonie wygląda dobrze (zrzuty użytkownika) — design bez
+   zmian. Tylko: jasne kremowe tło i ciemny tekst wprost na każdym
+   przodku panelu (html/body/#app/main/.nk-view/panel/jednostka/droga)
+   także w trybie ciemnym, karta Kontynuuj w pełni nieprześwitująca
+   (napisy i punkty nie prześwitują spod niej) z odstępem na końcu
+   panelu oraz cała sowa bez przyciętego dołu. */
+html,body,#app,main,.nk-view{background-color:#f8f2e2!important;color:#211d18!important;
+  color-scheme:only light!important;forced-color-adjust:none!important}
+.nk-path{overflow:visible!important;background-color:#f7f0dd!important;color:#211d18!important}
+.nk-unit,.nk-road{background-color:#f7f0dd!important;color:#211d18!important}
+.nk-path-top .nk-pill-stat{flex:none}
+.nk-path-head .nk-path-sub{white-space:normal}
+.nk-node.current .stars{left:23%}
+.nk-owl-row{z-index:2;margin-bottom:.6rem}
+.nk-owl{aspect-ratio:350/406;object-fit:contain;overflow:visible}
+.nk-continue{background:#f7f0dd!important;background-color:#f7f0dd!important;
+  background-image:none!important;opacity:1!important;color:#211d18!important}
+.nk-continue-spacer{height:calc(9.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (prefers-color-scheme:dark){
+  html,body,#app,main,.nk-view{background-color:#f8f2e2!important;color:#211d18!important;
+    color-scheme:only light!important}
+  .nk-path,.nk-unit,.nk-road{background-color:#f7f0dd!important;color:#211d18!important}
+  .nk-continue{background:#f7f0dd!important;background-color:#f7f0dd!important;opacity:1!important}
+  .nk-path-title,.nk-node-label{color:#211d18!important}
+  .nk-path-sub,.nk-node-instr,.nk-continue .instr{color:#5f5546!important}
 }
 .nk-session{max-width:34rem;margin:0 auto}
 .nk-stars-big{font-size:2.5rem;color:var(--nk-gold);letter-spacing:.2em;text-align:center}
@@ -8478,10 +8504,13 @@ function nkStarsHTML(n) {
 }
 /* Znacznik układu Ścieżki w renderowanym DOM (data-path-layout):
    pozwala od razu sprawdzić na żywej stronie, czy wdrożony plik jest
-   aktualny — duolingo-wave-v9 = ścieżka jak Duolingo wg zaakceptowanego
+   aktualny — duolingo-wave-v10 = ścieżka jak Duolingo wg zaakceptowanego
    przykładu: baner jednostki, dyski punktów w fali, sowa, jeden zielony
-   Kontynuuj na dole; cały materiał i liczniki pokrycia bez zmian. */
-const NK_PATH_LAYOUT = "duolingo-wave-v9";
+   Kontynuuj na dole; cały materiał i liczniki pokrycia bez zmian.
+   v10: jasny panel na każdym przodku także w trybie ciemnym iPhone'a,
+   gwiazdki przy bieżącym punkcie, karta Kontynuuj w pełni
+   nieprześwitująca, cała sowa; design jak na zrzutach użytkownika. */
+const NK_PATH_LAYOUT = "duolingo-wave-v10";
 /* Grafika Ścieżki wycięta z zaakceptowanego przykładu (dyski punktów
    ukończony=zielony / zamknięty=szary, bieżący=czerwona wiśnia, cała sowa
    bez frędzli, płomień, klejnot, zielony baner Fuji/torii/wiśnia bez
@@ -8614,14 +8643,15 @@ NK.pathHTML = function () {
       const done = nkNodeDone(id);
       const open = nkNodeUnlocked(level, flatIdx);
       const isCurrent = id === currentId;
-      /* Trzy stany jak na przykładzie, bez mieszania: bieżący duży czerwony
-         z wiśnią i „Teraz” (także gdy częściowo zrobiony — bez gwiazdek),
-         ukończony zielony z gwiazdkami, reszta szara (kłódka tylko, gdy
-         punkt naprawdę zamknięty). */
+      /* Trzy stany jak na przykładzie: bieżący duży czerwony z wiśnią
+         i „Teraz”, ukończony zielony z gwiazdkami, reszta szara (kłódka
+         tylko, gdy punkt naprawdę zamknięty). Punkt wcześniej zaliczony,
+         ale z niedokończonym materiałem (np. Słownictwo 7/45) jest
+         bieżący i pokazuje swoje prawdziwe gwiazdki przy czerwonym dysku. */
       const state = isCurrent ? "current" : done ? "done" : "locked";
       const cls = (type.id === "gate" && !isCurrent ? "gate " : "") + state;
       const disc = isCurrent ? NK_PATH_ART.current : NK_PATH_ART[type.id][state];
-      const stars = done && !isCurrent ? (p.nodes[id].stars || 0) : 0;
+      const stars = done ? (p.nodes[id].stars || 0) : 0;
       const lock = !open && !done && !isCurrent ?
         '<span class="lock" aria-hidden="true">' + nkLockSVG() + "</span>" : "";
       const now = isCurrent ? '<span class="nk-now">' +
@@ -8637,13 +8667,13 @@ NK.pathHTML = function () {
             done ? nkL(", zaliczone", ", completed", "、完了") :
             open ? "" : nkL(", zablokowane", ", locked", "、ロック中"))) + '">' +
         '<img class="disc" src="' + disc + '" alt="">' +
-        lock + (stars || (done && !isCurrent) ? nkStarsHTML(stars) : "") + "</button>" +
+        lock + (stars || done ? nkStarsHTML(stars) : "") + "</button>" +
         '<span class="nk-node-label">' + jpAutoHTML(nkNodeLabel(type)) + "</span>" +
         '<span class="nk-node-instr">' + jpAutoHTML(nkNodeInstrCount(unit, type)) + "</span>" +
         "</div></div>";
       /* Sowa z przykładu stoi obok ścieżki bieżącej jednostki. */
       if (unit.idx === owlUnitIdx && ti === 3) {
-        out += '<div class="nk-owl-row"><img class="nk-owl" src="' + NK_PATH_ART.owl + '" alt=""></div>';
+        out += '<div class="nk-owl-row"><img class="nk-owl" width="350" height="406" src="' + NK_PATH_ART.owl + '" alt=""></div>';
       }
     });
     out += "</div></div>";
