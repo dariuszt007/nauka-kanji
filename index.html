@@ -357,6 +357,155 @@ nav.tabs.main button{flex:1 1 30%}
 .nk-ict-mode[aria-pressed="true"]{background:var(--indigo);color:#fff}
 @media (min-width:640px){nav.tabs.main button{flex:1 1 0}}
 
+/* ── tryb skupienia ćwiczenia ──
+   Podczas ćwiczenia duży nagłówek strony, pasek konta i zakładki znikają;
+   zostaje cienki pasek (wyjście, postęp, furigana), a pytanie, odpowiedzi,
+   wyjaśnienie i przycisk „Następne” mieszczą się na jednym ekranie bez
+   ręcznego przewijania. Klasy nk-fit-1..3 dokłada nkFocusFit(), gdy treść
+   nie mieści się w wysokości ekranu (poziom telefonu, długie wyjaśnienie);
+   przycisk następnego zadania jest wtedy przyklejony do dołu ekranu. */
+body.nk-focus main{padding:.5rem .75rem
+  calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.nk-focus main>div{margin-top:.5rem!important}
+.nk-focus-bar{display:flex;align-items:center;gap:.5rem}
+.nk-focus-bar .pill{min-height:2.25rem;padding:.3rem .8rem;font-size:.8125rem;flex:none}
+.nk-focus-bar .pill .st{opacity:.75}
+.nk-focus-prog{flex:1;text-align:center;font-size:.875rem;font-weight:600;color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.nk-focus header.top,body.nk-focus .nk-authbar,body.nk-focus nav.tabs.main,
+body.nk-focus .toggles,body.nk-focus [data-chips],body.nk-focus .nk-ict-modes,
+body.nk-focus .nk-ict-head,body.nk-focus [data-act="quiz-mistakes-open"],
+body.nk-focus details.topic,body.nk-focus .nk-gram-ref{display:none!important}
+body.nk-focus div:has(>button[data-act="vocab-mode"]),
+body.nk-focus div:has(>button[data-act="sent-mode"]),
+body.nk-focus div:has(>button[data-act="gram-kind"]),
+body.nk-focus div:has(>button[data-act="idiom-cat"]),
+body.nk-focus div:has(>button[data-act="idiom-view"]),
+body.nk-focus div:has(>button[data-act="vocab-filter"]){display:none!important}
+body.nk-focus .nk-session [data-act="nk-session-exit"].pill,
+body.nk-focus [data-act="nk-ict-train-exit"].pill,
+body.nk-focus [data-act="nk-ict-exit"].pill{display:none}
+body.nk-focus .nk-session>p.small{display:none}
+body.nk-focus .card-lg{padding:1.1rem 1rem;border-radius:1.25rem;margin-top:.75rem!important}
+body.nk-focus .card{padding:.85rem 1rem}
+body.nk-focus .opts{gap:.5rem;margin-top:.75rem}
+body.nk-focus .opt{min-height:3rem;padding:.6rem .9rem}
+body.nk-focus .feedback{margin-top:.75rem;padding:.65rem .9rem;line-height:1.55}
+body.nk-focus .progress{margin-top:.5rem!important}
+body.nk-focus .pill{min-height:2.25rem;padding:.35rem .85rem}
+body.nk-focus .chip-indigo{min-height:2.5rem}
+body.nk-focus .nk-prompt-big{font-size:3.25rem!important;line-height:1.25!important}
+body.nk-focus .nk-prompt-text{font-size:1.35rem!important;line-height:1.65!important}
+body.nk-focus .big-kanji{font-size:5.5rem}
+body.nk-focus .flip-scene{margin-top:.5rem!important}
+body.nk-focus .flip-inner{min-height:0!important;height:min(42dvh,21rem)}
+body.nk-focus .flip-face{padding:1rem}
+body.nk-focus .write-box{width:min(100%,24rem,calc(100dvh - 470px))!important;
+  min-width:190px;margin:.6rem auto 0!important}
+body.nk-focus section>div{margin-top:.5rem!important}
+body.nk-focus .grid2,body.nk-focus .grid2-sm{margin-top:.6rem!important}
+body.nk-focus .grid2 .btn,body.nk-focus .grid2 .chip-indigo{min-height:2.6rem!important}
+/* Wrapper informacji zwrotnej nie może ograniczać przyklejonego przycisku
+   „Następne” (klasa doklejana w nkFocusFit). */
+body.nk-focus .nk-sticky-wrap{display:contents}
+body.nk-focus .nk-sticky-wrap>p:first-child{margin-top:.6rem}
+/* Przycisk następnego zadania / sprawdzenia zawsze widoczny na dole. */
+body.nk-focus [data-act="nk-q-next"],body.nk-focus [data-act="nk-card-next"],
+body.nk-focus [data-act="nk-grammar-check"],body.nk-focus [data-act="nk-tile-check"],
+body.nk-focus [data-act="nk-type-check"],body.nk-focus [data-act="nk-write-check"],
+body.nk-focus [data-act="quiz-next"],body.nk-focus [data-act="quiz-practice-next"],
+body.nk-focus [data-act="vocab-next"],body.nk-focus [data-act="vocab-practice-next"],
+body.nk-focus [data-act="exam-next"],body.nk-focus [data-act="exam-practice-next"],
+body.nk-focus [data-act="sent-next"],body.nk-focus [data-act="sent-flip"],
+body.nk-focus [data-act="gram-next"],body.nk-focus [data-act="flash-check-start"],
+body.nk-focus [data-act="flash-check-next"],body.nk-focus [data-act="vocab-check-start"],
+body.nk-focus [data-act="vocab-check-next"],body.nk-focus [data-act="sent-check-start"],
+body.nk-focus [data-act="sent-check-next"],body.nk-focus [data-act="idiom-check-start"],
+body.nk-focus [data-act="idiom-check-next"],body.nk-focus [data-act="nk-ict-train-next"],
+body.nk-focus .nk-session [data-act="nk-session-exit"].btn-block{
+  position:sticky;z-index:5;
+  bottom:calc(.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 6px 18px rgba(28,25,23,.22)}
+body.nk-focus .grid2:has(>button[data-act="nk-ict-next"]),
+body.nk-focus .grid2:has(>button[data-act="nk-ict-finish"]){
+  position:sticky;z-index:5;
+  bottom:calc(.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.nk-focus .grid2:has(>button[data-act="nk-ict-next"]) .btn,
+body.nk-focus .grid2:has(>button[data-act="nk-ict-finish"]) .btn{
+  box-shadow:0 6px 18px rgba(28,25,23,.22)}
+/* Pisanie palcem: przed sprawdzeniem przyklejone „Sprawdź kreski”,
+   po sprawdzeniu „Następny znak” (nie oba naraz). */
+body.nk-focus.nk-writing [data-act="write-check"],
+body.nk-focus:not(.nk-writing) [data-act="write-random"]{
+  position:sticky;z-index:5;
+  bottom:calc(.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 6px 18px rgba(28,25,23,.22)}
+/* Dopasowanie do wysokości ekranu: kolejne poziomy kompresji. */
+body.nk-fit-1 .card-lg{padding:.85rem .9rem}
+body.nk-fit-1 .nk-prompt-big{font-size:2.6rem!important}
+body.nk-fit-1 .nk-prompt-text{font-size:1.2rem!important;line-height:1.55!important}
+body.nk-fit-1 .opt{min-height:2.75rem;padding:.5rem .85rem}
+body.nk-fit-1 .feedback{font-size:.8125rem;line-height:1.5}
+body.nk-fit-1 .flip-inner{height:min(36dvh,18rem)}
+body.nk-fit-1 .write-box{width:min(100%,22rem,calc(100dvh - 510px))!important}
+body.nk-fit-2 .card-lg{padding:.7rem .85rem}
+body.nk-fit-2 .nk-prompt-big{font-size:2.1rem!important}
+body.nk-fit-2 .nk-prompt-text{font-size:1.1rem!important;line-height:1.5!important}
+body.nk-fit-2 .opts{gap:.4rem;margin-top:.6rem}
+body.nk-fit-2 .opt{min-height:2.6rem;padding:.45rem .8rem;font-size:.9375rem}
+body.nk-fit-2 .feedback{font-size:.8rem;line-height:1.45;max-height:24dvh;overflow-y:auto}
+body.nk-fit-2 .flip-inner{height:min(30dvh,15rem)}
+body.nk-fit-2 .write-box{width:min(100%,20rem,calc(100dvh - 550px))!important;min-width:170px}
+body.nk-fit-2 .big-kanji{font-size:4rem}
+body.nk-fit-2 .btn-block{min-height:2.9rem!important}
+body.nk-fit-2 p:has(>.skill-dots){display:none}
+body.nk-fit-3 main{padding-top:.35rem}
+body.nk-fit-3 main>div{margin-top:.35rem!important}
+body.nk-fit-3 .opts{grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.5rem}
+body.nk-fit-3 .opt{font-size:.875rem;min-height:2.3rem;padding:.4rem .7rem;line-height:1.35}
+body.nk-fit-3 .opt.jp{font-size:1.15rem}
+body.nk-fit-3 .opt.jp-sm{font-size:1.05rem}
+body.nk-fit-3 .nk-prompt-big{font-size:1.65rem!important}
+body.nk-fit-3 .nk-prompt-text{font-size:1.05rem!important;line-height:1.45!important}
+body.nk-fit-3 .card-lg{padding:.5rem .75rem}
+body.nk-fit-3 .card-lg>p.dim{font-size:.8rem;margin-top:.4rem!important;line-height:1.4}
+body.nk-fit-3 .feedback{max-height:11dvh;padding:.5rem .8rem;margin-top:.5rem}
+body.nk-fit-3 .nk-sticky-wrap>p{max-height:11dvh;overflow-y:auto}
+body.nk-fit-3 .flip-inner{height:min(20dvh,12rem)}
+body.nk-fit-3 .write-box{width:min(100%,18rem,calc(100dvh - 590px))!important;min-width:150px}
+body.nk-fit-3 .btn-block{min-height:2.6rem!important}
+body.nk-fit-3 .nk-focus-bar .pill{min-height:2rem}
+body.nk-fit-3 .progress{display:none}
+body.nk-fit-3 .nk-session>div:first-child:not(:has(#nk-timer)){display:none!important}
+body.nk-fit-3 .nk-write-layout .badge{display:none}
+body.nk-fit-3 button[data-act="quiz-end"]:not(.pill),
+body.nk-fit-3 button[data-act="vocab-quiz-end"]:not(.pill),
+body.nk-fit-3 button[data-act="flash-end"]:not(.pill),
+body.nk-fit-3 button[data-act="vocab-end"]:not(.pill),
+body.nk-fit-3 button[data-act="idiom-end"]:not(.pill),
+body.nk-fit-3 button[data-act="quiz-practice-end"]:not(.pill),
+body.nk-fit-3 button[data-act="vocab-practice-end"]:not(.pill),
+body.nk-fit-3 button[data-act="nk-ict-finish"].btn-ghost{display:none}
+@media (max-height:520px){
+  body.nk-focus .write-box{width:min(56vw,calc(100dvh - 170px))!important;min-width:150px}
+  body.nk-focus:not(.nk-fit-2) .flip-inner{height:min(52dvh,15rem)}
+  /* Pisanie w poziomie: pole pisania po lewej, przyciski po prawej —
+     cały ekran ćwiczenia bez przewijania (klasa z nkFocusFit). */
+  body.nk-focus .nk-write-layout{display:grid;grid-template-columns:auto 1fr;
+    column-gap:1rem;align-items:start}
+  body.nk-focus .nk-write-layout>.write-box{grid-column:1;grid-row:1/span 8;
+    width:min(48vw,calc(100dvh - 110px))!important;margin:0!important}
+  body.nk-focus .nk-write-layout>*:not(.write-box){grid-column:2;min-width:0}
+  body.nk-focus .nk-session.nk-write-layout>div:first-child,
+  body.nk-focus .nk-session.nk-write-layout>.progress{display:none!important}
+  body.nk-focus .nk-session.nk-write-layout>.card-lg{grid-row:1}
+  body.nk-focus .nk-session.nk-write-layout>.write-box{grid-row:1/span 6;align-self:start}
+  body.nk-focus .nk-write-layout>p.center{display:none}
+  body.nk-focus.nk-writing .nk-write-layout [data-act="write-random"]{display:none}
+  body.nk-focus .nk-write-layout .grid2 .btn,
+  body.nk-focus .nk-write-layout .grid2 .chip-indigo{padding:.45rem .5rem;font-size:.9375rem}
+}
+
 </style>
 </head>
 <body class="nk-starting" style="background-color:#f8f2e2">
@@ -4010,6 +4159,161 @@ function nkSetColorScheme(starting) {
     }
   });
 }
+/* ══ tryb skupienia ćwiczenia ══
+   Gdy trwa ćwiczenie (punkt Ścieżki, SRS/błędy, fiszki/quiz/pisanie KANJI,
+   słownictwo/zdania/gramatyka/idiomy, Testy, ICT Trening/Egzamin A),
+   duży nagłówek, konto i zakładki znikają — zostaje cienki pasek:
+   wyjście, postęp zadania i przełącznik furigany. Całe ćwiczenie ma
+   mieścić się na jednym ekranie; nkFocusFit() dokłada kompresję
+   nk-fit-1..3, gdy treść przekracza wysokość ekranu. Po wyjściu
+   z ćwiczenia nagłówek i zakładki wracają jak wcześniej. */
+let nkLastFocusKey = null;
+function nkFocusInfo() {
+  if (tab === "sciezka" && window.NK && NK.session) {
+    const s = NK.session;
+    let prog = s.title || "";
+    if (s.phase === "run" && s.questions) {
+      const total = s.materialTotal > 0 ? s.materialTotal
+        : (s.totalTasks || s.questions.length);
+      const done = s.examMode ? s.idx
+        : (s.coveredBefore || 0) + Object.keys(s.doneTids || {}).length;
+      prog = Math.min(done + 1, total) + " / " + total;
+    } else if (s.phase === "learn" && s.items) {
+      prog = (s.idx + 1) + " / " + s.items.length;
+    } else if (s.phase === "result") {
+      prog = s.finalScore + " / " + s.finalTotal;
+    }
+    return { key: "nk:" + s.kind + ":" + (s.nodeId || "") + ":" + s.phase + ":" + s.idx,
+      exit: "nk-session-exit", prog: prog };
+  }
+  if (tab === "ict" && window.NK) {
+    if (NK.ict && NK.ict.phase === "run")
+      return { key: "ict-exam:" + NK.ict.idx, exit: "nk-ict-exit",
+        prog: (NK.ict.idx + 1) + " / 35" };
+    if (NK.ictTrain && !NK.ictTrain.done && NK.ictTrain.pos < NK.ictTrain.queue.length)
+      return { key: "ict-train:" + NK.ictTrain.pos, exit: "nk-ict-train-exit",
+        prog: (NK.ictTrain.pos + 1) + " / " + NK.ictTrain.queue.length };
+    return null;
+  }
+  if (tab === "fiszki" && S.flash.started && S.flash.deck[S.flash.idx])
+    return { key: "flash:" + S.flash.idx, exit: "flash-end",
+      prog: (S.flash.idx + 1) + " / " + S.flash.deck.length };
+  if (tab === "quiz") {
+    if (S.quiz.practice && S.quiz.practice.questions[S.quiz.practice.idx])
+      return { key: "quiz-practice:" + S.quiz.practice.idx, exit: "quiz-practice-end",
+        prog: (S.quiz.practice.idx + 1) + " / " + S.quiz.practice.questions.length };
+    if (S.quiz.questions && S.quiz.questions[S.quiz.idx])
+      return { key: "quiz:" + S.quiz.idx, exit: "quiz-end",
+        prog: (S.quiz.idx + 1) + " / " + S.quiz.questions.length };
+    return null;
+  }
+  if (tab === "pisanie" && S.writing && S.writing.current)
+    return { key: "write:" + S.writing.current.k, exit: "write-change",
+      prog: S.writing.current.k + " — " + km(S.writing.current) };
+  if (tab === "slownictwo" && S.vocab) {
+    const vs = S.vocab;
+    if (vs.practice && vs.practice.questions[vs.practice.idx])
+      return { key: "vocab-practice:" + vs.practice.idx, exit: "vocab-practice-end",
+        prog: (vs.practice.idx + 1) + " / " + vs.practice.questions.length };
+    if (vs.mode === "fiszki" && vs.started && vs.deck[vs.idx])
+      return { key: "vocab-flash:" + vs.idx, exit: "vocab-end",
+        prog: (vs.idx + 1) + " / " + vs.deck.length };
+    if (vs.mode === "quiz" && vs.questions && vs.questions[vs.qIdx])
+      return { key: "vocab-quiz:" + vs.qIdx, exit: "vocab-quiz-end",
+        prog: (vs.qIdx + 1) + " / " + vs.questions.length };
+    if (vs.mode === "gramatyka" && S.grammar.run && S.grammar.run[S.grammar.idx])
+      return { key: "grammar:" + S.grammar.kind + ":" + S.grammar.idx, exit: "gram-reset",
+        prog: (S.grammar.idx + 1) + " / " + S.grammar.run.length };
+    if (vs.mode === "idiomy" && vs.idioms.view === "fiszki" && vs.idioms.started &&
+        vs.idioms.deck[vs.idioms.idx])
+      return { key: "idiom:" + vs.idioms.idx, exit: "idiom-end",
+        prog: (vs.idioms.idx + 1) + " / " + vs.idioms.deck.length };
+    return null;
+  }
+  if (tab === "zdania" && S.sent) {
+    const ss = S.sent;
+    if (ss.mode === "fiszki" && ss.started && ss.deck[ss.idx])
+      return { key: "sent-flash:" + ss.idx, exit: "sent-end",
+        prog: (ss.idx + 1) + " / " + ss.deck.length };
+    if (ss.mode === "test" && ss.questions && ss.questions[ss.qIdx])
+      return { key: "sent-test:" + ss.qIdx, exit: "sent-end",
+        prog: (ss.qIdx + 1) + " / " + ss.questions.length };
+    return null;
+  }
+  if (tab === "test" && S.exam) {
+    const ex = S.exam;
+    if (ex.practice && ex.practice.items[ex.practice.idx])
+      return { key: "exam-practice:" + ex.practice.idx, exit: "exam-practice-exit",
+        prog: (ex.practice.idx + 1) + " / " + ex.practice.items.length };
+    if (ex.phase === "run" && ex.sections[ex.secIdx])
+      return { key: "exam:" + ex.secIdx + ":" + ex.qIdx, exit: "exam-reset",
+        prog: (ex.qIdx + 1) + " / " + ex.sections[ex.secIdx].questions.length };
+    return null;
+  }
+  return null;
+}
+function nkFocusBarHTML(info) {
+  const t = T();
+  return '<div class="nk-focus-bar">' +
+    '<button class="pill" data-act="' + info.exit + '">← ' +
+    jpAutoHTML(uiText("Wyjście", "Exit", "終了")) + "</button>" +
+    '<span class="nk-focus-prog">' + jpAutoHTML(info.prog) + "</span>" +
+    '<button class="pill" data-act="toggle-furi" aria-pressed="' + store.furigana + '">' +
+    '<span class="font-kanji">' + jpAutoHTML("ふりがな") + '</span>' +
+    '<span class="st">: ' + (store.furigana ? t.toggleOn : t.toggleOff) +
+    "</span></button></div>";
+}
+/* Kompresja do wysokości ekranu: najpierw oznacz duży prompt karty
+   (krótki tekst = znak/słowo, długi = zdanie/tekst czytania), potem
+   dokładaj poziomy nk-fit-*, aż strona zmieści się bez przewijania.
+   Dłuższe treści (lista materiału do nauki, przegląd błędów) nadal
+   przewijają się, ale przycisk następnego zadania zostaje na dole. */
+function nkFocusFit() {
+  if (!document.body.classList.contains("nk-focus")) return;
+  document.querySelectorAll(".card-lg > span, .card-lg > p, .flip-face > span, .flip-face > p")
+    .forEach((el) => {
+      const fs = parseFloat(el.style.fontSize || "0");
+      if (fs >= 2 && el.textContent.trim().length <= 16) el.classList.add("nk-prompt-big");
+      else if (fs >= 1.25) el.classList.add("nk-prompt-text");
+    });
+  /* Przyklejony przycisk „Następne” nie może być ograniczony wysokością
+     wrappera informacji zwrotnej — plain divy nad nim stają się
+     display:contents, więc przycisk przykleja się do dołu ekranu. */
+  document.querySelectorAll(
+    '[data-act$="-next"], [data-act$="-check-start"], [data-act="nk-grammar-check"],' +
+    '[data-act="nk-card-next"], [data-act="sent-flip"]')
+    .forEach((btn) => {
+      let el = btn.parentElement, depth = 0;
+      while (el && depth < 2 && el.tagName === "DIV" && !el.className) {
+        el.classList.add("nk-sticky-wrap");
+        el = el.parentElement;
+        depth++;
+      }
+    });
+  /* Pisanie palcem: kontener pola pisania dostaje układ poziomy
+     (canvas po lewej, przyciski po prawej) na niskich ekranach. */
+  document.querySelectorAll("div:has(> .write-box)").forEach((el) => {
+    if (el.classList.contains("nk-session") ||
+        el.querySelector('button[data-act="write-mode"]'))
+      el.classList.add("nk-write-layout");
+  });
+  const b = document.body;
+  b.classList.remove("nk-fit-1", "nk-fit-2", "nk-fit-3");
+  const over = () => document.documentElement.scrollHeight > window.innerHeight + 4;
+  if (!over()) return;
+  b.classList.add("nk-fit-1");
+  if (!over()) return;
+  b.classList.add("nk-fit-2");
+  if (!over()) return;
+  b.classList.add("nk-fit-3");
+}
+let nkFocusResizeTimer = null;
+window.addEventListener("resize", () => {
+  if (!document.body.classList.contains("nk-focus")) return;
+  clearTimeout(nkFocusResizeTimer);
+  nkFocusResizeTimer = setTimeout(nkFocusFit, 150);
+});
+
 function render() {
   stopWritingAnim(); stopExamTimer();
   const app = document.getElementById("app");
@@ -4026,6 +4330,8 @@ function render() {
        bez nagłówka, zakładek, przełączników i szczegółów kanji. */
     document.body.classList.add("nk-starting"); nkSetColorScheme(true);
     document.body.classList.remove("nk-writing");
+    document.body.classList.remove("nk-focus", "nk-fit-1", "nk-fit-2", "nk-fit-3");
+    nkLastFocusKey = null;
     document.body.classList.remove("furi-on");
     app.innerHTML = NK.startHTML();
     NK.afterRender();
@@ -4052,9 +4358,28 @@ function render() {
   else if (tab === "pisanie") view = writingHTML();
   else if (tab === "lista") view = listHTML();
   else if (tab === "postepy") view = progressHTML();
+  /* Tryb skupienia: w ćwiczeniu zamiast nagłówka/konta/zakładek tylko
+     cienki pasek; po wyjściu z ćwiczenia wraca pełny nagłówek. */
+  const focusInfo = nkFocusInfo();
+  document.body.classList.toggle("nk-focus", !!focusInfo);
+  if (!focusInfo)
+    document.body.classList.remove("nk-fit-1", "nk-fit-2", "nk-fit-3");
   app.innerHTML =
-    "<main>" + headerHTML() + '<div style="margin-top:1.5rem">' + view + "</div></main>" + detailHTML();
+    "<main>" + (focusInfo ? nkFocusBarHTML(focusInfo) : headerHTML()) +
+    '<div style="margin-top:1.5rem">' + view + "</div></main>" + detailHTML();
   afterRender();
+  if (focusInfo) {
+    nkFocusFit();
+    /* Nowe zadanie zaczyna się od góry ekranu — bez ręcznego przewijania;
+       odpowiedź w tym samym zadaniu nie rusza pozycji (wyjaśnienie
+       i przycisk „Następne” są widoczne razem). */
+    if (nkLastFocusKey !== focusInfo.key) {
+      nkLastFocusKey = focusInfo.key;
+      window.scrollTo(0, 0);
+    }
+  } else {
+    nkLastFocusKey = null;
+  }
 }
 function afterRender() {
   if (tab === "pisanie") { initWritingCanvas(); }
@@ -5180,8 +5505,10 @@ function vocabHTML() {
   }
 
   if (vs.mode === "gramatyka") {
+    /* nk-gram-ref: materiał referencyjny pod ćwiczeniami — w trybie
+       skupienia ukryty, wraca po zakończeniu serii gramatyki. */
     out += '<div style="margin-top:1.25rem">' + grammarExercisesHTML() +
-      '<div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:.75rem">' +
+      '<div class="nk-gram-ref"><div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:.75rem">' +
       GRAMMAR.map((topic, ti) => {
         const en = lang() === "en" ? GRAMMAR_EN[ti] : null;
         return '<details class="topic"><summary><span class="font-kanji">' + jpAutoHTML(topic.pattern) + "</span>" +
@@ -5231,7 +5558,7 @@ function vocabHTML() {
               '<div style="padding-left:2.75rem">' + nkGrammarDetailHTML(gItems[i]) + "</div></li>";
           }).join("") + "</ol>" +
           (shown.length === 0 ? '<p class="center dim" style="padding:1.5rem 0">' + jpAutoHTML(t.noPointsMatch) + "</p>" : "");
-      })() + "</div>";
+      })() + "</div></div>";
   }
 
   if (vs.mode === "idiomy") {
@@ -6643,6 +6970,13 @@ document.addEventListener("click", (ev) => {
       render(); return;
     }
     case "sent-next": { const ss = sentencesState(); ss.picked = null; ss.qIdx++; render(); return; }
+    case "sent-end": {
+      /* Wyjście z paska skupienia: fiszki → podsumowanie, test → ustawienia. */
+      const ss = sentencesState();
+      if (ss.mode === "fiszki") { ss.flipped = false; ss.check = null; ss.idx = ss.deck.length; }
+      else { ss.questions = null; ss.picked = null; }
+      render(); return;
+    }
     case "sent-listen-q": {
       const ss = sentencesState(); const cur = ss.questions[ss.qIdx];
       if (cur) speakJapanese(stripFurigana(cur.entry.sent));
@@ -8595,6 +8929,9 @@ function nkStartSession(nodeId) {
     }
   }
   NK.ui.scrollCurrent = false;
+  /* Sesja renderuje się w zakładce Ścieżka — także Powtórki SRS
+     uruchomione przyciskiem z zakładki KANJI otwierają się od razu. */
+  tab = "sciezka";
   window.scrollTo(0, 0);
   render();
 }
@@ -9214,13 +9551,15 @@ function nkIctModesHTML() {
     '" aria-pressed="' + (mode === m[0]) + '">' + jpAutoHTML(m[1]) + "</button>").join("") + "</nav>";
 }
 function nkIctHeaderHTML() {
-  return '<h2 style="font-size:1.5rem;font-weight:800;line-height:1.6">ICT <span class="font-kanji">' + jpAutoHTML("支援員") + '</span></h2>' +
+  /* nk-ict-head: w trybie skupienia (Trening/Błędy) nagłówek i tryby
+     znikają, zostaje cienki pasek ćwiczenia. */
+  return '<div class="nk-ict-head"><h2 style="font-size:1.5rem;font-weight:800;line-height:1.6">ICT <span class="font-kanji">' + jpAutoHTML("支援員") + '</span></h2>' +
     '<p class="small dim" style="margin-top:.375rem;line-height:1.7">' +
     jpAutoHTML(nkL("Test autorski (próbny) — nie jest to test z przeszłych lat.",
       "Authored mock test — this is not a past real exam.",
       "自作の模擬試験です — 過去の本試験ではありません。")) + "</p>" +
     (NK.ui.ictMsg ? '<p class="small" role="status" style="margin-top:.5rem;line-height:1.7">' + jpAutoHTML(NK.ui.ictMsg) + "</p>" : "") +
-    nkIctModesHTML();
+    nkIctModesHTML() + "</div>";
 }
 /* Import ICT: tylko mały zwinięty przycisk na głównym ekranie ICT,
    nigdy rozwinięty i nigdy na ekranach ćwiczeń/pytań. */
