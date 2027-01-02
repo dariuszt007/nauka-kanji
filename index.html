@@ -316,6 +316,13 @@ body.nk-starting #app{min-height:100vh;min-height:100dvh;background-color:#f8f2e
   font-size:.8125rem;color:var(--nk-gold);text-shadow:0 1px 0 var(--nk-washi)}
 .nk-node .lock{position:absolute;right:-.2rem;top:-.2rem;width:1.5rem;height:1.5rem;border-radius:50%;
   background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.nk-continue{margin-top:1rem;text-align:center}
+.nk-continue .btn{width:100%;min-height:3.75rem;font-size:1.125rem;border-radius:1rem;line-height:1.5}
+.nk-continue .instr{margin-top:.5rem;font-size:.9375rem;color:var(--dim);line-height:1.7}
+.nk-path-extra{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.nk-node-wrap{display:flex;flex-direction:column;align-items:center;gap:.375rem;z-index:1}
+.nk-node-instr{max-width:9.5rem;text-align:center;font-size:.8125rem;line-height:1.6;color:var(--dim)}
+.nk-node-row.current-row .nk-node-instr{color:var(--text);font-weight:600}
 .nk-top-nodes{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:1.25rem}
 .nk-top-node{display:flex;flex-direction:column;align-items:center;gap:.375rem;max-width:10rem;text-align:center}
 .nk-session{max-width:34rem;margin:0 auto}
@@ -2757,19 +2764,21 @@ function headerHTML() {
     '<span class="st">: ' + (value ? t.toggleOn : t.toggleOff) + "</span></button>";
   const isAdmin = window.NK && NK.isAdmin();
   /* Zakładki tylko JLPT: Ścieżka / KANJI / Testy; ICT i Panel tylko admin. */
-  const pathGroup = ["sciezka", "slownictwo", "zdania"];
-  const kanjiGroup = ["kanji", "fiszki", "quiz", "pisanie", "lista", "postepy"];
+  /* Ścieżka bez podzakładek: słownictwo i zdania są punktami ścieżki,
+     a swobodne ćwiczenia (fiszki, lista słów, gramatyka, idiomy,
+     słownictwo, zdania) mieszkają w zakładce KANJI. */
+  const pathGroup = ["sciezka"];
+  const kanjiGroup = ["kanji", "fiszki", "quiz", "pisanie", "lista", "slownictwo", "zdania", "postepy"];
   const mainTabs = [
     ["sciezka", t.tabPath, "道"], ["kanji", "KANJI", "漢字"], ["test", t.tabTests, "試"],
   ].concat(isAdmin ? [["ict", "ICT", "支援員"], ["panel", t.tabPanel, "管理"]] : []);
   const group = pathGroup.indexOf(tab) >= 0 || tab === "start" ? "path"
     : kanjiGroup.indexOf(tab) >= 0 ? "kanji" : tab;
-  const subTabs = group === "path"
-    ? [["sciezka", t.tabPath], ["slownictwo", t.tabVocab], ["zdania", t.tabSentences]]
-    : group === "kanji"
-      ? [["kanji", "KANJI"], ["fiszki", t.tabFlashcards], ["quiz", t.tabQuiz],
-         ["pisanie", t.tabWriting], ["lista", t.tabList], ["postepy", t.tabProgress]]
-      : [];
+  const subTabs = group === "kanji"
+    ? [["kanji", "KANJI"], ["fiszki", t.tabFlashcards], ["quiz", t.tabQuiz],
+       ["pisanie", t.tabWriting], ["lista", t.tabList],
+       ["slownictwo", t.tabVocab], ["zdania", t.tabSentences], ["postepy", t.tabProgress]]
+    : [];
   const navHTML = '<nav class="tabs main" aria-label="' + esc(t.navAria) + '">' +
         mainTabs.map(([id, label, jp]) => {
           const active = id === "sciezka" ? group === "path" : id === "kanji" ? group === "kanji" : tab === id;
@@ -6339,16 +6348,26 @@ NK.ictData = null;
 NK.timer = null;
 NK._units = {};
 const NK_LEVELS = [5, 4, 3, 2, 1];
+/* Kolejność punktów w każdej jednostce zawsze ta sama; każdy punkt ma
+   nazwę i jedno krótkie zdanie, co zrobić. */
 const NK_NODE_TYPES = [
-  { id: "vocab", label: "Słownictwo", labelEn: "Vocabulary", labelJa: "語彙", icon: "語", xp: 10 },
-  { id: "grammar", label: "Gramatyka i partykuły", labelEn: "Grammar & particles", labelJa: "文法と助詞", icon: "文", xp: 15 },
-  { id: "kanji", label: "Kanji w zdaniach", labelEn: "Kanji in sentences", labelJa: "文の中の漢字", icon: "漢", xp: 15 },
-  { id: "reading", label: "Czytanie", labelEn: "Reading", labelJa: "読解", icon: "読", xp: 15 },
-  { id: "listening", label: "Słuchanie", labelEn: "Listening", labelJa: "聴解", icon: "聞", xp: 15 },
-  { id: "quiz", label: "Quiz", labelEn: "Quiz", labelJa: "クイズ", icon: "問", xp: 20 },
-  { id: "gate", label: "Brama torii", labelEn: "Torii gate", labelJa: "鳥居の門", icon: "", xp: 30 },
+  { id: "vocab", label: "Słownictwo", labelEn: "Vocabulary", labelJa: "語彙", icon: "語", xp: 10,
+    instr: "Poznaj nowe słowa i odpowiedz na pytania", instrEn: "Learn new words and answer questions", instrJa: "新しい言葉を覚えて、問題に答えよう" },
+  { id: "grammar", label: "Gramatyka i partykuły", labelEn: "Grammar & particles", labelJa: "文法と助詞", icon: "文", xp: 15,
+    instr: "Uzupełnij zdania", instrEn: "Complete the sentences", instrJa: "文を完成させよう" },
+  { id: "kanji", label: "Kanji w zdaniach", labelEn: "Kanji in sentences", labelJa: "文の中の漢字", icon: "漢", xp: 15,
+    instr: "Przeczytaj zdanie i wybierz odpowiedź", instrEn: "Read the sentence and choose the answer", instrJa: "文を読んで、答えを選ぼう" },
+  { id: "reading", label: "Czytanie", labelEn: "Reading", labelJa: "読解", icon: "読", xp: 15,
+    instr: "Krótki tekst i pytania", instrEn: "Short text and questions", instrJa: "短い文と問題" },
+  { id: "listening", label: "Słuchanie", labelEn: "Listening", labelJa: "聴解", icon: "聞", xp: 15,
+    instr: "Posłuchaj i wybierz", instrEn: "Listen and choose", instrJa: "聞いて選ぼう" },
+  { id: "quiz", label: "Quiz", labelEn: "Quiz", labelJa: "クイズ", icon: "問", xp: 20,
+    instr: "Sprawdź całą jednostkę", instrEn: "Check the whole unit", instrJa: "ユニット全体をチェック" },
+  { id: "gate", label: "Brama torii", labelEn: "Torii gate", labelJa: "鳥居の門", icon: "", xp: 30,
+    instr: "15 pytań na czas", instrEn: "15 timed questions", instrJa: "時間制限15問" },
 ];
 function nkNodeLabel(t) { return APP_LANG === "ja" ? t.labelJa : APP_LANG === "en" ? t.labelEn : t.label; }
+function nkNodeInstr(t) { return APP_LANG === "ja" ? t.instrJa : APP_LANG === "en" ? t.instrEn : t.instr; }
 function nkUnits(level) {
   if (NK._units[level]) return NK._units[level];
   let units;
@@ -6556,6 +6575,10 @@ function nkStarsHTML(n) {
 }
 NK.pathCtaHTML = function () { return ""; };
 
+/* Ekran Ścieżki: tylko poziom, pasek postępu, punkty po kolei i jeden
+   duży przycisk „Kontynuuj" przy bieżącym punkcie. Uczeń nic nie wybiera:
+   słownictwo i zdania są punktami ścieżki, a swobodne ćwiczenia są
+   w zakładce KANJI i nie odblokowują punktów. */
 NK.pathHTML = function () {
   if (NK.session) return nkSessionHTML();
   const p = nkLoadPath();
@@ -6564,60 +6587,74 @@ NK.pathHTML = function () {
   const flat = nkFlatNodes(level);
   const doneCount = flat.filter((n) => nkNodeDone(n.id)).length;
   const currentId = nkCurrentNodeId(level);
+  const current = currentId ? nkParseNodeId(currentId) : null;
+  const currentType = current ? NK_NODE_TYPES.find((t) => t.id === current.type) : null;
+  const currentUnit = current ? units[current.unitIdx] : null;
   const due = nkDueCount();
-  const todayXp = p.dailyXp[dayKey(new Date())] || 0;
-  const goal = p.dailyGoal || 30;
   const unlocked = nkLevelUnlocked(level);
   const complete = nkLevelComplete(level);
   const placement = p.placements[level];
   const offsets = [0, 58, 88, 58, 0, -58, -88, -58];
+  const pct = flat.length ? Math.round(doneCount / flat.length * 100) : 0;
   let out = '<section class="nk-path" aria-label="' + nkL("Ścieżka JLPT", "JLPT path", "JLPTの学習の道") + '">' +
     '<div class="nk-path-head"><div class="nk-enso">' + nkEnsoSVG(56) + "<div>" +
-    '<h2 style="font-size:1.5rem;font-weight:800;line-height:1.6">' + jpAutoHTML(nkL("Ścieżka", "Path", "学習の道")) + " N5→N1</h2>" +
-    '<p class="small dim">JLPT N' + level + " • " + units.length + " " + jpAutoHTML(nkL("jednostek", "units", "ユニット")) +
-    " • " + doneCount + "/" + flat.length + " " + jpAutoHTML(nkL("węzłów", "nodes", "ノード")) + "</p></div></div>" +
-    '<div class="nk-stats"><span class="nk-stat">XP ' + (p.xp || 0) + "</span>" +
-    '<span class="nk-stat">' + jpAutoHTML(nkL("Seria: ", "Streak: ", "連続：")) + Math.max(computeStreak(), nkPathStreak()) + "</span>" +
-    '<span class="nk-stat">' + jpAutoHTML(nkL("Cel dziś: ", "Today: ", "今日：")) + todayXp + "/" + goal + " XP</span></div></div>" +
-    '<div class="progress" style="margin-top:.75rem" role="progressbar" aria-valuenow="' + Math.min(todayXp, goal) +
-    '" aria-valuemin="0" aria-valuemax="' + goal + '"><div style="width:' + Math.min(100, Math.round(todayXp / goal * 100)) + '%"></div></div>' +
-    '<div class="chips" style="margin-top:.75rem" role="group" aria-label="' + nkL("Dzienny cel XP", "Daily XP goal", "1日のXP目標") + '">' +
-    [10, 30, 50].map((g) => '<button class="chip" data-act="nk-goal" data-v="' + g + '" aria-pressed="' + (goal === g) + '">' + g + " XP</button>").join("") + "</div>" +
+    '<h2 style="font-size:1.5rem;font-weight:800;line-height:1.6">' + jpAutoHTML(nkL("Ścieżka", "Path", "学習の道")) + " JLPT N" + level + "</h2>" +
+    '<p class="small dim">' + units.length + " " + jpAutoHTML(nkL("jednostek", "units", "ユニット")) +
+    " • " + doneCount + "/" + flat.length + " " + jpAutoHTML(nkL("punktów", "nodes", "ノード")) + "</p></div></div></div>" +
     '<div class="chips" style="margin-top:1rem" role="group" aria-label="' + nkL("Poziom JLPT", "JLPT level", "JLPTレベル") + '">' +
     NK_LEVELS.map((lvl) => {
       const done = nkLevelComplete(lvl), open = nkLevelUnlocked(lvl);
       return '<button class="chip" data-act="nk-level" data-v="' + lvl + '" aria-pressed="' + (level === lvl) + '">JLPT N' + lvl +
         (done ? " ✓" : open ? "" : " 🔒") + "</button>";
-    }).join("") + "</div>";
-  /* węzły specjalne poziomu */
-  out += '<div class="nk-top-nodes">' +
-    '<div class="nk-top-node"><button class="nk-node' + (placement && placement.passed ? " done" : " current") +
-    '" data-act="nk-node" data-v="placement-' + level + '" aria-label="' + nkL("Egzamin poziomujący N" + level, "Placement exam N" + level, "N" + level + "判定試験") + '">' +
-    '<span class="ic font-kanji">' + kanjiFuriHTML("試") + '</span><span class="lb">' + jpAutoHTML(nkL("Poziomujący N" + level, "Placement N" + level, "判定 N" + level)) + "</span>" +
-    "</button><span class=\"small dim\">" +
-    (placement ? jpAutoHTML(nkL("Wynik: ", "Score: ", "得点：")) + placement.score + "/" + placement.total + (placement.passed ? " ✓" : "")
-      : jpAutoHTML(nkL("80% = pomijasz N" + level, "80% = skip N" + level, "80%でN" + level + "を飛ばす"))) + "</span></div>" +
-    '<div class="nk-top-node"><button class="nk-node' + (due > 0 ? " current" : " locked") +
-    '" data-act="nk-node" data-v="srs" ' + (due > 0 ? "" : "disabled") +
-    ' aria-label="' + nkL("Powtórki SRS", "SRS reviews", "SRS復習") + '"><span class="ic font-kanji">' + kanjiFuriHTML("復") + '</span><span class="lb">' +
-    jpAutoHTML(nkL("Powtórki SRS", "SRS reviews", "SRS復習")) + '</span></button><span class="small dim">' +
-    (due > 0 ? jpAutoHTML(nkL("Do powtórki: ", "To review: ", "復習：")) + due : jpAutoHTML(nkL("Brak powtórek", "No reviews", "復習なし"))) + "</span></div>" +
-    '<div class="nk-top-node"><button class="nk-node gate' + (complete ? " current" : " locked") +
-    '" data-act="nk-mock" data-v="' + level + '" ' + (complete ? "" : "disabled") +
-    ' aria-label="' + nkL("Egzamin próbny N" + level, "Mock exam N" + level, "N" + level + "模擬試験") + '">' +
-    nkToriiSVG(40) + '<span class="lb">' + jpAutoHTML(nkL("Egzamin próbny N" + level, "Mock exam N" + level, "模擬試験 N" + level)) + '</span>' +
-    (complete ? "" : '<span class="lock">' + nkLockSVG() + "</span>") +
-    '</button><span class="small dim">' +
-    (complete ? jpAutoHTML(nkL("Na czas, format JLPT", "Timed, JLPT format", "時間制限・JLPT形式"))
-      : jpAutoHTML(nkL("Po ukończeniu ścieżki N" + level, "After finishing N" + level + " path", "N" + level + "の道の後"))) + "</span></div>" +
-    "</div>";
+    }).join("") + "</div>" +
+    '<div class="progress tall" style="margin-top:.75rem" role="progressbar" aria-valuenow="' + doneCount +
+    '" aria-valuemin="0" aria-valuemax="' + flat.length + '" aria-label="' +
+    nkL("Postęp poziomu N" + level, "Level N" + level + " progress", "N" + level + "の進み具合") +
+    '"><div style="width:' + pct + '%"></div></div>';
+  /* Jeden duży przycisk: bieżący punkt. Poziom zamknięty albo ukończony
+     prowadzi odpowiednio do egzaminu poziomującego / próbnego. */
+  if (currentId && currentType && currentUnit) {
+    out += '<div class="nk-continue"><button class="btn" data-act="nk-node" data-v="' + currentId + '">' +
+      jpAutoHTML(nkL("Kontynuuj", "Continue", "続ける")) + ": " +
+      jpAutoHTML(nkUnitLabel(currentUnit)) + " — " + jpAutoHTML(nkNodeLabel(currentType)) +
+      '</button><p class="instr">' + jpAutoHTML(nkNodeInstr(currentType)) + "</p></div>";
+  } else if (!unlocked) {
+    out += '<div class="nk-continue"><button class="btn" data-act="nk-node" data-v="placement-' + level + '">' +
+      jpAutoHTML(nkL("Kontynuuj", "Continue", "続ける")) + ": " +
+      jpAutoHTML(nkL("Egzamin poziomujący N" + level, "Placement exam N" + level, "N" + level + "判定試験")) +
+      '</button><p class="instr">' +
+      jpAutoHTML(nkL("30 pytań — zdaj od 24/30, żeby otworzyć N" + level,
+        "30 questions — score 24/30 or more to open N" + level,
+        "30問 — 24/30以上でN" + level + "が開く")) + "</p></div>";
+  } else if (complete) {
+    out += '<div class="nk-continue"><button class="btn" data-act="nk-mock" data-v="' + level + '">' +
+      jpAutoHTML(nkL("Kontynuuj", "Continue", "続ける")) + ": " +
+      jpAutoHTML(nkL("Egzamin próbny N" + level, "Mock exam N" + level, "模擬試験 N" + level)) +
+      '</button><p class="instr">' +
+      jpAutoHTML(nkL("Na czas, format JLPT", "Timed, JLPT format", "時間制限・JLPT形式")) + "</p></div>";
+  }
+  /* Małe akcje poziomu: przeskok egzaminem, powtórki błędów (SRS). */
+  const extra = [];
+  if (unlocked && !complete) {
+    extra.push('<button class="pill" data-act="nk-node" data-v="placement-' + level + '">' +
+      jpAutoHTML(nkL("Egzamin poziomujący N" + level + " (30 pytań, od 24/30)",
+        "Placement exam N" + level + " (30 questions, 24/30 to pass)",
+        "N" + level + "判定試験（30問、24/30以上）")) +
+      (placement ? " • " + placement.score + "/" + placement.total : "") + "</button>");
+  }
+  if (due > 0) {
+    extra.push('<button class="pill" data-act="nk-node" data-v="srs">' +
+      jpAutoHTML(nkL("Powtórki SRS", "SRS reviews", "SRS復習")) + " (" + due + ")</button>");
+  }
+  if (extra.length) out += '<div class="nk-path-extra">' + extra.join("") + "</div>";
   if (!unlocked) {
     out += '<p class="center" style="margin-top:1.5rem;font-weight:700;line-height:1.8">🔒 JLPT N' + level + " — " +
-      jpAutoHTML(nkL("ukończ N" + (level + 1) + " albo zdaj egzamin poziomujący N" + level + " (80%)",
-        "finish N" + (level + 1) + " or pass the N" + level + " placement exam (80%)",
-        "N" + (level + 1) + "を終えるか、N" + level + "判定試験（80%）に合格")) + "</p>";
+      jpAutoHTML(nkL("ukończ N" + (level + 1) + " albo zdaj egzamin poziomujący N" + level + " (24/30)",
+        "finish N" + (level + 1) + " or pass the N" + level + " placement exam (24/30)",
+        "N" + (level + 1) + "を終えるか、N" + level + "判定試験（24/30以上）に合格")) + "</p>";
   }
-  const shownUnits = Math.min(units.length, NK.ui.unitsShown);
+  const shownUnits = Math.min(units.length,
+    Math.max(NK.ui.unitsShown, current ? current.unitIdx + 2 : 0));
   units.slice(0, shownUnits).forEach((unit) => {
     const unitDone = NK_NODE_TYPES.filter((t) => nkNodeDone(nkNodeId(unit, t.id))).length;
     out += '<div class="nk-unit"><div class="nk-unit-head"><h3 style="line-height:1.7">' + jpAutoHTML(nkUnitLabel(unit)) + " • " +
@@ -6634,14 +6671,17 @@ NK.pathHTML = function () {
       const icon = type.id === "gate" ? nkToriiSVG(44)
         : '<span class="ic font-kanji">' + kanjiFuriHTML(type.icon) + "</span>";
       const stars = done ? (p.nodes[id].stars || 0) : 0;
-      out += '<div class="nk-node-row"><button class="' + cls + '" style="transform:translateX(' +
-        offsets[flatIdx % offsets.length] + 'px)" data-act="nk-node" data-v="' + id + '" ' +
+      out += '<div class="nk-node-row' + (isCurrent ? " current-row" : "") +
+        '"><div class="nk-node-wrap" style="transform:translateX(' +
+        offsets[flatIdx % offsets.length] + 'px)"><button class="' + cls +
+        '" data-act="nk-node" data-v="' + id + '" ' +
         (open ? "" : "disabled") + ' aria-label="' + esc(nkUnitLabel(unit) + " — " + nkNodeLabel(type) +
+          ". " + nkNodeInstr(type) +
           (done ? nkL(", zaliczone", ", completed", "、完了") : open ? "" : nkL(", zablokowane", ", locked", "、ロック中"))) + '">' +
         icon + '<span class="lb">' + jpAutoHTML(nkNodeLabel(type)) + "</span>" +
         (open ? "" : '<span class="lock">' + nkLockSVG() + "</span>") +
         (done ? nkStarsHTML(stars) : "") +
-        "</button></div>";
+        '</button><p class="nk-node-instr">' + jpAutoHTML(nkNodeInstr(type)) + "</p></div></div>";
     });
     out += "</div></div>";
   });
@@ -7423,6 +7463,8 @@ NK.kanjiHTML = function () {
       btn("quiz", nkL("Quiz", "Quiz", "クイズ")) +
       btn("pisanie", nkL("Pisanie palcem", "Finger writing", "指で書く")) +
       btn("lista", nkL("Lista", "List", "一覧")) +
+      btn("slownictwo", nkL("Słownictwo", "Vocabulary", "語彙")) +
+      btn("zdania", nkL("Zdania", "Sentences", "文")) +
       "</div></div>";
   }).join("");
   out += '<div style="margin-top:1.5rem">' + todayHTML() + "</div></section>";
@@ -8176,6 +8218,11 @@ document.addEventListener("click", (ev) => {
       else if (kind === "quiz") { S.quiz.level = filter; S.quiz.questions = null; S.quiz.screen = "main"; setTab("quiz"); }
       else if (kind === "pisanie") { writingState().cat = filter; writingState().current = null; setTab("pisanie"); }
       else if (kind === "lista") { S.list.filter = filter; setTab("lista"); }
+      else if (kind === "slownictwo") { vocabState().filter = filter; setTab("slownictwo"); }
+      else if (kind === "zdania") {
+        const ss = sentencesState();
+        ss.cat = filter; ss.started = false; ss.questions = null; setTab("zdania");
+      }
       return;
     }
     case "nk-session-exit":
