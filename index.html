@@ -288,6 +288,7 @@ body.nk-starting #app{min-height:100vh;min-height:100dvh;background-color:#f8f2e
 .nk-stats{display:flex;gap:.5rem;flex-wrap:wrap}
 .nk-stat{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.5rem 1rem;
   font-weight:700;font-size:.9375rem;min-height:2.5rem;display:inline-flex;align-items:center;gap:.375rem}
+.nk-stat.all{background:var(--accent);border-color:transparent;color:#fff}
 .nk-unit{margin-top:2rem}
 .nk-unit-head{text-align:center;margin-bottom:.5rem}
 .nk-unit-head h3{font-size:1.125rem;font-weight:800}
@@ -6146,7 +6147,7 @@ function progressHTML() {
 function downloadSelf() {
   const style = document.getElementById("app-style").textContent;
   const scripts = ["data-script", "lib-script", "app-script", "auth-path-script"].map((id) =>
-    "<script>\n" + document.getElementById(id).textContent + "\n<\/script>").join("\n");
+    "<script id=\"" + id + "\">\n" + document.getElementById(id).textContent + "\n<\/script>").join("\n");
   const html = "<!doctype html>\n<html lang=\"" + APP_LANG + "\">\n<head>\n<meta charset=\"utf-8\">\n" +
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n" +
     "<meta name=\"color-scheme\" content=\"light dark\">\n<title>Nauka kanji</title>\n" +
@@ -7970,9 +7971,10 @@ function nkStarsHTML(n) {
 }
 /* Znacznik układu Ścieżki w renderowanym DOM (data-path-layout):
    pozwala od razu sprawdzić na żywej stronie, czy wdrożony plik jest
-   aktualny — full-coverage-v3 = cały materiał przypisany do punktów
-   z licznikami pokrycia, jeden przycisk Kontynuuj, bez podzakładek. */
-const NK_PATH_LAYOUT = "full-coverage-v3";
+   aktualny — full-coverage-v4 = cały materiał przypisany do punktów
+   z widocznymi licznikami pokrycia na górze ekranu (bez auto-scrolla
+   do bieżącego węzła), jeden przycisk Kontynuuj, bez podzakładek. */
+const NK_PATH_LAYOUT = "full-coverage-v4";
 
 function nkNodeNoun(typeId) {
   return typeId === "vocab" ? nkL("słów", "words", "語") :
@@ -8040,7 +8042,7 @@ NK.pathHTML = function () {
   const covAll = nkCoverageTotal();
   out += '<div class="nk-stats" style="margin-top:.75rem" aria-label="' +
     nkL("Pokrycie materiału", "Material coverage", "教材の進み具合") + '">' +
-    '<span class="nk-stat" data-coverage="all:' + covAll.done + "/" + covAll.total + '">' +
+    '<span class="nk-stat all" data-coverage="all:' + covAll.done + "/" + covAll.total + '">' +
     jpAutoHTML(nkL("Cały materiał", "All material", "全教材")) + ": " +
     covAll.done + "/" + covAll.total + "</span>" +
     NK_MAT_CATS.filter((c) => cov[c].total > 0).map((c) =>
@@ -9042,15 +9044,18 @@ function nkSessionHTML() {
   return "";
 }
 
-/* ── zakładka KANJI ── */
+/* ── zakładka KANJI ──
+   Bez górnego zdublowanego rzędu przycisków: ćwiczenia wybiera się
+   przyciskami przy poziomach JLPT, a Postępy to jeden mały przycisk
+   przy liczniku Znam (data-kanji-layout w DOM do weryfikacji na żywo). */
 NK.kanjiHTML = function () {
   const due = nkDueCount();
-  let out = '<section aria-label="KANJI"><h2 style="font-size:1.5rem;font-weight:800;line-height:1.6">KANJI <span class="font-kanji">' + jpAutoHTML("漢字") + '</span></h2>' +
+  let out = '<section aria-label="KANJI" data-kanji-layout="no-top-row-v4"><h2 style="font-size:1.5rem;font-weight:800;line-height:1.6">KANJI <span class="font-kanji">' + jpAutoHTML("漢字") + '</span></h2>' +
     '<div class="nk-stats" style="margin-top:.75rem">' +
     '<span class="nk-stat">' + jpAutoHTML(nkL("Powtórki SRS: ", "SRS reviews: ", "SRS復習：")) + due + "</span>" +
     '<span class="nk-stat">' + jpAutoHTML(nkL("Błędy: ", "Mistakes: ", "間違い：")) + jlptMistakes().length + "</span>" +
     '<span class="nk-stat">' + jpAutoHTML(nkL("Znam: ", "Known: ", "覚えた：")) + knownKanjiCount() + "/" + KANJI.length + "</span>" +
-    '<button class="pill" data-act="tab" data-v="postepy">' + jpAutoHTML(T().tabProgress) + "</button></div>";
+    '<button class="pill" data-act="tab" data-v="postepy" data-progress-btn="known">' + jpAutoHTML(T().tabProgress) + "</button></div>";
   if (due > 0) {
     out += '<button class="btn btn-block" data-act="nk-node" data-v="srs" style="margin-top:1rem;min-height:3.25rem">' +
       jpAutoHTML(nkL("Powtórki SRS", "SRS reviews", "SRS復習")) + " (" + due + ")</button>";
@@ -9753,11 +9758,10 @@ NK.afterRender = function () {
     tick();
     NK.timer = setInterval(tick, 1000);
   }
-  if (tab === "sciezka" && !NK.session && NK.ui.scrollCurrent) {
-    NK.ui.scrollCurrent = false;
-    const el = document.querySelector(".nk-road .nk-node.current");
-    if (el) el.scrollIntoView({ block: "center" });
-  }
+  /* Ścieżka otwiera się od góry: liczniki pokrycia i przycisk
+     Kontynuuj mają być od razu widoczne — bez auto-scrolla do
+     bieżącego węzła, który wypychał je poza ekran. */
+  NK.ui.scrollCurrent = false;
 };
 
 
