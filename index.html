@@ -347,10 +347,6 @@ body.nk-writing .write-extra{display:none}
 .nk-table td,.nk-table th{padding:.625rem .375rem;border-top:1px solid var(--border);text-align:left;vertical-align:middle}
 .nk-select{font:inherit;border-radius:.5rem;padding:.5rem;background:var(--surface);color:var(--text);
   border:1px solid var(--border);min-height:2.75rem}
-nav.subtabs{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.375rem}
-nav.subtabs button{border-radius:999px;padding:.5rem .875rem;font-size:.875rem;font-weight:600;
-  background:var(--surface);border:1px solid var(--border);min-height:2.5rem;color:var(--text)}
-nav.subtabs button[aria-pressed="true"]{background:var(--indigo);color:#fff}
 nav.tabs.main{display:flex;flex-wrap:wrap}
 nav.tabs.main button{flex:1 1 30%}
 .nk-ict-modes{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.375rem}
@@ -3964,10 +3960,10 @@ function headerHTML() {
     (jp ? '<span class="font-kanji">' + (label ? " " : "") + jp + "</span>" : "") +
     '<span class="st">: ' + (value ? t.toggleOn : t.toggleOff) + "</span></button>";
   const isAdmin = window.NK && NK.isAdmin();
-  /* Zakładki tylko JLPT: Ścieżka / KANJI / Testy; ICT i Panel tylko admin. */
-  /* Ścieżka bez podzakładek: słownictwo i zdania są punktami ścieżki,
-     a swobodne ćwiczenia (fiszki, lista słów, gramatyka, idiomy,
-     słownictwo, zdania) mieszkają w zakładce KANJI. */
+  /* Zakładki tylko JLPT: Ścieżka / KANJI / Testy; ICT i Panel tylko admin.
+     Bez podzakładek: słownictwo i zdania są punktami ścieżki, a swobodne
+     ćwiczenia wybiera się przyciskami przy poziomach w zakładce KANJI
+     (Postępy: mały przycisk przy liczniku Znam tamże). */
   const pathGroup = ["sciezka"];
   const kanjiGroup = ["kanji", "fiszki", "quiz", "pisanie", "lista", "slownictwo", "zdania", "postepy"];
   const mainTabs = [
@@ -3975,23 +3971,12 @@ function headerHTML() {
   ].concat(isAdmin ? [["ict", "ICT", "支援員"], ["panel", t.tabPanel, "管理"]] : []);
   const group = pathGroup.indexOf(tab) >= 0 || tab === "start" ? "path"
     : kanjiGroup.indexOf(tab) >= 0 ? "kanji" : tab;
-  const subTabs = group === "kanji"
-    ? [["kanji", "KANJI"], ["fiszki", t.tabFlashcards], ["quiz", t.tabQuiz],
-       ["pisanie", t.tabWriting], ["lista", t.tabList],
-       ["slownictwo", t.tabVocab], ["zdania", t.tabSentences], ["postepy", t.tabProgress]]
-    : [];
   const navHTML = '<nav class="tabs main" aria-label="' + esc(t.navAria) + '">' +
         mainTabs.map(([id, label, jp]) => {
           const active = id === "sciezka" ? group === "path" : id === "kanji" ? group === "kanji" : tab === id;
           return '<button data-act="tab" data-v="' + id + '" aria-pressed="' + active + '">' +
             '<span class="tl">' + jpAutoHTML(label) + '</span><span class="tj font-kanji">' + jpAutoHTML(jp) + "</span></button>";
-        }).join("") + "</nav>" +
-        (subTabs.length
-          ? '<nav class="subtabs" aria-label="' + esc(t.navAria) + '">' +
-            subTabs.map(([id, label]) =>
-              '<button data-act="tab" data-v="' + id + '" aria-pressed="' +
-              (tab === id || (id === "sciezka" && tab === "start")) + '">' + jpAutoHTML(label) + "</button>").join("") + "</nav>"
-          : "");
+        }).join("") + "</nav>";
   return '<header class="top"><div>' +
     '<button data-act="home" aria-label="' + esc(t.backHomeAria) + '" style="text-align:left;min-height:2.75rem">' +
     '<h1 class="title font-kanji">' + jpAutoHTML("漢字の勉強") + '</h1></button>' +
@@ -7166,7 +7151,8 @@ function nkMergePath(local, remote) {
     placements: Object.assign({}, remote.placements || {}),
     dailyGoal: local.dailyGoal || remote.dailyGoal || 30,
     dailyXp: Object.assign({}, remote.dailyXp || {}),
-    ictResults: [], ictErrors: [], level: local.level || remote.level || 5 };
+    ictResults: [], ictErrors: [], level: local.level || remote.level || 5,
+    coverageV: local.coverageV === 2 && remote.coverageV === 2 ? 2 : 0 };
   for (const k in (local.placements || {})) {
     const a = local.placements[k], b = out.placements[k];
     if (!b || (a.passed && !b.passed) || (a.score || 0) > (b.score || 0)) out.placements[k] = a;
@@ -7187,7 +7173,20 @@ function nkMergePath(local, remote) {
   out.ictErrors = Object.keys(errByQ).map((k) => errByQ[k]);
   for (const k in (local.nodes || {})) {
     const a = local.nodes[k], b = out.nodes[k];
-    if (!b || (a.done && !b.done) || (a.stars || 0) > (b.stars || 0)) out.nodes[k] = a;
+    if (!b) { out.nodes[k] = a; continue; }
+    const mergedNode = Object.assign({}, (a.done && !b.done) || (a.stars || 0) > (b.stars || 0) ? a : b);
+    mergedNode.done = !!(a.done || b.done);
+    mergedNode.stars = Math.max(a.stars || 0, b.stars || 0);
+    mergedNode.placement = !!(a.placement || b.placement);
+    const cov = {};
+    [b.covered, a.covered].forEach((c) => {
+      if (Array.isArray(c)) c.forEach((key) => { cov[key] = Math.max(cov[key] || 0, 0); });
+      else if (c && typeof c === "object") {
+        Object.keys(c).forEach((key) => { cov[key] = Math.max(cov[key] || 0, c[key] || 0); });
+      }
+    });
+    if (Object.keys(cov).length) mergedNode.covered = cov;
+    out.nodes[k] = mergedNode;
   }
   return out;
 }
@@ -7546,9 +7545,12 @@ async function nkIctImport() {
 
 /* ══ ŚCIEŻKA N5→N1 + KANJI + ICT ══
    Jednostka: Słownictwo → Gramatyka i partykuły → Kanji w zdaniach →
-   Czytanie → Słuchanie → Quiz → Brama torii. Węzeł zaliczony od 90%.
-   Brama: format JLPT, na czas, bez podpowiedzi, próg JLPT poziomu.
-   Przeskoczenie poziomu tylko egzaminem poziomującym (80%). */
+   Czytanie → Słuchanie → Quiz → Brama torii. Cały materiał jest
+   przypisany do punktów (patrz PEŁNE POKRYCIE MATERIAŁU); punkt
+   materiałowy zaliczony po poprawnym przerobieniu całego materiału,
+   Quiz od 90% za pierwszym razem. Brama: 15 pytań na czas, format JLPT,
+   bez podpowiedzi i bez furigany, próg JLPT poziomu. Przeskoczenie
+   poziomu tylko egzaminem poziomującym (30 pytań, od 24/30). */
 NK.ui.level = null;
 NK.ui.unitsShown = 12;
 NK.ict = null;
@@ -7582,7 +7584,8 @@ function nkUnits(level) {
   if (level === 5) {
     units = NK_UNITS.map((u, i) => ({ level: 5, idx: i, title: u.title, titleEn: u.titleEn, titleJa: u.titleJa, kanjiStr: u.kanji, grammar: u.grammar }));
   } else {
-    const pool = KANJI.filter((e) => e.lvl === level);
+    /* Kanji bez poziomu (蒲・鷹) należą do N1 — cały katalog 2138 jest na ścieżce. */
+    const pool = KANJI.filter((e) => (e.lvl || 1) === level);
     units = [];
     for (let i = 0; i < pool.length; i += 10) {
       units.push({ level: level, idx: units.length, title: "", titleEn: "", titleJa: "",
@@ -7616,8 +7619,175 @@ function nkFlatNodes(level) {
     out.push({ unit: u, type: t.id, id: nkNodeId(u, t.id) })));
   return out;
 }
+/* ══ PEŁNE POKRYCIE MATERIAŁU ══
+   Każdy element materiału należy dokładnie do jednej jednostki i jednego
+   punktu ścieżki: słownictwo poziomu dzieli się na równe części między
+   jednostki (punkt Słownictwo), gramatyka + partykuły (+ idiomy w N1)
+   do punktu Gramatyka i partykuły, znaki jednostki do Kanji w zdaniach,
+   zdania znaków na przemian do Czytania i Słuchania, a autorskie zadania
+   czytania/słuchania do swoich punktów. Quiz i Brama torii są powtórką
+   materiału jednostki i nie mają własnego materiału. Punkt materiałowy
+   jest zaliczony dopiero, gdy każdy jego element został przerobiony
+   i poprawnie rozwiązany (błąd wraca w sesji i trafia do SRS); postęp
+   częściowy punktu zapisuje się w nodes[id].covered {klucz: 1/0 =
+   poprawne za pierwszym razem czy po poprawce}, więc przerwany punkt
+   wznawia się od nieprzerobionego materiału. Id jednostek i punktów bez
+   zmian — zapisany postęp zostaje; stary zaliczony punkt bez covered
+   pokazuje w licznikach brakujący materiał i Kontynuuj wraca do niego,
+   a punkt zaliczony egzaminem poziomującym liczy się jako pokryty
+   (materiał trafił do SRS). */
+NK._matCache = {};
+NK._levelLists = {};
+const NK_MAT_CATS = ["kanji", "vocab", "grammar", "particles", "idioms", "sentences", "reading", "listening"];
+function nkCatLabel(cat) {
+  return cat === "kanji" ? nkL("Kanji", "Kanji", "漢字") :
+    cat === "vocab" ? nkL("Słownictwo", "Vocabulary", "語彙") :
+    cat === "grammar" ? nkL("Gramatyka", "Grammar", "文法") :
+    cat === "particles" ? nkL("Partykuły", "Particles", "助詞") :
+    cat === "idioms" ? nkL("Idiomy", "Idioms", "慣用句") :
+    cat === "sentences" ? nkL("Zdania", "Sentences", "文") :
+    cat === "reading" ? nkL("Czytanie", "Reading", "読解") :
+    nkL("Słuchanie", "Listening", "聴解");
+}
+function nkSliceBalanced(list, idx, count) {
+  const start = Math.floor(idx * list.length / count);
+  const end = Math.floor((idx + 1) * list.length / count);
+  return list.slice(start, end);
+}
+function nkLevelLists(level) {
+  if (NK._levelLists[level]) return NK._levelLists[level];
+  const vocab = [];
+  VOCAB.forEach((v, idx) => { if (v.lvl === level) vocab.push({ v: v, idx: idx }); });
+  const grammar = nkGrammarList(level).map((point, idx) => ({ point: point, idx: idx }));
+  const particles = NK_PARTICLES.filter((x) => x[0] === level)
+    .map((item, bankIdx) => ({ item: item, bankIdx: bankIdx }));
+  const reading = NK_READING_TASKS.filter((t) => t[0] === level)
+    .map((task, bankIdx) => ({ task: task, bankIdx: bankIdx }));
+  const listening = NK_LISTENING_TASKS.filter((t) => t[0] === level)
+    .map((task, bankIdx) => ({ task: task, bankIdx: bankIdx }));
+  const idioms = IDIOMS.map((idiom, idx) => ({ idiom: idiom, idx: idx }));
+  const lists = { vocab: vocab, grammar: grammar, particles: particles,
+    reading: reading, listening: listening, idioms: idioms };
+  NK._levelLists[level] = lists;
+  return lists;
+}
+function nkUnitMaterial(unit, typeId) {
+  const cacheKey = nkNodeId(unit, typeId);
+  if (NK._matCache[cacheKey]) return NK._matCache[cacheKey];
+  const count = nkUnits(unit.level).length;
+  const idx = unit.idx;
+  const lists = nkLevelLists(unit.level);
+  let items = [];
+  if (typeId === "vocab") {
+    items = nkSliceBalanced(lists.vocab, idx, count)
+      .map((x) => ({ key: "w" + x.idx, cat: "vocab", word: x.v, wordIdx: x.idx }));
+  } else if (typeId === "grammar") {
+    items = nkSliceBalanced(lists.grammar, idx, count)
+      .map((x) => ({ key: "g" + unit.level + "-" + x.idx, cat: "grammar", gIdx: x.idx, point: x.point }));
+    items = items.concat(nkSliceBalanced(lists.particles, idx, count)
+      .map((x) => ({ key: "p" + unit.level + "-" + x.bankIdx, cat: "particles", pIdx: x.bankIdx, particle: x.item })));
+    if (unit.level === 1) {
+      items = items.concat(nkSliceBalanced(lists.idioms, idx, count)
+        .map((x) => ({ key: "i" + x.idx, cat: "idioms", iIdx: x.idx, idiom: x.idiom })));
+    }
+  } else if (typeId === "kanji") {
+    items = nkUnitEntries(unit).map((e) => ({ key: "k" + e.k, cat: "kanji", entry: e }));
+  } else if (typeId === "reading" || typeId === "listening") {
+    const bank = typeId === "reading" ? lists.reading : lists.listening;
+    items = nkSliceBalanced(bank, idx, count)
+      .map((x) => ({ key: (typeId === "reading" ? "r" : "l") + unit.level + "-" + x.bankIdx,
+        cat: typeId, tIdx: x.bankIdx, task: x.task }));
+    const entries = nkUnitEntries(unit)
+      .filter((e, i) => typeId === "reading" ? i % 2 === 0 : i % 2 === 1);
+    items = items.concat(entries.map((e) => ({ key: "s" + e.k, cat: "sentences", entry: e })));
+  }
+  NK._matCache[cacheKey] = items;
+  return items;
+}
+function nkNodeCoveredMap(id) {
+  const node = nkLoadPath().nodes[id];
+  const covered = node ? node.covered : null;
+  if (Array.isArray(covered)) {
+    const out = {};
+    covered.forEach((key) => { out[key] = 0; });
+    return out;
+  }
+  return covered && typeof covered === "object" ? covered : {};
+}
+function nkNodeCoveredCount(unit, typeId) {
+  const covered = nkNodeCoveredMap(nkNodeId(unit, typeId));
+  return nkUnitMaterial(unit, typeId)
+    .filter((it) => covered[it.key] !== undefined).length;
+}
+function nkNodeMaterialDone(id) {
+  const parsed = nkParseNodeId(id);
+  if (!parsed || parsed.type === "quiz" || parsed.type === "gate") return nkNodeDone(id);
+  const unit = nkUnits(parsed.level)[parsed.unitIdx];
+  if (!unit) return nkNodeDone(id);
+  const items = nkUnitMaterial(unit, parsed.type);
+  if (!items.length) return nkNodeDone(id);
+  return nkNodeCoveredCount(unit, parsed.type) >= items.length;
+}
+function nkCoverageCounts(level) {
+  const cats = {};
+  NK_MAT_CATS.forEach((c) => { cats[c] = { done: 0, total: 0 }; });
+  nkUnits(level).forEach((unit) => {
+    NK_NODE_TYPES.forEach((t) => {
+      const items = nkUnitMaterial(unit, t.id);
+      if (!items.length) return;
+      const covered = nkNodeCoveredMap(nkNodeId(unit, t.id));
+      items.forEach((it) => {
+        cats[it.cat].total++;
+        if (covered[it.key] !== undefined) cats[it.cat].done++;
+      });
+    });
+  });
+  return cats;
+}
+function nkCoverageTotal() {
+  const out = { done: 0, total: 0 };
+  NK_LEVELS.forEach((level) => {
+    const cats = nkCoverageCounts(level);
+    NK_MAT_CATS.forEach((c) => { out.done += cats[c].done; out.total += cats[c].total; });
+  });
+  return out;
+}
+/* Audyt pokrycia: każdy element materiału przypisany dokładnie raz. */
+NK.coverageAudit = function () {
+  const seen = {}, assigned = {};
+  let duplicates = 0;
+  NK_LEVELS.forEach((level) => nkUnits(level).forEach((unit) =>
+    NK_NODE_TYPES.forEach((t) => nkUnitMaterial(unit, t.id).forEach((it) => {
+      assigned[it.cat] = (assigned[it.cat] || 0) + 1;
+      if (seen[it.key]) duplicates++;
+      seen[it.key] = 1;
+    }))));
+  const totals = {
+    kanji: KANJI.length, vocab: VOCAB.length,
+    grammar: NK_LEVELS.reduce((a, l) => a + nkGrammarList(l).length, 0),
+    particles: NK_PARTICLES.length, idioms: IDIOMS.length,
+    sentences: KANJI.filter((e) => e.sent).length,
+    reading: NK_READING_TASKS.length, listening: NK_LISTENING_TASKS.length,
+  };
+  const cats = {};
+  Object.keys(totals).forEach((c) => {
+    cats[c] = { assigned: assigned[c] || 0, total: totals[c],
+      unassigned: totals[c] - (assigned[c] || 0) };
+  });
+  const perLevel = {}, units = {};
+  NK_LEVELS.forEach((level) => {
+    const cc = nkCoverageCounts(level), o = {};
+    NK_MAT_CATS.forEach((c) => { o[c] = cc[c].total; });
+    perLevel[level] = o;
+    units[level] = nkUnits(level).length;
+  });
+  return { cats: cats, duplicates: duplicates, perLevel: perLevel, units: units };
+};
 function nkLoadPath() {
-  if (NK.path) return NK.path;
+  if (NK.path) {
+    if (NK.path.coverageV !== 2) nkMigrateCoverage();
+    return NK.path;
+  }
   let p = { nodes: {}, xp: 0, days: [], placement: null, placements: {}, dailyGoal: 30, dailyXp: {}, ictResults: [], ictErrors: [], level: 5 };
   try {
     const raw = window.localStorage.getItem(NK_PATH_LS_KEY);
@@ -7631,7 +7801,33 @@ function nkLoadPath() {
   if (!p.ictResults) p.ictResults = [];
   if (!Array.isArray(p.ictErrors)) p.ictErrors = [];
   NK.path = p;
+  nkMigrateCoverage();
   return p;
+}
+/* Migracja do pełnego pokrycia: punkty zaliczone egzaminem poziomującym
+   liczą się jako pokryte (materiał jest w SRS). Pozostałe stare zaliczone
+   punkty zostają zaliczone, ale ich nowy, większy materiał pokazuje się
+   w licznikach jako do przerobienia — nic nie jest kasowane. */
+function nkMigrateCoverage() {
+  const p = NK.path;
+  if (!p || p.coverageV === 2 || NK._migratingCoverage) return;
+  NK._migratingCoverage = true;
+  Object.keys(p.nodes || {}).forEach((id) => {
+    const node = p.nodes[id];
+    if (!node || !node.done || !node.placement) return;
+    const parsed = nkParseNodeId(id);
+    if (!parsed) return;
+    const unit = nkUnits(parsed.level)[parsed.unitIdx];
+    if (!unit) return;
+    const covered = nkNodeCoveredMap(id);
+    nkUnitMaterial(unit, parsed.type).forEach((it) => {
+      if (covered[it.key] === undefined) covered[it.key] = 0;
+    });
+    node.covered = covered;
+  });
+  p.coverageV = 2;
+  NK._migratingCoverage = false;
+  nkSavePath(false);
 }
 function nkSavePath(sync) {
   try { window.localStorage.setItem(NK_PATH_LS_KEY, JSON.stringify(NK.path)); } catch (e) {}
@@ -7661,7 +7857,7 @@ function nkNodeUnlocked(level, flatIdx) {
 function nkCurrentNodeId(level) {
   const flat = nkFlatNodes(level);
   for (let i = 0; i < flat.length; i++) {
-    if (!nkNodeDone(flat[i].id) && nkNodeUnlocked(level, i)) return flat[i].id;
+    if (!nkNodeMaterialDone(flat[i].id) && nkNodeUnlocked(level, i)) return flat[i].id;
   }
   return null;
 }
@@ -7692,6 +7888,8 @@ function nkCompleteNode(id, score, total, xpBase) {
     stars: Math.max(prev ? prev.stars || 0 : 0, nkStarsFor(ratio)),
     score: Math.max(prev ? prev.score || 0 : 0, score),
     total: total, doneAt: Date.now(),
+    covered: prev ? prev.covered : undefined,
+    placement: prev ? prev.placement : undefined,
   };
   const gained = first ? xpBase : 2;
   p.xp = (p.xp || 0) + gained;
@@ -7714,31 +7912,20 @@ function nkDueCount() { return jlptDueCount(); }
 function nkUnitEntries(unit) {
   return Array.from(unit.kanjiStr).map((k) => KANJI_BY_CHAR[k]).filter(Boolean);
 }
+/* Słowa przypisane do jednostki (część słownictwa poziomu). */
 function nkUnitWords(unit) {
-  const chars = unit.kanjiStr;
-  const hasUnit = (w) => Array.from(w).some((c) => chars.indexOf(c) >= 0);
-  const inUnit = (w) => Array.from(w).filter(isKanjiChar).every((c) => chars.indexOf(c) >= 0);
-  let pool = VOCAB.filter((v) => v.lvl === unit.level && hasUnit(v.w));
-  pool.sort((a, b) => (inUnit(b.w) - inUnit(a.w)) || (a.w.length - b.w.length));
-  const seen = new Set(); const out = [];
-  for (const v of pool) {
-    if (seen.has(v.w)) continue;
-    seen.add(v.w); out.push(v);
-    if (out.length >= 10) break;
-  }
-  if (out.length < 10) {
-    const lvlWords = VOCAB.filter((v) => v.lvl === unit.level);
-    let i = lvlWords.length ? (unit.idx * 10) % lvlWords.length : 0;
-    while (out.length < 10 && lvlWords.length) {
-      const v = lvlWords[i % lvlWords.length]; i++;
-      if (!seen.has(v.w)) { seen.add(v.w); out.push(v); }
-    }
-  }
-  return out;
+  return nkUnitMaterial(unit, "vocab").map((it) => it.word);
 }
 function nkEnsureSrsKanji(k) {
   if (!store.kanji[k]) {
     store.kanji[k] = { status: "learning", correct: 0, wrong: 0, lastReviewedAt: Date.now(), srsStage: 0, dueAt: Date.now() + DAY_MS };
+  }
+}
+function nkEnsureSrsWord(v) {
+  const key = vocabKey(v);
+  if (!store.words[key]) {
+    store.words[key] = { status: "learning", correct: 0, wrong: 0,
+      lastReviewedAt: Date.now(), srsStage: 0, dueAt: Date.now() + DAY_MS };
   }
 }
 function nkMistakeCorrectKey(kind, key) {
@@ -7783,10 +7970,36 @@ function nkStarsHTML(n) {
 }
 /* Znacznik układu Ścieżki w renderowanym DOM (data-path-layout):
    pozwala od razu sprawdzić na żywej stronie, czy wdrożony plik jest
-   aktualny — stary układ miał podzakładki Ścieżka/Słownictwo/Zdania
-   i nie miał przycisku Kontynuuj. */
-const NK_PATH_LAYOUT = "single-continue-v2";
+   aktualny — full-coverage-v3 = cały materiał przypisany do punktów
+   z licznikami pokrycia, jeden przycisk Kontynuuj, bez podzakładek. */
+const NK_PATH_LAYOUT = "full-coverage-v3";
 
+function nkNodeNoun(typeId) {
+  return typeId === "vocab" ? nkL("słów", "words", "語") :
+    typeId === "kanji" ? nkL("znaków", "kanji", "字") :
+    nkL("zadań", "tasks", "課題");
+}
+function nkNodeInstrCount(unit, type) {
+  const items = nkUnitMaterial(unit, type.id);
+  if (!items.length) return nkNodeInstr(type);
+  return nkNodeInstr(type) + " • " + nkNodeCoveredCount(unit, type.id) +
+    "/" + items.length + " " + nkNodeNoun(type.id);
+}
+function nkUnitCoverageText(unit) {
+  const cats = {};
+  NK_NODE_TYPES.forEach((t) => {
+    const items = nkUnitMaterial(unit, t.id);
+    if (!items.length) return;
+    const covered = nkNodeCoveredMap(nkNodeId(unit, t.id));
+    items.forEach((it) => {
+      if (!cats[it.cat]) cats[it.cat] = { done: 0, total: 0 };
+      cats[it.cat].total++;
+      if (covered[it.key] !== undefined) cats[it.cat].done++;
+    });
+  });
+  return NK_MAT_CATS.filter((c) => cats[c] && cats[c].total > 0)
+    .map((c) => nkCatLabel(c) + " " + cats[c].done + "/" + cats[c].total).join(" • ");
+}
 /* Ekran Ścieżki: tylko poziom, pasek postępu, punkty po kolei i jeden
    duży przycisk „Kontynuuj" przy bieżącym punkcie. Uczeń nic nie wybiera:
    słownictwo i zdania są punktami ścieżki, a swobodne ćwiczenia są
@@ -7823,13 +8036,24 @@ NK.pathHTML = function () {
     '" aria-valuemin="0" aria-valuemax="' + flat.length + '" aria-label="' +
     nkL("Postęp poziomu N" + level, "Level N" + level + " progress", "N" + level + "の進み具合") +
     '"><div style="width:' + pct + '%"></div></div>';
+  const cov = nkCoverageCounts(level);
+  const covAll = nkCoverageTotal();
+  out += '<div class="nk-stats" style="margin-top:.75rem" aria-label="' +
+    nkL("Pokrycie materiału", "Material coverage", "教材の進み具合") + '">' +
+    '<span class="nk-stat" data-coverage="all:' + covAll.done + "/" + covAll.total + '">' +
+    jpAutoHTML(nkL("Cały materiał", "All material", "全教材")) + ": " +
+    covAll.done + "/" + covAll.total + "</span>" +
+    NK_MAT_CATS.filter((c) => cov[c].total > 0).map((c) =>
+      '<span class="nk-stat" data-coverage="' + c + ":" + cov[c].done + "/" + cov[c].total + '">' +
+      jpAutoHTML(nkCatLabel(c)) + " N" + level + ": " + cov[c].done + "/" + cov[c].total + "</span>"
+    ).join("") + "</div>";
   /* Jeden duży przycisk: bieżący punkt. Poziom zamknięty albo ukończony
      prowadzi odpowiednio do egzaminu poziomującego / próbnego. */
   if (currentId && currentType && currentUnit) {
     out += '<div class="nk-continue"><button class="btn" data-act="nk-node" data-v="' + currentId + '">' +
       jpAutoHTML(nkL("Kontynuuj", "Continue", "続ける")) + ": " +
       jpAutoHTML(nkUnitLabel(currentUnit)) + " — " + jpAutoHTML(nkNodeLabel(currentType)) +
-      '</button><p class="instr">' + jpAutoHTML(nkNodeInstr(currentType)) + "</p></div>";
+      '</button><p class="instr">' + jpAutoHTML(nkNodeInstrCount(currentUnit, currentType)) + "</p></div>";
   } else if (!unlocked) {
     out += '<div class="nk-continue"><button class="btn" data-act="nk-node" data-v="placement-' + level + '">' +
       jpAutoHTML(nkL("Kontynuuj", "Continue", "続ける")) + ": " +
@@ -7871,7 +8095,9 @@ NK.pathHTML = function () {
     const unitDone = NK_NODE_TYPES.filter((t) => nkNodeDone(nkNodeId(unit, t.id))).length;
     out += '<div class="nk-unit"><div class="nk-unit-head"><h3 style="line-height:1.7">' + jpAutoHTML(nkUnitLabel(unit)) + " • " +
       jpAutoHTML(nkUnitTitle(unit)) + ' <span class="small dim">(' + unitDone + "/" + NK_NODE_TYPES.length + ")</span></h3>" +
-      '<p class="chars font-kanji">' + charsFuriHTML(unit.kanjiStr) + '</p></div><div class="nk-road">';
+      '<p class="chars font-kanji">' + charsFuriHTML(unit.kanjiStr) + "</p>" +
+      '<p class="small dim" style="line-height:1.7">' + jpAutoHTML(nkUnitCoverageText(unit)) +
+      '</p></div><div class="nk-road">';
     NK_NODE_TYPES.forEach((type, ti) => {
       const id = nkNodeId(unit, type.id);
       const flatIdx = unit.idx * NK_NODE_TYPES.length + ti;
@@ -7888,12 +8114,12 @@ NK.pathHTML = function () {
         offsets[flatIdx % offsets.length] + 'px)"><button class="' + cls +
         '" data-act="nk-node" data-v="' + id + '" ' +
         (open ? "" : "disabled") + ' aria-label="' + esc(nkUnitLabel(unit) + " — " + nkNodeLabel(type) +
-          ". " + nkNodeInstr(type) +
+          ". " + nkNodeInstrCount(unit, type) +
           (done ? nkL(", zaliczone", ", completed", "、完了") : open ? "" : nkL(", zablokowane", ", locked", "、ロック中"))) + '">' +
         icon + '<span class="lb">' + jpAutoHTML(nkNodeLabel(type)) + "</span>" +
         (open ? "" : '<span class="lock">' + nkLockSVG() + "</span>") +
         (done ? nkStarsHTML(stars) : "") +
-        '</button><p class="nk-node-instr">' + jpAutoHTML(nkNodeInstr(type)) + "</p></div></div>";
+        '</button><p class="nk-node-instr">' + jpAutoHTML(nkNodeInstrCount(unit, type)) + "</p></div></div>";
     });
     out += "</div></div>";
   });
@@ -7906,7 +8132,7 @@ NK.pathHTML = function () {
 };
 
 /* ── budowanie pytań ── */
-function nkLevelKanji(level) { return KANJI.filter((e) => e.lvl === level); }
+function nkLevelKanji(level) { return KANJI.filter((e) => (e.lvl || 1) === level); }
 function nkLevelWords(level) { return VOCAB.filter((v) => v.lvl === level); }
 /* Zadanie węzła: promptHTML(furi) renderuje prompt wg bieżącego stanu
    przełącznika i trybu (egzamin = false), więc przełączenie w trakcie
@@ -8009,13 +8235,9 @@ function nkQWrite(entry) {
     explain: entry.k + " — " + km(entry) + " (" + readingLabel(entry) + ")" };
 }
 function nkGrammarPoints(unit) {
-  const list = nkGrammarList(unit.level);
-  if (!list.length) return [];
-  const base = unit.level === 5 && unit.grammar !== null ? unit.grammar : unit.idx * 3;
-  return [0, 1, 2].map((i) => {
-    const idx = (base + i) % list.length;
-    return { idx: idx, point: list[idx] };
-  });
+  return nkUnitMaterial(unit, "grammar")
+    .filter((it) => it.cat === "grammar")
+    .map((it) => ({ idx: it.gIdx, point: it.point }));
 }
 function nkQGrammar(level, idx) {
   const list = nkGrammarList(level);
@@ -8050,6 +8272,28 @@ function nkQParticle(level, seed) {
     options: shuffle(item[3].slice()), correct: item[2], optionsJp: true,
     grammarKey: "nk-p" + level + "-" + item[1],
     explain: lang() === "en" ? item[5] : item[4] };
+}
+function nkQIdiom(idiom, idx) {
+  const glossOf = (x) => lang() === "en" ? (x.en || x.pl) : x.pl;
+  const distractors = shuffle(IDIOMS.filter((x, i) => i !== idx)).map(glossOf)
+    .filter((v, i, arr) => v !== glossOf(idiom) && arr.indexOf(v) === i).slice(0, 3);
+  if (distractors.length < 3) return null;
+  return { area: "grammar", taskType: "choice",
+    promptHTML: function (furi) {
+      return '<span class="font-kanji" style="display:block;font-size:2.25rem;line-height:1.7">' +
+        (furi ? rubyWordHTML(idiom.w, idiom.r) : esc(idiom.w)) + "</span>";
+    },
+    caption: nkL("Wybierz znaczenie idiomu", "Choose the idiom's meaning", "慣用句の意味を選んでください"),
+    options: shuffle([glossOf(idiom)].concat(distractors)), correct: glossOf(idiom),
+    grammarKey: "nk-idiom-" + idx, promptText: idiom.w,
+    explain: idiom.w + "（" + idiom.r + "）— " + glossOf(idiom) };
+}
+function nkQGrammarItem(level, it) {
+  if (!it) return null;
+  if (it.cat === "grammar") return nkQGrammar(level, it.gIdx);
+  if (it.cat === "particles") return nkQParticle(level, it.pIdx);
+  if (it.cat === "idioms") return nkQIdiom(it.idiom, it.iIdx);
+  return null;
 }
 function nkQReading(entry, pool, blank) {
   const t = T();
@@ -8135,10 +8379,16 @@ function nkQAuthoredTask(kind, level, seed) {
     explain: (en ? item[11] : item[10]) + " " + (en ? item[3] : item[2]) };
 }
 function nkMixedQuestions(level, unit, counts) {
-  /* counts: {vocab, grammar, reading, listening} — pytania wyboru (brama/placement) */
+  /* counts: {vocab, grammar, reading, listening} — pytania wyboru (brama/placement).
+     Z jednostką: próbka materiału przypisanego do tej jednostki. */
   const entries = unit ? nkUnitEntries(unit) : shuffle(nkLevelKanji(level)).slice(0, 12);
-  const words = unit ? nkUnitWords(unit) : shuffle(nkLevelWords(level)).slice(0, 12);
+  const words = unit ? shuffle(nkUnitWords(unit).slice()).slice(0, 12)
+    : shuffle(nkLevelWords(level)).slice(0, 12);
   const kPool = nkLevelKanji(level), wPool = nkLevelWords(level);
+  const lists = nkLevelLists(level);
+  const gItems = unit ? shuffle(nkUnitMaterial(unit, "grammar").slice()) : null;
+  const authoredOf = (typeId) => unit
+    ? nkUnitMaterial(unit, typeId).filter((it) => it.cat === typeId) : [];
   const dirs = ["meaning", "reading", "rev-meaning", "rev-reading"];
   const qs = [];
   const push = (q) => { if (q) qs.push(q); };
@@ -8146,63 +8396,95 @@ function nkMixedQuestions(level, unit, counts) {
     if (i % 2 === 0) push(nkQKanji(entries[i % entries.length], dirs[i % dirs.length], kPool));
     else push(nkQWord(words[i % words.length], wPool));
   }
-  const gBase = unit ? (unit.level === 5 && unit.grammar !== null ? unit.grammar : unit.idx * 3)
-    : Math.floor(Math.random() * 20);
   for (let i = 0; i < (counts.grammar || 0); i++) {
-    if (i % 2 === 0) push(nkQGrammar(level, gBase + i));
-    else push(nkQParticle(level, (unit ? unit.idx * 3 : 0) + i));
+    if (gItems && gItems.length) push(nkQGrammarItem(level, gItems[i % gItems.length]));
+    else if (i % 3 === 0) push(nkQGrammar(level, Math.floor(Math.random() * lists.grammar.length)));
+    else if (i % 3 === 1) push(nkQParticle(level, Math.floor(Math.random() * lists.particles.length)));
+    else if (level === 1) push(nkQIdiom(IDIOMS[Math.floor(Math.random() * IDIOMS.length)],
+      Math.floor(Math.random() * IDIOMS.length)));
+    else push(nkQGrammar(level, Math.floor(Math.random() * lists.grammar.length)));
   }
+  const readingTasks = authoredOf("reading");
   for (let i = 0; i < (counts.reading || 0); i++) {
-    if (i === 0) push(nkQAuthoredTask("reading", level, unit ? unit.idx : 0));
-    else push(nkQReading(entries[(i * 2) % entries.length], kPool, i % 2 === 1));
+    if (i === 0 && readingTasks.length) push(nkQAuthoredTask("reading", level, readingTasks[0].tIdx));
+    else if (i === 0 && !unit) push(nkQAuthoredTask("reading", level,
+      Math.floor(Math.random() * lists.reading.length)));
+    else push(nkQReading(entries[(i * 2) % entries.length], kPool, i % 2 === 1) ||
+      nkQReading(entries[(i * 2) % entries.length], kPool, false));
   }
+  const listeningTasks = authoredOf("listening");
   for (let i = 0; i < (counts.listening || 0); i++) {
-    if (i === 0) push(nkQAuthoredTask("listening", level, unit ? unit.idx : 0));
+    if (i === 0 && listeningTasks.length) push(nkQAuthoredTask("listening", level, listeningTasks[0].tIdx));
+    else if (i === 0 && !unit) push(nkQAuthoredTask("listening", level,
+      Math.floor(Math.random() * lists.listening.length)));
     else if (i % 2 === 0) push(nkQListening(entries[i % entries.length], kPool, false));
     else push(nkQListening(words[i % words.length], wPool, true));
   }
   return qs;
 }
-/* Węzeł = 10 zadań, jedno na ekran, typy rotowane. Brama = 15 pytań
-   wyboru na czas, bez podpowiedzi i bez furigany. */
+/* Punkt materiałowy = cały materiał przypisany do punktu, jedno zadanie
+   na element (matKey), typy rotowane. Quiz = 10 zadań powtórkowych
+   z materiału jednostki. Brama = 15 pytań wyboru na czas, bez
+   podpowiedzi i bez furigany. */
 function nkBuildNodeQuestions(unit, kind) {
   const entries = nkUnitEntries(unit);
   const words = nkUnitWords(unit);
   const kPool = nkLevelKanji(unit.level), wPool = nkLevelWords(unit.level);
   const E = (i) => entries[((i % entries.length) + entries.length) % entries.length];
   const W = (i) => words[((i % words.length) + words.length) % words.length];
-  const points = nkGrammarPoints(unit);
-  const G = (i) => nkQGrammar(unit.level, points.length ? points[i % points.length].idx : i);
-  const P = (i) => nkQParticle(unit.level, unit.idx * 3 + i);
-  const seed = unit.idx * 2 + (5 - unit.level);
+  const withKey = (q, key) => { if (q) q.matKey = key; return q; };
   let qs = [];
   if (kind === "vocab") {
-    qs = [nkQWord(W(0), wPool), nkQWordReading(W(1), wPool), nkQListening(W(2), wPool, true),
-      nkQTypeWord(W(3), false), nkQWordRev(W(4), wPool, "rev-meaning"), nkQWord(W(5), wPool),
-      nkQWordReading(W(6), wPool), nkQListening(W(7), wPool, true), nkQTypeWord(W(8), false),
-      nkQWordRev(W(9), wPool, "rev-reading")];
+    qs = nkUnitMaterial(unit, "vocab").map((it, i) => {
+      const w = it.word;
+      let q = null;
+      if (i % 6 === 0) q = nkQWord(w, wPool);
+      else if (i % 6 === 1) q = nkQWordReading(w, wPool);
+      else if (i % 6 === 2) q = nkQListening(w, wPool, true);
+      else if (i % 6 === 3) q = nkQTypeWord(w, false);
+      else if (i % 6 === 4) q = nkQWordRev(w, wPool, "rev-meaning");
+      else q = nkQWordRev(w, wPool, "rev-reading");
+      return withKey(q || nkQWord(w, wPool), it.key);
+    });
   } else if (kind === "grammar") {
-    qs = [G(0), P(0), nkQTiles(seed), G(1), P(1), nkQTypeWord(W(0), false),
-      G(2), nkQTiles(seed + 1), P(2), nkQListening(E(0), kPool, false)];
+    qs = nkUnitMaterial(unit, "grammar").map((it) =>
+      withKey(nkQGrammarItem(unit.level, it), it.key));
   } else if (kind === "kanji") {
-    qs = [nkQKanji(E(0), "meaning", kPool), nkQKanji(E(1), "reading", kPool), nkQWrite(E(2)),
-      nkQTypeWord((E(3).words[0] && VOCAB.find((v) => v.w === E(3).words[0].w)) || W(3), false),
-      nkQKanji(E(4), "rev-meaning", kPool), nkQKanji(E(5), "reading", kPool), nkQWrite(E(6)),
-      nkQKanji(E(7), "meaning", kPool), nkQReading(E(8), kPool, false), nkQKanji(E(9), "rev-reading", kPool)];
-  } else if (kind === "reading") {
-    qs = [nkQAuthoredTask("reading", unit.level, unit.idx), nkQReading(E(1), kPool, true), nkQTiles(seed),
-      P(0), nkQAuthoredTask("reading", unit.level, unit.idx + 2), nkQReading(E(3), kPool, true),
-      nkQTypeWord(W(1), false), nkQReading(E(4), kPool, false), nkQTiles(seed + 3),
-      nkQReading(E(5), kPool, true)];
-  } else if (kind === "listening") {
-    qs = [nkQAuthoredTask("listening", unit.level, unit.idx), nkQListening(W(1), wPool, true), nkQTypeWord(W(2), true),
-      nkQListening(E(3), kPool, false), nkQAuthoredTask("listening", unit.level, unit.idx + 2), nkQListening(W(5), wPool, true),
-      nkQKanji(E(6), "reading", kPool), nkQListening(E(7), kPool, false), nkQTypeWord(W(8), false),
-      nkQListening(W(9), wPool, true)];
+    qs = nkUnitMaterial(unit, "kanji").map((it, i) => {
+      const e = it.entry;
+      const q = i % 4 === 0 ? nkQKanji(e, "meaning", kPool)
+        : i % 4 === 1 ? nkQKanji(e, "reading", kPool)
+        : i % 4 === 2 ? nkQWrite(e)
+        : nkQKanji(e, "rev-meaning", kPool);
+      return withKey(q, it.key);
+    });
+  } else if (kind === "reading" || kind === "listening") {
+    let sentIdx = 0;
+    qs = nkUnitMaterial(unit, kind).map((it) => {
+      let q = null;
+      if (it.cat === kind) q = nkQAuthoredTask(kind, unit.level, it.tIdx);
+      else if (kind === "reading") {
+        q = nkQReading(it.entry, kPool, sentIdx % 2 === 0) ||
+          nkQReading(it.entry, kPool, false);
+        sentIdx++;
+      } else q = nkQListening(it.entry, kPool, false);
+      return withKey(q, it.key);
+    });
   } else if (kind === "quiz") {
-    qs = [nkQKanji(E(0), "meaning", kPool), nkQWordReading(W(1), wPool), nkQListening(E(2), kPool, false),
-      P(0), nkQTiles(seed + 5), nkQTypeWord(W(3), false), nkQWrite(E(4)), G(0),
-      nkQReading(E(5), kPool, false), nkQWord(W(6), wPool)];
+    const gItems = shuffle(nkUnitMaterial(unit, "grammar").slice());
+    const shuffledWords = shuffle(words.slice());
+    const SW = (i) => shuffledWords[((i % shuffledWords.length) + shuffledWords.length) % shuffledWords.length];
+    qs = [nkQKanji(E(0), "meaning", kPool), nkQWordReading(SW(0), wPool),
+      nkQListening(E(1), kPool, false),
+      gItems.length ? nkQGrammarItem(unit.level, gItems[0]) : nkQKanji(E(2), "reading", kPool),
+      nkQTypeWord(SW(1), false), nkQWrite(E(2)), nkQReading(E(3), kPool, false),
+      gItems.length > 1 ? nkQGrammarItem(unit.level, gItems[1]) : nkQKanji(E(4), "rev-meaning", kPool),
+      nkQListening(SW(2), wPool, true), nkQWord(SW(3), wPool)];
+    qs = qs.filter(Boolean);
+    let guard = 0;
+    while (qs.length < 10 && guard++ < 30)
+      qs.push(nkQKanji(E(guard + 3), ["meaning", "reading", "rev-meaning", "rev-reading"][guard % 4], kPool));
+    return qs.slice(0, 10);
   } else if (kind === "gate") {
     qs = nkMixedQuestions(unit.level, unit, { vocab: 5, grammar: 4, reading: 3, listening: 3 });
     let guard = 0;
@@ -8210,11 +8492,7 @@ function nkBuildNodeQuestions(unit, kind) {
       qs.push(nkQKanji(E(guard), ["meaning", "reading", "rev-meaning", "rev-reading"][guard % 4], kPool));
     return shuffle(qs.filter(Boolean)).slice(0, 15);
   }
-  qs = qs.filter(Boolean);
-  let guard = 0;
-  while (qs.length < 10 && guard++ < 30)
-    qs.push(nkQKanji(E(guard + 3), ["meaning", "reading", "rev-meaning", "rev-reading"][guard % 4], kPool));
-  return qs.slice(0, 10);
+  return qs.filter(Boolean);
 }
 function nkBuildSrsQuestions(items) {
   const kPool = KANJI.filter(isJlptKanji), wPool = VOCAB.filter(isJlptWord);
@@ -8295,15 +8573,34 @@ function nkStartSession(nodeId) {
       base.examMode = true; base.minutes = 15; base.deadline = Date.now() + 15 * 60000;
       base.questions = nkBuildNodeQuestions(unit, "gate");
     } else base.questions = nkBuildNodeQuestions(unit, parsed.type);
+    /* Pełny materiał punktu; przerobione elementy (covered) nie wracają,
+       chyba że punkt jest już zaliczony — wtedy powtórka całego zestawu. */
+    const material = nkUnitMaterial(unit, parsed.type);
+    base.materialTotal = material.length;
+    if (material.length) {
+      const covered = nkNodeCoveredMap(nodeId);
+      base.coveredBefore = material.filter((it) => covered[it.key] !== undefined).length;
+      base.coveredScoreBefore = material.reduce((a, it) => a + (covered[it.key] || 0), 0);
+      if (!nkNodeDone(nodeId)) {
+        base.questions = base.questions.filter((q) => !q.matKey || covered[q.matKey] === undefined);
+        if (base.coveredBefore > 0 && base.phase === "learn") base.phase = "run";
+      }
+    }
     NK.session = nkInitTaskSession(base);
+    if (base.materialTotal > 0 && NK.session.questions.length === 0 && !nkNodeDone(nodeId)) {
+      nkFinishSession();
+      return;
+    }
   }
   NK.ui.scrollCurrent = false;
   window.scrollTo(0, 0);
   render();
 }
-/* Odpowiedź na zadanie węzła/SRS: błąd wraca na koniec węzła, aż zadanie
-   zostanie rozwiązane; zaliczenie liczy tylko pierwsze próby (9/10).
-   Kredyt SRS/umiejętności i lista błędów też tylko z pierwszej próby. */
+/* Odpowiedź na zadanie punktu/SRS: błąd wraca na koniec sesji, aż zadanie
+   zostanie rozwiązane poprawnie; poprawna odpowiedź zapisuje element
+   materiału jako przerobiony (covered), więc punkt kończy się dopiero
+   po całym materiale. Gwiazdki liczą pierwsze próby. Kredyt
+   SRS/umiejętności i lista błędów też tylko z pierwszej próby. */
 function nkAnswerTask(s, correct, answerValue) {
   const q = s.questions[s.idx];
   if (!q || s.picked !== null) return;
@@ -8339,7 +8636,17 @@ function nkAnswerTask(s, correct, answerValue) {
       recordGrammar(q.grammarKey, correct);
     }
   }
-  if (correct) s.doneTids[q._tid] = true;
+  if (correct) {
+    s.doneTids[q._tid] = true;
+    if (q.matKey && s.nodeId && !s.examMode) {
+      const p = nkLoadPath();
+      if (!p.nodes[s.nodeId]) p.nodes[s.nodeId] = { done: false, stars: 0, score: 0, total: 0 };
+      const covered = nkNodeCoveredMap(s.nodeId);
+      covered[q.matKey] = Math.max(covered[q.matKey] || 0, first ? 1 : 0);
+      p.nodes[s.nodeId].covered = covered;
+      nkSavePath();
+    }
+  }
 }
 function nkNormalizeKana(text) {
   return String(text || "").trim().replace(/\s+/g, "")
@@ -8375,7 +8682,7 @@ function nkFinishSession() {
     p.xp = (p.xp || 0) + 10; s.xpGained = 10; nkAddDailyXp(10); nkSavePath();
     render(); return;
   }
-  /* sesje pytaniowe: węzeł zaliczony od 9/10 pierwszych prób */
+  /* sesje pytaniowe: punkt materiałowy po całym materiale, Quiz od 9/10 */
   s.finalTotal = s.totalTasks;
   s.finalScore = s.examMode
     ? s.baseQuestions.filter((q, i) => s.answers[i] === q.correct).length
@@ -8405,10 +8712,36 @@ function nkFinishSession() {
       p.placements[s.level] = { score: s.finalScore, total: s.finalTotal, at: Date.now(), passed: s.passed || !!(prev && prev.passed) };
     }
     if (s.passed) {
+      /* Pominięty egzaminem materiał liczy się jako pokryty i trafia
+         do powtórek SRS: znaki i słowa do SRS, gramatyka/partykuły/
+         idiomy/czytanie/słuchanie jako wpisy z terminem powtórki. */
       nkFlatNodes(s.level).forEach((n) => {
-        if (!nkNodeDone(n.id)) p.nodes[n.id] = { done: true, stars: 0, score: 0, total: 0, doneAt: Date.now(), placement: true };
+        const prevNode = p.nodes[n.id];
+        const covered = nkNodeCoveredMap(n.id);
+        nkUnitMaterial(n.unit, n.type).forEach((it) => {
+          if (covered[it.key] === undefined) covered[it.key] = 0;
+        });
+        p.nodes[n.id] = { done: true,
+          stars: prevNode ? prevNode.stars || 0 : 0,
+          score: prevNode ? prevNode.score || 0 : 0,
+          total: prevNode ? prevNode.total || 0 : 0,
+          doneAt: prevNode && prevNode.done ? prevNode.doneAt : Date.now(),
+          placement: prevNode && prevNode.done ? prevNode.placement : true,
+          covered: covered };
       });
       nkLevelKanji(s.level).forEach((e) => nkEnsureSrsKanji(e.k));
+      nkLevelWords(s.level).forEach((v) => nkEnsureSrsWord(v));
+      nkUnits(s.level).forEach((unit) => {
+        nkUnitMaterial(unit, "grammar").concat(
+          nkUnitMaterial(unit, "reading").filter((it) => it.cat === "reading"),
+          nkUnitMaterial(unit, "listening").filter((it) => it.cat === "listening")
+        ).forEach((it) => {
+          if (!store.grammar[it.key]) {
+            store.grammar[it.key] = { correct: 0, wrong: 0, lastAt: Date.now(),
+              dueAt: Date.now() + DAY_MS, placement: true };
+          }
+        });
+      });
       save();
       nkAddDailyXp(0);
     }
@@ -8422,17 +8755,23 @@ function nkFinishSession() {
       "JLPT N" + s.level + "合格：" + spec.passMark + "/180、各分野19/60以上");
     if (s.passed) {
       s.xpGained = nkCompleteNode(s.nodeId, s.finalScore, s.finalTotal, s.xp);
-    } else if (!nkNodeDone(s.nodeId)) {
-      /* niezdana brama = powtórka całej jednostki */
-      const p = nkLoadPath();
-      NK_NODE_TYPES.forEach((t) => {
-        if (t.id === "gate") return;
-        const id = nkNodeId(s.unit, t.id);
-        if (p.nodes[id]) p.nodes[id] = { done: false, stars: 0, score: p.nodes[id].score || 0, total: p.nodes[id].total || 0, doneAt: null };
-      });
-      s.unitReset = true;
-      nkSavePath();
     }
+    /* Niezdana brama nie kasuje przerobionego materiału jednostki —
+       błędy trafiły do SRS, bramę można podejść ponownie. */
+  } else if (s.materialTotal > 0) {
+    /* Punkt materiałowy: zaliczony dopiero po poprawnym przerobieniu
+       całego przypisanego materiału; wynik = poprawne za pierwszym razem. */
+    const items = nkUnitMaterial(s.unit, s.kind);
+    const covered = nkNodeCoveredMap(s.nodeId);
+    const coveredCount = items.filter((it) => covered[it.key] !== undefined).length;
+    s.finalTotal = s.materialTotal;
+    s.finalScore = items.reduce((a, it) => a + (covered[it.key] || 0), 0);
+    s.passed = coveredCount >= s.materialTotal;
+    s.thresholdLabel = nkL(
+      "Materiał punktu: " + coveredCount + "/" + s.materialTotal + " przerobiony i poprawny",
+      "Node material: " + coveredCount + "/" + s.materialTotal + " done and correct",
+      "ノードの教材：" + coveredCount + "/" + s.materialTotal + " 完了・正解");
+    if (s.passed) s.xpGained = nkCompleteNode(s.nodeId, s.finalScore, s.finalTotal, s.xp);
   } else {
     s.passed = s.finalTotal > 0 && s.finalScore >= Math.ceil(s.finalTotal * 0.9);
     s.thresholdLabel = nkL("Zaliczenie: co najmniej 9/10 za pierwszym razem",
@@ -8465,17 +8804,22 @@ function nkResultHTML(s) {
   let msg;
   if (s.kind === "placement") {
     msg = s.passed
-      ? nkL("Poziom N" + s.level + " zaliczony egzaminem. Znaki trafiły do powtórek SRS.",
-          "Level N" + s.level + " passed by exam. Kanji went to SRS reviews.",
-          "N" + s.level + "合格。漢字はSRS復習へ。")
+      ? nkL("Poziom N" + s.level + " zaliczony egzaminem. Pominięty materiał trafił do powtórek SRS.",
+          "Level N" + s.level + " passed by exam. The skipped material went to SRS reviews.",
+          "N" + s.level + "合格。飛ばした教材はSRS復習へ。")
       : nkL("Do zaliczenia potrzeba 80%. Idź ścieżką N" + s.level + ".",
           "You need 80% to pass. Follow the N" + s.level + " path.",
           "合格には80%が必要です。N" + s.level + "の道を進んでください。");
   } else if (s.kind === "gate" && !s.passed) {
-    msg = nkL("Brama niezdana.", "Gate not passed.", "門は不合格です。") +
-      (s.unitReset ? " " + nkL("Powtórz całą jednostkę.", "Repeat the whole unit.", "ユニット全体を繰り返してください。") : "");
+    msg = nkL("Brama niezdana. Błędy trafiły do powtórek SRS — podejdź do bramy ponownie.",
+      "Gate not passed. Mistakes went to SRS reviews — try the gate again.",
+      "門は不合格です。間違いはSRS復習へ — もう一度挑戦してください。");
+  } else if (!s.passed && s.materialTotal > 0) {
+    msg = nkL("Punkt zaliczysz po przerobieniu całego jego materiału i poprawnych odpowiedziach na wszystko.",
+      "You pass this node after working through all its material and answering everything correctly.",
+      "このノードの教材を全部終えて、全問正解で合格です。");
   } else if (!s.passed) {
-    msg = nkL("Do zaliczenia potrzeba 90%. Następny węzeł jest zamknięty.",
+    msg = nkL("Do zaliczenia potrzeba 90%. Następny punkt jest zamknięty.",
       "You need 90% to pass. The next node stays locked.",
       "合格には90%が必要です。次のノードはロック中です。");
   } else {
@@ -8541,15 +8885,17 @@ function nkQuestionHTML(s) {
   const promptFuri = !plain && furiOn() &&
     (revealed || (q.dir !== "reading" && q.taskType !== "type"));
   const optionsFuri = !plain && furiOn() && (revealed || q.dir !== "rev-reading");
-  const doneCount = s.examMode ? s.idx : Object.keys(s.doneTids || {}).length;
-  const taskNo = s.examMode ? s.idx + 1 : Math.min(doneCount + 1, s.totalTasks);
-  let out = '<div class="nk-session">' + nkSessionHeadHTML(s, doneCount, s.totalTasks) +
+  const progressTotal = s.materialTotal > 0 ? s.materialTotal : s.totalTasks;
+  const doneCount = s.examMode ? s.idx
+    : (s.coveredBefore || 0) + Object.keys(s.doneTids || {}).length;
+  const taskNo = s.examMode ? s.idx + 1 : Math.min(doneCount + 1, progressTotal);
+  let out = '<div class="nk-session">' + nkSessionHeadHTML(s, doneCount, progressTotal) +
     '<p class="small dim" style="margin-top:.75rem">' +
-    jpAutoHTML(nkL("Zadanie ", "Task ", "課題 "), !plain && furiOn()) + taskNo + " / " + s.totalTasks +
+    jpAutoHTML(nkL("Zadanie ", "Task ", "課題 "), !plain && furiOn()) + taskNo + " / " + progressTotal +
     " • " + jpAutoHTML(nkAreaLabel(q.area), !plain && furiOn()) +
     (q._retry ? " • " + jpAutoHTML(nkL("powtórka zadania", "task retry", "課題の繰り返し")) : "") +
     (s.examMode ? "" : jpAutoHTML(nkL(" • za pierwszym razem: ", " • first try: ", " • 最初：")) +
-      s.firstTryCorrect + "/" + s.totalTasks) + "</p>" +
+      ((s.coveredScoreBefore || 0) + s.firstTryCorrect) + "/" + progressTotal) + "</p>" +
     '<div class="card-lg" style="margin-top:1rem">' +
     (q.audioText
       ? '<button class="btn btn-indigo" data-act="nk-q-play" style="border-radius:999px;padding:1rem 1.5rem;font-size:1.125rem;min-height:3.5rem">🔊 ' +
@@ -8643,6 +8989,9 @@ function nkSessionHTML() {
   if (s.phase === "run" && s.questions) return nkQuestionHTML(s);
   if (s.kind === "grammar" && s.phase === "learn") {
     const points = nkGrammarPoints(s.unit);
+    const grammarItems = nkUnitMaterial(s.unit, "grammar");
+    const particleItems = grammarItems.filter((it) => it.cat === "particles");
+    const idiomItems = grammarItems.filter((it) => it.cat === "idioms");
     return '<div class="nk-session">' + nkSessionHeadHTML(s, 0, 1) +
       '<div class="card-lg" style="margin-top:1.25rem;text-align:left">' +
       '<p class="small dim" style="line-height:1.7">' + jpAutoHTML(nkL("Gramatyka N" + s.level + " • partykuły w pytaniach", "Grammar N" + s.level + " • particles in questions", "N" + s.level + "文法・助詞")) + "</p>" +
@@ -8653,8 +9002,24 @@ function nkSessionHTML() {
         jpTextHTML(pt.point[1], furiOn()) + "</span>" +
         '<p class="small dim" style="margin-top:.25rem;line-height:1.7">' + jpAutoHTML(lang() === "en" ? pt.point[3] : pt.point[2]) + "</p>" +
         nkGrammarDetailHTML(pt.point) + "</div>").join("") +
+      particleItems.map((it) =>
+        '<div style="background:var(--bg);border-radius:.75rem;padding:1rem;margin-top:1rem">' +
+        '<p class="small dim">' + jpAutoHTML(nkCatLabel("particles")) + "</p>" +
+        '<span class="font-kanji" style="display:block;margin-top:.375rem;font-size:1.25rem;line-height:1.9">' +
+        jpAutoHTML(it.particle[1].replace("＿＿", it.particle[2])) + "</span>" +
+        '<p class="small dim" style="margin-top:.25rem;line-height:1.7">' +
+        jpAutoHTML(lang() === "en" ? it.particle[5] : it.particle[4]) + "</p></div>").join("") +
+      idiomItems.map((it) =>
+        '<div style="background:var(--bg);border-radius:.75rem;padding:1rem;margin-top:1rem">' +
+        '<p class="small dim">' + jpAutoHTML(nkCatLabel("idioms")) + "</p>" +
+        '<p class="font-kanji" style="font-size:1.5rem;font-weight:700;line-height:1.7">' +
+        (furiOn() ? rubyWordHTML(it.idiom.w, it.idiom.r) : esc(it.idiom.w)) + "</p>" +
+        '<p class="small dim" style="margin-top:.25rem;line-height:1.7">' +
+        jpAutoHTML(lang() === "en" ? (it.idiom.en || it.idiom.pl) : it.idiom.pl) + "</p></div>").join("") +
       '<button class="btn btn-block" data-act="nk-grammar-check" style="margin-top:1.5rem;min-height:3.25rem">' +
-      jpAutoHTML(nkL("Zadania: 10, zaliczenie 9/10", "Tasks: 10, pass 9/10", "課題10・合格9/10")) + "</button>" +
+      jpAutoHTML(nkL("Zadania: " + s.questions.length + " — wszystkie poprawne",
+        "Tasks: " + s.questions.length + " — all correct",
+        "課題" + s.questions.length + " — 全問正解")) + "</button>" +
       "</div></div>";
   }
   if (s.kind === "kanji" && s.phase === "learn") {
@@ -8669,7 +9034,10 @@ function nkSessionHTML() {
       '<div style="margin-top:1.25rem;text-align:left">' + wordListHTML(e) + "</div>" +
       '<div style="margin-top:1rem;text-align:left">' + exampleSentenceHTML(e) + "</div>" +
       '<button class="btn btn-block" data-act="nk-card-next" style="margin-top:1.5rem;min-height:3.25rem">' +
-      jpAutoHTML(s.idx + 1 < s.items.length ? nkL("Następny znak", "Next kanji", "次の漢字") : nkL("Zadania: 10, zaliczenie 9/10", "Tasks: 10, pass 9/10", "課題10・合格9/10")) + "</button></div></div>";
+      jpAutoHTML(s.idx + 1 < s.items.length ? nkL("Następny znak", "Next kanji", "次の漢字")
+        : nkL("Zadania: " + s.questions.length + " — wszystkie poprawne",
+            "Tasks: " + s.questions.length + " — all correct",
+            "課題" + s.questions.length + " — 全問正解")) + "</button></div></div>";
   }
   return "";
 }
@@ -8681,7 +9049,8 @@ NK.kanjiHTML = function () {
     '<div class="nk-stats" style="margin-top:.75rem">' +
     '<span class="nk-stat">' + jpAutoHTML(nkL("Powtórki SRS: ", "SRS reviews: ", "SRS復習：")) + due + "</span>" +
     '<span class="nk-stat">' + jpAutoHTML(nkL("Błędy: ", "Mistakes: ", "間違い：")) + jlptMistakes().length + "</span>" +
-    '<span class="nk-stat">' + jpAutoHTML(nkL("Znam: ", "Known: ", "覚えた：")) + knownKanjiCount() + "/" + KANJI.length + "</span></div>";
+    '<span class="nk-stat">' + jpAutoHTML(nkL("Znam: ", "Known: ", "覚えた：")) + knownKanjiCount() + "/" + KANJI.length + "</span>" +
+    '<button class="pill" data-act="tab" data-v="postepy">' + jpAutoHTML(T().tabProgress) + "</button></div>";
   if (due > 0) {
     out += '<button class="btn btn-block" data-act="nk-node" data-v="srs" style="margin-top:1rem;min-height:3.25rem">' +
       jpAutoHTML(nkL("Powtórki SRS", "SRS reviews", "SRS復習")) + " (" + due + ")</button>";
